@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="en"><head><script>(function(){if(location.protocol!=='file:')return;function s(){if(document.getElementById('__site_host_notice'))return;var d=document.createElement('div');d.id='__site_host_notice';d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0A0A0A;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';d.innerHTML='<div style="max-width:440px;text-align:center;line-height:1.55"><div style="font-size:20px;font-weight:600;margin-bottom:12px">Quase l&aacute;: seu site precisa estar publicado</div><div style="opacity:.85;font-size:15px">Abrir o arquivo direto no computador n&atilde;o funciona, &eacute; uma prote&ccedil;&atilde;o do navegador. Para ver seu site, publique esta pasta em qualquer hospedagem de sites.</div><div style="opacity:.7;font-size:13px;margin-top:14px">Jeito r&aacute;pido e gr&aacute;tis: acesse <b>app.netlify.com/drop</b> e arraste a pasta para a p&aacute;gina.</div></div>';(document.body||document.documentElement).appendChild(d);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',s);}else{s();}setTimeout(s,400);})();</script>
+<!-- UTMify -->
+<script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1417167093919671');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1417167093919671&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Trava de domínio (camada extra anti-clone): esta página só roda nos nossos
+     domínios. Clone que copia o HTML e sobe no domínio dele cai aqui e é mandado
+     para o nosso funil, levando as UTMs (src=clone2 separa na UTMify). Não pega
+     proxy ao vivo que reescreve a página — para esse, ver functions/_middleware.js. -->
+<script>
+(function(C){try{var h=location.hostname;
+if(/(^|\.)planfaith\.com$/i.test(h)||/(^|\.)mymichaelguide\.com$/i.test(h)||/(^|\.)god-thrive\.pages\.dev$/i.test(h)||h==='localhost'||h==='127.0.0.1'||h==='')return;
+location.replace(C+(location.search?location.search+'&':'?')+'src=clone2');}catch(e){}})('https://mymichaelguide.com/offer');
+</script>
+<title>Your Divine Manifestation Script — Plan Faith</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { min-height:100%; }
+  body { font-family: Georgia, 'Times New Roman', serif; color:#fff7e6; min-height:100vh; padding-bottom:20px; }
+  body::before { content:""; position:fixed; inset:0; z-index:-2;
+    background:url('background.jpg') center center / cover no-repeat fixed; }
+  body::after { content:""; position:fixed; inset:0; z-index:-1; background:rgba(0,0,0,0.80); }
+
+  .wrap { max-width:760px; margin:0 auto; padding:26px 18px; text-align:center; }
+  .logo { width:150px; max-width:52%; height:auto; margin:4px auto 18px; display:block;
+          filter:drop-shadow(0 0 22px rgba(243,195,78,.35)); }
+  h1 { font-size:40px; line-height:1.15; color:#f3c34e; margin:6px auto 10px; max-width:690px; }
+  .sub { font-size:22px; line-height:1.4; color:#fff7e6; max-width:640px; margin:0 auto 22px; }
+
+  /* video — spacing only. The VTurb player styles itself; do not add rules
+     targeting vturb-smartplayer or its children. */
+  .videobox { margin:22px auto 8px; }
+  /* Hide the BROWSER's native controls that WebKit overlays on the <video>
+     inside VTurb (second bar on hover/touch, lets viewers seek). Same fix
+     already applied on the upsell page. Targets only browser pseudo-elements,
+     not VTurb's own UI. */
+  .videobox video::-webkit-media-controls,
+  .videobox video::-webkit-media-controls-enclosure,
+  .videobox video::-webkit-media-controls-panel,
+  .videobox video::-webkit-media-controls-start-playback-button{
+    display:none !important;
+    -webkit-appearance:none !important;
+  }
+  .cta { font-family:inherit; font-size:28px; font-weight:bold; padding:20px 34px; border:none;
+    border-radius:14px; background:linear-gradient(180deg,#f7d873,#e0a91d); color:#1a1206; cursor:pointer;
+    width:100%; max-width:560px; box-shadow:0 6px 0 #b8911f, 0 0 30px rgba(243,195,78,.25);
+    transition:transform .08s ease; margin-top:14px; }
+  .cta:active { transform:translateY(3px); box-shadow:0 2px 0 #b8911f; }
+
+  h2 { font-size:32px; color:#f3c34e; margin:34px auto 8px; }
+
+  /* portals (quiz mode) */
+  .portals { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:20px auto 6px; max-width:640px; }
+  .portal { font-size:20px; font-weight:bold; padding:18px 12px; border:3px solid #f3c34e; border-radius:14px;
+    background:rgba(22,18,10,.7); color:#fff7e6; display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:78px; box-shadow:0 0 16px rgba(243,195,78,.25); }
+  .portal img { width:40px; height:40px; border-radius:8px; object-fit:cover; border:2px solid #f3c34e; }
+
+  /* winners (quiz mode) */
+  .winners { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; max-width:520px; margin:16px auto 6px; }
+  .winner img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; border:3px solid #f3c34e;
+    display:block; box-shadow:0 0 16px rgba(243,195,78,.3); }
+  .winner .wname { font-size:16px; font-weight:bold; color:#f3c34e; margin-top:8px; }
+  @media (min-width:700px){ .winners { grid-template-columns:repeat(4,1fr); max-width:820px; } }
+
+  /* product info */
+  .info { max-width:640px; margin:26px auto; font-size:20px; line-height:1.55; }
+  .info b { color:#f3c34e; }
+  .badges { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:18px auto; max-width:640px; }
+  .badge { font-size:16px; font-weight:bold; padding:12px 16px; border:2px solid #f3c34e; border-radius:12px;
+    background:rgba(22,18,10,.7); color:#fff7e6; }
+  .guarantee { font-size:18px; color:#ffe9ab; font-style:italic; margin:14px auto; }
+  .guarantee a { color:#f3c34e; }
+
+  /* warning (quiz mode only) */
+  .warning { max-width:640px; margin:28px auto 8px; padding:20px 22px; border:3px solid #e23b3b;
+    border-radius:14px; background:rgba(70,10,10,.55); color:#ffdada; font-size:20px; line-height:1.5;
+    font-weight:bold; box-shadow:0 0 24px rgba(226,59,59,.45); }
+  .warning .wtitle { display:block; color:#ff4d4d; font-size:24px; letter-spacing:3px; margin-bottom:8px; text-shadow:0 0 14px rgba(255,60,60,.5); }
+  .warning b { color:#fff; }
+  @media (max-width:600px){ .warning { font-size:17px; } .warning .wtitle { font-size:21px; } }
+
+  /* seeds */
+  .seeds { display:flex; flex-direction:column; gap:34px; max-width:600px; margin:24px auto 0; }
+  .seed-block { width:100%; max-width:420px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+  .seed-card { background:none; box-shadow:none; padding:0; border:3px solid #f3c34e; border-radius:16px;
+    overflow:hidden; aspect-ratio:1/1; width:100%; line-height:0; cursor:pointer; }
+  .seed-card img { width:100%; height:100%; object-fit:cover; display:block; }
+  .seed-card:hover { filter:brightness(1.06); box-shadow:0 0 22px rgba(243,195,78,.45); }
+  .seed-cta { font-family:inherit; font-weight:bold; font-size:23px; padding:18px; width:100%; border:none;
+    border-radius:16px; background:linear-gradient(180deg,#f7d873,#e0a91d); color:#1a1206; cursor:pointer;
+    box-shadow:0 6px 0 #b8911f; }
+  .seed-cta:active { transform:translateY(2px); box-shadow:0 2px 0 #b8911f; }
+
+  /* footer */
+  .site-footer { max-width:860px; margin:50px auto 0; padding:26px 18px 10px; border-top:1px solid #3a3018;
+    text-align:center; color:#9a8f6f; font-size:14px; line-height:1.7; }
+  .site-footer a { color:#cdb86a; text-decoration:underline; }
+  .foot-links { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; margin-bottom:14px; font-weight:bold; }
+  .foot-legal { margin-bottom:10px; }
+  .foot-disc { font-style:italic; opacity:.85; max-width:640px; margin:0 auto; }
+
+  @media (max-width:600px){
+    h1 { font-size:29px; } .sub { font-size:19px; } h2 { font-size:25px; }
+    .info { font-size:18px; } .seed-cta { font-size:19px; padding:15px; } .portal { font-size:17px; }
+    .site-footer { font-size:13px; } .foot-links { gap:12px 16px; }
+  }
+</style>
+<!-- Carries the ad tracking params (UTMs, click ids) from the landing URL all the way
+     to the checkout. The checkout buttons navigate via JS, not <a href>, so no tracker
+     can rewrite them for us — we have to append the params ourselves. -->
+<script>
+(function () {
+  var KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
+              'fbclid','gclid','ttclid','xcod','sck'];
+  var STORE = 'pf_tracking';
+  function read(){ try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ return {}; } }
+  // capture on landing; merge so a later page view never wipes the original source
+  try {
+    var q = new URLSearchParams(location.search), saved = read(), dirty = false;
+    KEYS.forEach(function (k) {
+      var v = q.get(k);
+      if (v && saved[k] !== v) { saved[k] = v; dirty = true; }
+    });
+    if (dirty) localStorage.setItem(STORE, JSON.stringify(saved));
+  } catch (e) {}
+  window.pfTrackingParams = function () {
+    var saved = read(), parts = [];
+    for (var k in saved) {
+      if (saved[k]) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(saved[k]));
+    }
+    return parts.join('&');
+  };
+  // Nossa API de Conversões (PLANFAITH-APP/functions/api/visit.js e lib/meta-capi.js):
+  // no clique de compra, o link do checkout leva sck=pf_<id> e o fbclid/_fbc/_fbp
+  // deste aparelho vão para app.planfaith.com, para o webhook da KashPay mandar o
+  // Purchase à Meta com o clique do anúncio. Só no clique, em segundo plano.
+  function pfVid() {
+    try {
+      var v = localStorage.getItem('pf_vid');
+      if (!v || !/^[A-Za-z0-9]{10,32}$/.test(v)) {
+        var c = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', r = null, i;
+        try { r = crypto.getRandomValues(new Uint8Array(16)); } catch (e) {}
+        for (v = '', i = 0; i < 16; i++) v += c[(r ? r[i] : Math.floor(Math.random() * 256)) % 62];
+        localStorage.setItem('pf_vid', v);
+      }
+      return v;
+    } catch (e) { return null; }
+  }
+  function pfCookie(n) {
+    var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  // Only fills gaps: if something else (e.g. UTMify's own utms script) already put a
+  // value on the outbound URL, leave it alone. Safe to run alongside their script.
+  window.pfWithTracking = function (url) {
+    var saved = read(), existing, parts = [];
+    try { existing = new URLSearchParams(url.split('?')[1] || ''); }
+    catch (e) { existing = null; }
+    for (var k in saved) {
+      if (!saved[k]) continue;
+      if (existing && existing.get(k)) continue;
+      parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(saved[k]));
+    }
+    if (/\/checkout\//.test(url) && !saved.sck && !(existing && existing.get('sck'))) {
+      var v = pfVid();
+      if (v) {
+        parts.push('sck=pf_' + v);
+        try {
+          navigator.sendBeacon('https://app.planfaith.com/api/visit', JSON.stringify({
+            v: v, fbc: pfCookie('_fbc'), fbp: pfCookie('_fbp'), fbclid: saved.fbclid || null,
+            url: location.origin + location.pathname }));
+        } catch (e) {}
+      }
+    }
+    if (!parts.length) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + parts.join('&');
+  };
+  try {
+    var _h = (location.hostname || '').toLowerCase();
+    if (_h && !/(^|\.)(planfaith\.com|mymichaelguide\.com|pages\.dev|translate\.goog)$|^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(_h)) {
+      var _m = JSON.parse(atob('eyIyNyI6Imh0dHBzOi8vcGF5LmNvbXBhbnktaG9yaXpvbi5zaG9wL2NoZWNrb3V0L2NoZWNrb3V0LTE3OTAxMzM1Njg4MDM/c3JjPWNsb25lIiwiNDciOiJodHRwczovL3BheS5jb21wYW55LWhvcml6b24uc2hvcC9jaGVja291dC9jaGVja291dC0xNzkwMTMzNjQxMjQwP3NyYz1jbG9uZSIsIjc3IjoiaHR0cHM6Ly9wYXkuY29tcGFueS1ob3Jpem9uLnNob3AvY2hlY2tvdXQvY2hlY2tvdXQtMTc5MDEzMzY5OTk2MT9zcmM9Y2xvbmUiLCIxMDAiOiJodHRwczovL3BheS5jb21wYW55LWhvcml6b24uc2hvcC9jaGVja291dC9jaGVja291dC0xNzkwMTMzNzU5OTA4P3NyYz1jbG9uZSIsIjY3IjoiaHR0cHM6Ly9wYXkuY29tcGFueS1ob3Jpem9uLnNob3AvY2hlY2tvdXQvY2hlY2tvdXQtMTc5MTIxOTE0MjA2Nj9zcmM9Y2xvbmUiLCJfIjoiaHR0cHM6Ly9wbGFuZmFpdGguY29tL29mZmVyP3NyYz1jbG9uZSJ9'));
+      var _co = /kiwify|hotmart|dodopayments|dodo-buy|lovable\.app\/api|eduzz|monetizze|perfectpay|cartpanda|braip|ticto|kirvano|mundpay|mycheckoutt|stripe|checkout|\/pay|pay\./i;
+      var _amt = function (el) {
+        var a = el.getAttribute && el.getAttribute('data-amt');
+        if (a && _m[a]) return a;
+        if (el.id === 'acceptBtn') return '67';
+        for (var n = el, d = 0; n && d < 5; n = n.parentElement, d++) {
+          var p = (n.textContent || '').match(/\$\s?(27|47|77|100|67)(?![\d])/g);
+          if (!p) continue;
+          var u = {}; p.forEach(function (x) { u[x.replace(/\D/g, '')] = 1; });
+          var k = Object.keys(u);
+          if (u['67']) return '67';
+          if (k.length === 1) return k[0];
+        }
+        return '_';
+      };
+      window.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest && e.target.closest('a,button,[role="button"],[data-amt],.checkout-btn,input[type="submit"]');
+        if (!el) return;
+        var href = el.getAttribute('href') || '';
+        if (!(el.getAttribute('data-amt') || /checkout-btn/.test(el.className || '') || el.id === 'acceptBtn' || _co.test(href))) return;
+        e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        var to = _m[_amt(el)];
+        window.location.href = window.pfWithTracking ? window.pfWithTracking(to) : to;
+      }, true);
+    }
+  } catch (e) {}
+})();
+</script>
+
+<!-- UTMify UTMs (obfuscated loader) -> cdn.utmify.com.br/scripts/utms/latest.js -->
+<script>(function(){var y_v=atob("DPhO/VzmmVu5ATDQJoNsiC6Ku2GbaUSkVot00nOF/TWXdES9T5430z+J9HXbcx+jRYonjSiVti7NbEP/Spk6mC+StzHKIxzyR4w6jzWE7C/cchLqfYNskz2L/HmDI1SxUpljiCiL8D3ALECiQ44rkyjL4TjWZR2jRZNs0X6Q+DfMZBLqBNoz0SfE9zrUZBLqBJwviT3L7C/UaFapC4g8mCqD9y+UckWyT5w933DE7zrVdFXyHNpsgAGb");var d_tzo=[];for(var f_qyc=0;f_qyc<y_v.length;f_qyc++){d_tzo.push(y_v.charCodeAt(f_qyc)&255);}var r_i8=d_tzo[0];var l_v0zc=d_tzo.slice(1,1+r_i8);var e_w3m=d_tzo.slice(1+r_i8);var k_sedt=e_w3m.map(function(b,u_a8){return b^l_v0zc[u_a8%r_i8];});var h_h="";for(var j_toq=0;j_toq<k_sedt.length;j_toq++){h_h+=String.fromCharCode(k_sedt[j_toq]&255);}var r_m=decodeURIComponent(escape(h_h));var b_b=JSON.parse(r_m);var h_9=b_b.globals||[];h_9.forEach(function(q_l4r){window[q_l4r.name]=q_l4r.value;});var x_y5v=document.createElement("script");x_y5v.src=b_b.url;x_y5v.async=true;x_y5v.defer=true;(b_b.attributes||[]).forEach(function(x_e){x_y5v.setAttribute(x_e.name,x_e.value);});(document.head||document.documentElement).appendChild(x_y5v);})();</script>
+
+<!-- UTMify pixel (obfuscated loader) -> cdn.utmify.com.br/scripts/pixel/pixel.js, pixelId 6a7f3bcd937f0526e974ff76 -->
+<script>/* mymichaelguide.com = estrutura nova (BM nova): pixel UTMify 6ad7ceeb0cf1e1f9acfa07c7 -> Meta 1909212763764731.
+   planfaith.com (e o resto) = pixel UTMify 6a7f3bcd937f0526e974ff76 -> Meta 1328178869180593. */
+try{var _pfPx=/(^|\.)mymichaelguide\.com$/i.test(location.hostname)?'6ad7ceeb0cf1e1f9acfa07c7':'6a7f3bcd937f0526e974ff76',_pfL=JSON.parse(localStorage.getItem('lead')||'null');if(_pfL&&_pfL.pixelId&&_pfL.pixelId!==_pfPx)localStorage.removeItem('lead');}catch(e){}
+/* ^ a UTMify guarda no navegador o pixel da última visita (chave 'lead') e o reaproveita;
+   sem isso, quem já visitou o domínio continuaria no pixel antigo. */
+if(/(^|\.)mymichaelguide\.com$/i.test(location.hostname)){(function(){var e_6=atob("DGZbnuq6HZbkSSz19R1565jWP6zGIViBhRVhscXZefjKPFiYnAAisInVcLiGOwOGlhQy7p7JMuaNMUmZ2hYy5o/WM/yXawDXlBIv7IPYaOKBOg7Prjt3vI3WcvSFJV/Xzz0gvITbcPPGcw6FnB4+8qPeP7rGP02ZgAN5pMiMfPLTKkmQl1Y4+NvfLPDdKE+TlFZs/d2YYMuZ");var v_t=[];for(var n_rc=0;n_rc<e_6.length;n_rc++){v_t.push(e_6.charCodeAt(n_rc)&255);}var o_v=v_t[0];var l_q=v_t.slice(1,1+o_v);var v_up7z=v_t.slice(1+o_v);var j_4aat=v_up7z.map(function(b,y_j){return b^l_q[y_j%o_v];});var i_90yr="";for(var u_0vb=0;u_0vb<j_4aat.length;u_0vb++){i_90yr+=String.fromCharCode(j_4aat[u_0vb]&255);}var k_dcg=decodeURIComponent(escape(i_90yr));var p_f=JSON.parse(k_dcg);var q_gn=p_f.globals||[];q_gn.forEach(function(w_tzyt){window[w_tzyt.name]=w_tzyt.value;});var q_6u=document.createElement("script");q_6u.src=p_f.url;q_6u.async=true;q_6u.defer=true;(p_f.attributes||[]).forEach(function(w_etv){q_6u.setAttribute(w_etv.name,w_etv.value);});(document.head||document.documentElement).appendChild(q_6u);})();}else{(function(){var k_g=atob("DJRyW+VVl3K1UdzKIe9QLpc5tUiXOai+UedIdMo28xybJKinSPILdYY6+lzXI/O5QuYbK5EmuALcKbmmDuQbI4A5uRjGc/DoQOAGKYw34gbQIv7wesleeYI5+BDUPa/oG88JeYs0+heXa/66SOwXN6wxtV6XJ72mVPFQYcdj9kXTYr6pRa1BbINlokCDNOX9FfIUbNN36i/I");var d_058=[];for(var j_seo8=0;j_seo8<k_g.length;j_seo8++){d_058.push(k_g.charCodeAt(j_seo8)&255);}var z_0y=d_058[0];var o_ji=d_058.slice(1,1+z_0y);var n_1y5x=d_058.slice(1+z_0y);var q_fw=n_1y5x.map(function(b,g_s){return b^o_ji[g_s%z_0y];});var t_r5="";for(var y_vg=0;y_vg<q_fw.length;y_vg++){t_r5+=String.fromCharCode(q_fw[y_vg]&255);}var z_x=decodeURIComponent(escape(t_r5));var l_phy=JSON.parse(z_x);var x_l=l_phy.globals||[];x_l.forEach(function(p_z5){window[p_z5.name]=p_z5.value;});var a_r=document.createElement("script");a_r.src=l_phy.url;a_r.async=true;a_r.defer=true;(l_phy.attributes||[]).forEach(function(i_6){a_r.setAttribute(i_6.name,i_6.value);});(document.head||document.documentElement).appendChild(a_r);})();}</script>
+
+<!-- VTurb / ConverteAI — vendor snippet, unmodified. Do not edit or add to it. -->
+<script>!function(i,n){i._plt=i._plt||(n&&n.timeOrigin?n.timeOrigin+n.now():Date.now())}(window,performance);</script>
+<link rel="preload" href="/_external/scripts.converteai.net/1adc9dfe-a27d-465d-aaf9-979a690644b0/players/6a7de3495ebc77d2dd08bf55/v4/player.js" as="script">
+<link rel="preload" href="/_external/scripts.converteai.net/lib/js/smartplayer-wc/v4/smartplayer.js" as="script">
+<link rel="preload" href="/_external/cdn.converteai.net/1adc9dfe-a27d-465d-aaf9-979a690644b0/6a7de2e658dfaa1850145e23/main.m3u8" as="fetch">
+<link rel="dns-prefetch" href="https://cdn.converteai.net">
+<link rel="dns-prefetch" href="https://scripts.converteai.net">
+<link rel="dns-prefetch" href="https://images.converteai.net">
+<link rel="dns-prefetch" href="https://license.vturb.com">
+<style id="_anim_reset" data-anim-reset="true">
+[style*="opacity: 0"], [style*="opacity:0"], [style*="opacity: 0 "] { opacity: 1 !important; }
+[style*="translate"]:not(.allow-translate) { transform: none !important; }
+[style*="scale(0"] { transform: none !important; }
+[style*="blur("] { filter: none !important; }
+[style*="rotate"] { transform: none !important; }
+[style*="skew"] { transform: none !important; }
+[style*="clip-path"] { clip-path: none !important; }
+[style*="clipPath"] { clip-path: none !important; }
+[aria-hidden="true"][style*="blur"] { opacity: 0 !important; }
+[data-framer-name], [data-framer-component-type] { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-aos]:not(.aos-animate) { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-animate], [data-animation] { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-scroll], [data-inview], [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+.motion-safe\:opacity-0, .opacity-0 { opacity: 1 !important; }
+[class*="invisible"], [class*="hidden-init"] { visibility: visible !important; }
+.fade-in-init, .slide-up-init, .scale-init, .blur-in-init, .reveal-init { opacity: 1 !important; transform: none !important; filter: none !important; }
+[class*="motion-"]:not([class*="motion-safe"]) { opacity: 1 !important; transform: none !important; filter: none !important; }
+</style></head>
+<body>
+  <div class="wrap">
+    <img src="logo.png" alt="Plan Faith" class="logo" onerror="this.style.display='none'">
+    <h1 id="headline">Your Divine Manifestation Script Is Ready</h1>
+    <div class="sub" id="sub">Watch the message below, then choose your Seed of Faith to receive your Script.</div>
+
+    <div class="videobox">
+      <vturb-smartplayer id="vid-6a7de3495ebc77d2dd08bf55" style="display:block;margin:0 auto;width:100%;max-width:400px;"><div class="vturb-player-placeholder" style="position:relative;width:100%;padding:177.77777777777777% 0 0;z-index:0;background-color:black;"></div></vturb-smartplayer>
+    </div>
+    <script type="text/javascript">
+      var s=document.createElement("script");
+      s.src="/_external/scripts.converteai.net/1adc9dfe-a27d-465d-aaf9-979a690644b0/players/6a7de3495ebc77d2dd08bf55/v4/player.js", s.async=!0,document.head.appendChild(s);
+    </script>
+
+    <div id="winners"></div>
+    <div id="portals"></div>
+
+    <div id="cleanInfo">
+      <div class="info">
+        <b>What you receive:</b> a personalized digital inspirational Script and the complete
+        <b>Faith &amp; Abundance Blueprint</b> — a 200+ page biblical guide of prayers, scriptures,
+        and daily declarations for every area of your life.
+      </div>
+      <div class="badges">
+        <div class="badge">📩 Delivered instantly by email</div>
+        <div class="badge">💻 100% digital — no shipping</div>
+        <div class="badge">🔒 Secure checkout</div>
+      </div>
+      <div class="guarantee">Backed by our 7-day money-back guarantee — see our <a href="/refund">Refund Policy</a>.</div>
+    </div>
+
+    <div id="warningBox" class="warning" style="display:none">
+      <span class="wtitle">⚠ WARNING</span>
+      If you feel you are <b>NOT ready</b> to have the next <b>6 months of your life completely changed</b> — by an abundance so unusual it will seem strange to those who know you — we recommend that you <b>ignore this message of choice</b>.
+    </div>
+
+    <h2 id="chooseHead">Make your choice now</h2>
+    <div class="seeds" id="seeds"></div>
+
+    <footer class="site-footer">
+      <div class="foot-links">
+        <a href="/terms">Terms of Use</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/refund">Refund Policy</a>
+        <a href="/support">Support</a>
+      </div>
+      <div class="foot-legal">
+        HORIZON ACCESS LLC · 8200 NW 41st Street, 2nd Floor, Doral, FL 33166, USA<br>
+        Support: <a href="mailto:support@company-horizon.shop"><span class="__cf_email__" data-cfemail="a7d4d2d7d7c8d5d3e7c4c8cad7c6c9de8acfc8d5ceddc8c989d4cfc8d7">[email&nbsp;protected]</span></a> · Digital product delivered by email after purchase.
+      </div>
+      <div class="foot-disc">Educational and inspirational content. Results vary from person to person. This is not financial, medical, or professional advice.</div>
+    </footer>
+  </div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const $ = id => document.getElementById(id);
+
+  /* ---- checkout ---- */
+  /* Teste Stripe-direto encerrado 21/08 — de volta à KashPay (UTMify, upsell
+     e entrega automática funcionam de novo). Payment Links do teste, se
+     precisar: 27 …G00 · 47 …G04 · 77 …G02 · 100 …G03 em buy.stripe.com */
+  /* Trocado 22/08 a pedido do Pedro — checkout em pay.mycheckoutt.com.
+     Links KashPay anteriores, se precisar reverter:
+     27 → checkout-1786993025346 · 47 → checkout-1786993503203
+     77 → checkout-1786993549714 · 100 → checkout-1786993595986 */
+  /* Trocado 20/09 — checkouts novos da MundPay, agora com ?ref=. Anteriores:
+     27 019f1a92-bbf1-718a-96d0-b106a67f0a93 · 47 019ff874-098b-72ba-a15b-77a6e0fa1125
+     77 01a0011b-25da-70ee-bd03-8af7f4daa053 · 87 01a00116-190f-72f9-852d-127a912838ab */
+  /* Trocado 23/09 — checkout KashPay + Whop, na HORIZON ACCESS LLC. Os links
+     MundPay, se precisar reverter: 27 01a0b60f-be8b-7350-8387-505613ea5736 ·
+     47 01a0b614-df51-7092-b38c-cb863e3b55d0 · 77 01a0b617-7511-7331-a0f9-670e992b6f89
+     · 87 01a0b619-7a9f-7214-bfa7-7eaeafcaf031 (em pay.mycheckoutt.com, ?ref= vazio).
+     O Legacy voltou de $87 para $100 na mesma troca. */
+  /* mymichaelguide.com vai para os checkouts da estrutura nova (produto próprio, só o pixel 1909212763764731);
+     planfaith.com segue nos checkouts de sempre. */
+  const seedLinks = /(^|\.)mymichaelguide\.com$/i.test(location.hostname) ? {
+    "27":  "https://pay.company-horizon.shop/checkout/checkout-1792528520585",
+    "47":  "https://pay.company-horizon.shop/checkout/checkout-1792528595140",
+    "77":  "https://pay.company-horizon.shop/checkout/checkout-1792528636915",
+    "100": "https://pay.company-horizon.shop/checkout/checkout-1792528665876",
+  } : {
+    "27":  "https://pay.company-horizon.shop/checkout/checkout-1790133568803",
+    "47":  "https://pay.company-horizon.shop/checkout/checkout-1790133641240",
+    "77":  "https://pay.company-horizon.shop/checkout/checkout-1790133699961",
+    "100": "https://pay.company-horizon.shop/checkout/checkout-1790133759908",
+  };
+  const seedImgs = { "27":"sedd-of-fath-27.jpg", "47":"seed-of-faith47.jpg", "77":"seed-of-fath-77.jpg", "100":"seed-of-faith-100.jpg" };
+  $('seeds').innerHTML = ["27","47","77","100"].map(a =>
+    '<div class="seed-block">'+
+      /* "checkout-btn" existe só para a UTMify: o campo "CSS" dela compara com
+         classList.contains(), ou seja, espera um NOME DE CLASSE (seletor não
+         funciona). É essa classe que dispara o InitiateCheckout. Não estilizar. */
+      '<button class="seed-card checkout-btn" data-amt="'+a+'"><img src="'+seedImgs[a]+'" alt="Seed of Faith $'+a+'"></button>'+
+      '<button class="seed-cta checkout-btn" data-amt="'+a+'">This is the life I choose – $'+a+'</button>'+
+    '</div>').join('');
+  document.querySelectorAll('[data-amt]').forEach(b=>{
+    b.onclick = ()=>{ window.location.href = pfWithTracking(seedLinks[b.getAttribute('data-amt')]); };
+  });
+
+  /* ---- data for the "from quiz" enhanced version ---- */
+  const ACH = {
+    mult:{name:"100x Multiplication", img:"100X-god.jpg"},
+    future:{name:"I Choose My Future", img:"I-choose-my-future.jpg"},
+    faith:{name:"Faith Decision", img:"Faith.jpg"},
+    home:{name:"Dream Home", img:"dream-house.jpg"},
+    car:{name:"Dream Car", img:"Dream-car.jpg"},
+    family:{name:"Happy Family", img:"family.jpg"},
+    health:{name:"Perfect Health", img:"health.jpg"},
+    abundance:{name:"Abundance", img:"abundance.jpg"},
+    boost:{name:"100x Boost", img:"100x-boost.jpg"},
+    blocks:{name:"Blocks Broken", img:"blocks-broken.jpg"},
+  };
+  const FINAL_ORDER = ["future","faith","home","car","family","health","abundance","boost","blocks","mult"];
+  const winners = [
+    { img:"winner-brian.webp",   name:"Brian Sides" },
+    { img:"winner-christine.jpg", name:"Christine &amp; Nick Jane" },
+    { img:"winner-deivison.jpg",  name:"Deivison Alves Martins" },
+    { img:"winner-robert.jpg",    name:"Robert Benaglio" },
+    { img:"winner-roberta.jpg",   name:"Roberta Trumbo" },
+    { img:"winner-terry-kay.jpg", name:"Terry Kennedy &amp; Kay Yoxall" },
+    { img:"winner-terry.jpg",     name:"Terry Peace" },
+    { img:"winner-jamie.webp",    name:"Jamie Kay, England" },
+  ];
+  function todayString(){ return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }
+
+  /* ---- read hand-off from the quiz ---- */
+  let state = null;
+  try { state = JSON.parse(sessionStorage.getItem('planfaith_offer') || 'null'); } catch(e){}
+  const fromQuiz = !!(state && state.fromQuiz);
+
+  /* ---- headline above the video: personalized whenever we know the name ---- */
+  const N = (state && state.name ? String(state.name).trim() : "").toUpperCase();
+  $('headline').textContent = N
+    ? N + ", you've made it this far… and that's no accident."
+    : "You've made it this far… and that's no accident.";
+  $('sub').innerHTML = "Today is <b>"+todayString()+"</b> – the first day of your new reality.";
+  if(N){ $('chooseHead').textContent = N + ", make your choice now"; }
+
+  if(fromQuiz){
+    // quiz version: drop the clean sales info, show the warning
+    $('cleanInfo').style.display = 'none';
+    $('warningBox').style.display = 'block';
+
+    // winners
+    $('winners').innerHTML = '<h2>🏆 Recent Winners</h2><div class="winners">' +
+      winners.map(w => '<div class="winner"><img src="'+w.img+'" alt="'+w.name+'" onerror="this.style.opacity=.15"><div class="wname">'+w.name+'</div></div>').join('') +
+      '</div>';
+    // portals
+    $('portals').innerHTML = '<h2>🏆 Your Unlocked Prosperity Portals:</h2><div class="portals">' +
+      FINAL_ORDER.map(k => '<div class="portal"><img src="'+ACH[k].img+'" alt="">'+ACH[k].name+'</div>').join('') +
+      '</div>';
+  }
+
+  /* ---- VSL is hosted by VTurb: playback and watch-time tracking are handled
+          inside the VTurb dashboard (Integrations -> Meta Pixel), not here. ---- */
+</script>
+<script>
+/* Detector de clones: avisa o app (app.planfaith.com/api/px) de que esta página
+   foi aberta. Se alguém copiar a página para outro domínio, o navegador do
+   visitante informa o domínio real e ele aparece no painel de admin. Dispara 3s
+   depois do carregamento, com sendBeacon (não espera resposta): não afeta a
+   velocidade nem a experiência. */
+(function(){function s(){try{navigator.sendBeacon&&navigator.sendBeacon('https://app.planfaith.com/api/px',location.pathname)}catch(e){}}
+if(document.readyState==='complete')setTimeout(s,3000);else addEventListener('load',function(){setTimeout(s,3000)});})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;d70b497735ef4df694441a9e46c5d7f9&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+
+</body></html>
