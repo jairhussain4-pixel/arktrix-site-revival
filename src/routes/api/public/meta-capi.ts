@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/public/meta-capi")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const token = process.env.META_CAPI_TOKEN;
+        const token = process.env["META_CAPI_TOKEN"];
         if (!token) return new Response(null, { status: 204 });
 
         let parsed;
