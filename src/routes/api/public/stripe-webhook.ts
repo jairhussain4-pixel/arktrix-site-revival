@@ -26,6 +26,16 @@ const PIXEL_ID = "1606784743715714";
 const UTM_KEYS = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
 
 /** Lê as UTMs do client_reference_id (gerado em /checkout/$tier) ou dos metadados. */
+/** Lê o tier (27/47/77/100) gravado em /checkout/$tier — funciona em qualquer moeda. */
+export function decodeTier(ref: string | null | undefined): number | null {
+  if (!ref || !ref.startsWith("u")) return null;
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(ref.slice(1).replace(/-/g, "+").replace(/_/g, "/")))));
+    const t = Number(d?.tier);
+    return [27, 47, 77, 100].includes(t) ? t * 100 : null;
+  } catch { return null; }
+}
+
 export function decodeTracking(ref: string | null | undefined, meta: Record<string, string> | null | undefined) {
   let data: Record<string, string> = {};
   if (ref && ref.startsWith("u")) {
@@ -41,7 +51,7 @@ export function decodeTracking(ref: string | null | undefined, meta: Record<stri
 
 const fmt = (sec: number) => new Date(sec * 1000).toISOString().replace("T", " ").slice(0, 19);
 
-async function sendUtmifyOrder(s: z.infer<typeof sessionSchema>, email: string, title: string) {
+async function sendUtmifyOrder(s: z.infer<typeof sessionSchema>, email: string, title: string, tierCents: number | null) {
   const token = process.env["UTMIFY_API_TOKEN"];
   if (!token) return;
   const cents = s.amount_total ?? 0;
@@ -59,7 +69,7 @@ async function sendUtmifyOrder(s: z.infer<typeof sessionSchema>, email: string, 
         approvedDate: fmt(now),
         refundedAt: null,
         customer: { name: s.customer_details?.name ?? email, email, phone: null, document: null },
-        products: [{ id: `seed_${cents}`, name: title, planId: null, planName: null, quantity: 1, priceInCents: cents }],
+        products: [{ id: `seed_${tierCents ?? cents}`, name: title, planId: null, planName: null, quantity: 1, priceInCents: cents }],
         trackingParameters: decodeTracking(s.client_reference_id, s.metadata),
         commission: { totalPriceInCents: cents, gatewayFeeInCents: 0, userCommissionInCents: cents, currency: (s.currency ?? "usd").toUpperCase() },
         isTest: false,
@@ -133,7 +143,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         if (s.payment_status && s.payment_status !== "paid") return new Response("not paid", { status: 200 });
 
         const email = s.customer_details?.email ?? s.customer_email;
-        const ebook = ebookForAmount(s.amount_total);
+        const tierCents = decodeTier(s.client_reference_id);
+        const ebook = ebookForAmount(tierCents ?? s.amount_total);
         if (!email || !ebook) {
           console.error("Cannot deliver", { session: s.id, amount: s.amount_total, hasEmail: !!email });
           return new Response("ignored", { status: 200 });
@@ -169,7 +180,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         }
         // Meta CAPI Purchase: event_id = id da sessão Stripe → sem duplicados em reenvios.
         await Promise.allSettled([
-          sendUtmifyOrder(s, email, ebook.title),
+          sendUtmifyOrder(s, email, ebook.title, tierCents),
           sendMetaPurchase({
             sessionId: s.id,
             email,

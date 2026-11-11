@@ -23,11 +23,15 @@ export const Route = createFileRoute("/checkout/$tier")({
         // Guarda as UTMs no client_reference_id (base64url) para o webhook repassar à UTMify.
         const q = new URL(request.url).searchParams;
         const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck"];
-        const utm: Record<string, string> = {};
+        const utm: Record<string, string> = { tier: params.tier };
         for (const k of keys) { const v = q.get(k); if (v) utm[k] = v.slice(0, 120); }
-        if (Object.keys(utm).length && !q.get("client_reference_id")) {
-          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(utm)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-          if (b64.length <= 199) target.searchParams.set("client_reference_id", "u" + b64);
+        if (!q.get("client_reference_id")) {
+          // Stripe limita a 200 caracteres: retira primeiro as UTMs menos importantes até caber.
+          const enc = (o: Record<string, string>) => "u" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          const dropOrder = ["utm_term", "src", "utm_content", "sck", "utm_medium", "utm_source", "utm_campaign"];
+          let ref = enc(utm);
+          for (const k of dropOrder) { if (ref.length <= 200) break; delete utm[k]; ref = enc(utm); }
+          target.searchParams.set("client_reference_id", ref);
         }
         const dest = JSON.stringify(target.toString()).replace(/</g, "\\u003c");
         const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Redirecting…</title></head><body><script>location.replace(${dest});</script></body></html>`;
