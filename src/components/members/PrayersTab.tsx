@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { PRAYER_CATEGORIES } from "@/lib/members-content";
 
 export function PrayersTab() {
-  const [catId, setCatId] = useState(PRAYER_CATEGORIES[0].id);
-  const cat = PRAYER_CATEGORIES.find((c) => c.id === catId) ?? PRAYER_CATEGORIES[0];
+  const [catId, setCatId] = useState<string>(PRAYER_CATEGORIES[0]!.id);
+  const cat = PRAYER_CATEGORIES.find((c) => c.id === catId) ?? PRAYER_CATEGORIES[0]!;
   return (
     <div className="space-y-4">
       <h2 className="font-display text-3xl font-semibold">Prayers for every area</h2>

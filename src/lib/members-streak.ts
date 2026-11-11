@@ -10,7 +10,7 @@ export function dayKey(d: Date): string {
 }
 
 function prevDay(key: string): string {
-  const [y, m, d] = key.split("-").map(Number);
+  const [y = 1970, m = 1, d = 1] = key.split("-").map(Number);
   return dayKey(new Date(y, m - 1, d - 1));
 }
 

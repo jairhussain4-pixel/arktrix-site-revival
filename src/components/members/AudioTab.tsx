@@ -23,7 +23,7 @@ export function AudioTab() {
   const toggle = (id: string) => {
     const el = audio.current; if (!el) return;
     if (current === id) { if (el.paused) void el.play(); else el.pause(); return; }
-    el.src = SRC[id]; setCurrent(id); setTime(0); void el.play();
+    el.src = SRC[id] ?? ""; setCurrent(id); setTime(0); void el.play();
   };
   const active = AUDIO_PRAYERS.find((p) => p.id === current);
 

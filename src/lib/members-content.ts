@@ -63,7 +63,7 @@ export const VERSES: Verse[] = [
 export function verseOfDay(dayKey: string): Verse {
   let h = 0;
   for (const c of dayKey) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return VERSES[h % VERSES.length];
+  return VERSES[h % VERSES.length]!;
 }
 
 export interface Prayer { title: string; text: string }
