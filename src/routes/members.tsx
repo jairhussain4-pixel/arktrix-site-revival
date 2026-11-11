@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { BookOpen, Headphones, Home, ScrollText } from "lucide-react";
+import { BookOpen, Headphones, Home, MessageCircleHeart, ScrollText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { HomeTab } from "@/components/members/HomeTab";
 import { AudioTab } from "@/components/members/AudioTab";
 import { PrayersTab } from "@/components/members/PrayersTab";
 import { VersesTab } from "@/components/members/VersesTab";
+import { CounselTab } from "@/components/members/CounselTab";
 
 export const Route = createFileRoute("/members")({
   head: () => ({
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/members")({
 
 const TABS = [
   { id: "home", label: "Today", Icon: Home },
+  { id: "counsel", label: "Guide", Icon: MessageCircleHeart },
   { id: "audio", label: "Audios", Icon: Headphones },
   { id: "prayers", label: "Prayers", Icon: ScrollText },
   { id: "verses", label: "Verses", Icon: BookOpen },
@@ -47,13 +49,14 @@ function MembersPage() {
         </div>
       </header>
       <main className="mx-auto max-w-md px-4 pb-28 pt-5">
-        {tab === "home" && <HomeTab />}
+        {tab === "home" && <HomeTab onOpenCounsel={() => setTab("counsel")} />}
+        {tab === "counsel" && <CounselTab />}
         {tab === "audio" && <AudioTab />}
         {tab === "prayers" && <PrayersTab />}
         {tab === "verses" && <VersesTab />}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur" aria-label="Members navigation">
-        <div className="mx-auto grid max-w-md grid-cols-4">
+        <div className="mx-auto grid max-w-md grid-cols-5">
           {TABS.map(({ id, label, Icon }) => (
             <button key={id} onClick={() => { setTab(id); window.scrollTo({ top: 0 }); }} aria-current={tab === id ? "page" : undefined}
               className={cn("flex flex-col items-center gap-1 py-3 text-xs font-semibold transition-colors", tab === id ? "text-primary" : "text-muted-foreground")}>

@@ -19,6 +19,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
+import { Route as ApiPublicMembersCounselRouteImport } from './routes/api/public/members-counsel'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
@@ -74,6 +75,11 @@ const ApiPublicHumanSupportRoute = ApiPublicHumanSupportRouteImport.update({
   path: '/api/public/human-support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMembersCounselRoute = ApiPublicMembersCounselRouteImport.update({
+  id: '/api/public/members-counsel',
+  path: '/api/public/members-counsel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMetaCapiRoute = ApiPublicMetaCapiRouteImport.update({
   id: '/api/public/meta-capi',
   path: '/api/public/meta-capi',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
+  '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
+  '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
+  '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/checkout/$tier'
     | '/api/public/human-support'
+    | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/checkout/$tier'
     | '/api/public/human-support'
+    | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/checkout/$tier'
     | '/api/public/human-support'
+    | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
+  ApiPublicMembersCounselRoute: typeof ApiPublicMembersCounselRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHumanSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/members-counsel': {
+      id: '/api/public/members-counsel'
+      path: '/api/public/members-counsel'
+      fullPath: '/api/public/members-counsel'
+      preLoaderRoute: typeof ApiPublicMembersCounselRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/meta-capi': {
       id: '/api/public/meta-capi'
       path: '/api/public/meta-capi'
@@ -326,6 +346,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
+  ApiPublicMembersCounselRoute: ApiPublicMembersCounselRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,

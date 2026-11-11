@@ -5,7 +5,7 @@ import { DAILY_MISSIONS, MILESTONES, verseOfDay } from "@/lib/members-content";
 import { checkIn, dayKey, EMPTY_STREAK, missionsToday, toggleMission, type StreakState } from "@/lib/members-streak";
 import { useLocalState } from "./use-local-state";
 
-export function HomeTab() {
+export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
   const [state, setState, ready] = useLocalState<StreakState>("ttp_streak", EMPTY_STREAK);
   const today = ready ? dayKey(new Date()) : "";
 
@@ -25,6 +25,12 @@ export function HomeTab() {
 
   return (
     <div className="space-y-5">
+      {onOpenCounsel && (
+        <button type="button" onClick={onOpenCounsel} className="flex w-full items-center gap-3 rounded-3xl border border-primary/40 bg-primary/10 p-4 text-left transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="text-3xl" aria-hidden>🕊️</span>
+          <span><span className="block font-display text-xl font-semibold text-primary">How is your heart today?</span><span className="block text-xs text-muted-foreground">Tell our faith guide what you feel and receive a verse, a prayer and an audio.</span></span>
+        </button>
+      )}
       <section className="rounded-3xl bg-gold p-5 text-primary-foreground shadow-glow">
         <div className="flex items-center justify-between">
           <div>
