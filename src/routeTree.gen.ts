@@ -15,6 +15,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
 
@@ -48,6 +49,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutTierRoute = CheckoutTierRouteImport.update({
+  id: '/checkout/$tier',
+  path: '/checkout/$tier',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMetaCapiRoute = ApiPublicMetaCapiRouteImport.update({
   id: '/api/public/meta-capi',
   path: '/api/public/meta-capi',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/refund'
     | '/support'
     | '/terms'
+    | '/checkout/$tier'
     | '/api/public/meta-capi'
     | '/api/public/support-chat'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/refund'
     | '/support'
     | '/terms'
+    | '/checkout/$tier'
     | '/api/public/meta-capi'
     | '/api/public/support-chat'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/refund'
     | '/support'
     | '/terms'
+    | '/checkout/$tier'
     | '/api/public/meta-capi'
     | '/api/public/support-chat'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   RefundRoute: typeof RefundRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
+  CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/$tier': {
+      id: '/checkout/$tier'
+      path: '/checkout/$tier'
+      fullPath: '/checkout/$tier'
+      preLoaderRoute: typeof CheckoutTierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/meta-capi': {
       id: '/api/public/meta-capi'
       path: '/api/public/meta-capi'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundRoute: RefundRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
+  CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
 }
