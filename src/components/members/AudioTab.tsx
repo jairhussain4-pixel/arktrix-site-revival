@@ -2,14 +2,7 @@ import { useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AUDIO_PRAYERS } from "@/lib/members-content";
-import prosperity from "@/assets/members/prayer-prosperity.mp3.asset.json";
-import family from "@/assets/members/prayer-family.mp3.asset.json";
-import unity from "@/assets/members/prayer-unity.mp3.asset.json";
-import morning from "@/assets/members/prayer-morning.mp3.asset.json";
-import night from "@/assets/members/prayer-night.mp3.asset.json";
-import blessing from "@/assets/members/prayer-blessing.mp3.asset.json";
-
-const SRC: Record<string, string> = { prosperity: prosperity.url, family: family.url, unity: unity.url, morning: morning.url, night: night.url, blessing: blessing.url };
+import { AUDIO_SRC as SRC } from "./audio-sources";
 
 function fmt(s: number) { if (!isFinite(s)) return "0:00"; return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`; }
 
