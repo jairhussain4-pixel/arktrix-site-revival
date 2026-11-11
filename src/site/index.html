@@ -364,16 +364,16 @@ function tagFor(i){
   return "Breaking Blocks";
 }
 const ACH = {
-  mult:      { name:"100x Multiplication", img:"100X-god.jpg", sub:"", btn:"⚡ YES! I receive 100x more!" },
-  future:    { name:"I Choose My Future", img:"I-choose-my-future.jpg", sub:"The power to change your life is in your hands!", btn:"⚡ Continue Evolution" },
-  faith:     { name:"Faith Decision", img:"Faith.jpg", sub:"🙏 Your Faith Will Move Mountains", btn:"⚡ Continue Evolution" },
-  home:      { name:"Dream Home", img:"dream-house.jpg", sub:"🏠 Your Dream Home Is on Its Way", btn:"⚡ Continue Evolution" },
-  car:       { name:"Dream Car", img:"Dream-car.jpg", sub:"🚗 Your Dream Car Is Reserved", btn:"⚡ Continue Evolution" },
-  family:    { name:"Happy Family", img:"family.jpg", sub:"👨‍👩‍👧‍👦 The Happy Family You Deserve", btn:"⚡ Continue Evolution" },
-  health:    { name:"Perfect Health", img:"health.jpg", sub:"❤️ Your Perfect Health Is Activated", btn:"⚡ Continue Evolution" },
-  abundance: { name:"Abundance", img:"abundance.jpg", sub:"💸 Imagine… $277,000 being deposited into your account right now!", btn:"⚡ YES! I believe, I receive!" },
-  boost:     { name:"100x Boost", img:"100x-boost.jpg", sub:"⚡ Your Manifestation Power Just Multiplied by 100x", btn:"⚡ Continue Evolution" },
-  blocks:    { name:"Blocks Broken", img:"blocks-broken.jpg", sub:"🔓 All Mental Blocks Have Been Removed", btn:"⚡ Continue Evolution" },
+  mult:      { name:"100x Multiplication", img:"/__l5e/assets-v1/b1fbbf13-1de3-49cc-8900-0d1c31a9604f/100X-god.jpg", sub:"", btn:"⚡ YES! I receive 100x more!" },
+  future:    { name:"I Choose My Future", img:"/__l5e/assets-v1/1e8b4cdf-e806-4994-ac9c-8fafb181393b/I-choose-my-future.jpg", sub:"The power to change your life is in your hands!", btn:"⚡ Continue Evolution" },
+  faith:     { name:"Faith Decision", img:"/__l5e/assets-v1/158104e2-7996-403d-a8fc-9edd61fa426f/Faith.jpg", sub:"🙏 Your Faith Will Move Mountains", btn:"⚡ Continue Evolution" },
+  home:      { name:"Dream Home", img:"/__l5e/assets-v1/80dc5d80-113a-4b97-a224-92146009a23c/dream-house.jpg", sub:"🏠 Your Dream Home Is on Its Way", btn:"⚡ Continue Evolution" },
+  car:       { name:"Dream Car", img:"/__l5e/assets-v1/a50f45ec-f7bf-4d92-a9f2-d63287df6daf/Dream-car.jpg", sub:"🚗 Your Dream Car Is Reserved", btn:"⚡ Continue Evolution" },
+  family:    { name:"Happy Family", img:"/__l5e/assets-v1/7b3484f4-40e1-4f3a-9796-75c3933a35a9/family.jpg", sub:"👨‍👩‍👧‍👦 The Happy Family You Deserve", btn:"⚡ Continue Evolution" },
+  health:    { name:"Perfect Health", img:"/__l5e/assets-v1/c9388954-4682-4a2e-9c43-2860eed09319/health.jpg", sub:"❤️ Your Perfect Health Is Activated", btn:"⚡ Continue Evolution" },
+  abundance: { name:"Abundance", img:"/__l5e/assets-v1/a093b5a8-286b-4725-97d2-b66de1dbb3e1/abundance.jpg", sub:"💸 Imagine… $277,000 being deposited into your account right now!", btn:"⚡ YES! I believe, I receive!" },
+  boost:     { name:"100x Boost", img:"/__l5e/assets-v1/db89343b-a985-4981-99e1-1bfe3f358b83/100x-boost.jpg", sub:"⚡ Your Manifestation Power Just Multiplied by 100x", btn:"⚡ Continue Evolution" },
+  blocks:    { name:"Blocks Broken", img:"/__l5e/assets-v1/f35a253a-437f-4b47-8618-b2bc2a611f37/blocks-broken.jpg", sub:"🔓 All Mental Blocks Have Been Removed", btn:"⚡ Continue Evolution" },
 };
 const unlockAfter = { 0:"mult", 4:"future", 7:"faith", 9:"home", 10:"car", 11:"family", 12:"health", 13:"abundance", 14:"boost", 15:"blocks" };
 const FINAL_ORDER = ["future","faith","home","car","family","health","abundance","boost","blocks","mult"];
@@ -537,7 +537,7 @@ function renderHeader(){
   const pct = Math.round(((current+1)/questions.length)*100);
   $('energyPct').textContent = pct + "%";
   $('energyFill').style.width = pct + "%";
-  $('strip').innerHTML = unlocked.map(k=>'<div class="thumb"><img src="../'+ACH[k].img+'" alt=""></div>').join('');
+  $('strip').innerHTML = unlocked.map(k=>'<div class="thumb"><img src="'+ACH[k].img+'" alt=""></div>').join('');
 }
 
 function renderQuestion(){
@@ -597,7 +597,7 @@ function showUnlock(key, done){
     ? '<div class="achsub">'+userName+', today I\'m adding 100x more to your account — do you believe?</div><div class="balbox">New Balance: '+fmt(balanceValue)+'</div>'
     : '<div class="achsub">'+a.sub+'</div>';
   openOverlay('<div class="modaltop">✓ &nbsp;UNLOCKED! &nbsp;✦</div>'+
-    '<div class="achimg"><img src="../'+a.img+'" alt=""></div>'+
+    '<div class="achimg"><img src="'+a.img+'" alt=""></div>'+
     '<div class="achname">'+a.name+'</div>'+ extra +
     '<button class="cta" id="modalBtn">'+a.btn+'</button>');
   $('modalBtn').onclick = ()=>{
