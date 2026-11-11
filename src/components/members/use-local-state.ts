@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-/** localStorage-backed state; reads after mount to avoid hydration mismatch. */
-export function useLocalState<T>(key: string, initial: T): [T, (v: T) => void, boolean] {
+/** localStorage-backed state; reads after mount to avoid hydration mismatch. Accepts value or updater. */
+export function useLocalState<T>(key: string, initial: T): [T, (v: T | ((prev: T) => T)) => void, boolean] {
   const [value, setValue] = useState<T>(initial);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try { const raw = localStorage.getItem(key); if (raw) setValue(JSON.parse(raw) as T); } catch { /* ignore corrupt data */ }
     setReady(true);
   }, [key]);
-  const set = (v: T) => { setValue(v); try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage full/blocked */ } };
+  const set = useCallback((v: T | ((prev: T) => T)) => {
+    setValue((prev) => {
+      const next = typeof v === "function" ? (v as (p: T) => T)(prev) : v;
+      try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage full/blocked */ }
+      return next;
+    });
+  }, [key]);
   return [value, set, ready];
 }
