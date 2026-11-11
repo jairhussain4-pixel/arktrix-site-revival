@@ -47,7 +47,7 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
             🔥 Complete today's {missions.length - submitted.length} mission{missions.length - submitted.length > 1 ? "s" : ""} → +{(missions.length - submitted.length) * 2}%
           </a>
         )}
-        {pros.value < 100 && missions.length === submitted.length && <p className="mt-3 text-center text-sm font-semibold text-primary">✅ Done for today! New missions tomorrow.</p>}
+        {pros.value < 100 && missions.length === submitted.length && <p className="mt-3 text-center text-sm font-semibold text-primary">✅ Done for today! 3 new missions tomorrow.</p>}
         {pros.value >= 100 && <p className="mt-3 text-center text-sm font-semibold text-primary">🙌 Prosperity complete!</p>}
       </section>
 
@@ -109,7 +109,7 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
           className="mt-4 w-full rounded-2xl bg-gold py-3 font-bold text-primary-foreground shadow-glow transition-opacity disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {pending.length > 0 ? `Submit ${pending.length} mission${pending.length > 1 ? "s" : ""} (+${pending.length * 2}%)` : "Select the missions you completed"}
         </button>
-        {allDone && submitted.length === missions.length && <p className="mt-4 rounded-2xl bg-primary/15 p-3 text-center text-sm font-semibold text-primary">🙏 All missions complete. God bless your day!</p>}
+        {allDone && submitted.length === missions.length && <div role="status" className="mt-4 rounded-2xl border border-primary/40 bg-primary/15 p-4 text-center text-primary"><p className="font-display text-xl font-semibold">🙏 All missions complete!</p><p className="mt-1 text-sm">Come back tomorrow — <strong>3 new missions</strong> will be waiting for you to keep growing your prosperity.</p></div>}
       </section>
     </div>
   );
