@@ -84,11 +84,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
           .then(async (r) => { if (!r.ok) console.error("UTMify forward failed", r.status, await r.text()); })
           .catch((e) => console.error("UTMify forward error", e));
 
-        if (event.type !== "checkout.session.completed") {
-          await forwardUtmify;
-          return new Response("ignored", { status: 200 });
-        }
-        if (false) return new Response("ignored", { status: 200 });
+        await forwardUtmify; // concluir antes de qualquer resposta (Workers cancelam pedidos pendentes)
+        if (event.type !== "checkout.session.completed") return new Response("ignored", { status: 200 });
 
         const parsed = sessionSchema.safeParse(event.data?.object);
         if (!parsed.success) return new Response("ignored", { status: 200 });
@@ -132,7 +129,6 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         }
         // Meta CAPI Purchase: event_id = id da sessão Stripe → sem duplicados em reenvios.
         await Promise.allSettled([
-          forwardUtmify,
           sendMetaPurchase({
             sessionId: s.id,
             email,
