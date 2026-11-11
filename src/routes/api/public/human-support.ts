@@ -49,7 +49,7 @@ export const Route = createFileRoute("/api/public/human-support")({
           // Ticket is saved; notification failure must not block the visitor.
           console.error("admin notify failed", err);
         }
-        return Response.json({ ok: true });
+        return Response.json({ ok: true, id: data.id });
       },
     },
   },

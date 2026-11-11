@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { listTickets, replyTicket, setTicketStatus, type TicketDTO } from "@/lib/admin-support.functions";
 
 export const Route = createFileRoute("/admin")({
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 const PW_KEY = "ttp_admin_pw";
+const CLIENT_PREFIX = "[C] ";
 type Filter = "open" | "answered" | "closed" | "all";
 
 function AdminPage() {
@@ -61,6 +63,15 @@ function AdminPage() {
     const saved = sessionStorage.getItem(PW_KEY);
     if (saved) void load(saved);
   }, [load]);
+
+  // Live inbox: refresh silently every 8s so new customer messages appear.
+  useEffect(() => {
+    if (!pw) return;
+    const t = setInterval(() => {
+      list({ data: { password: pw } }).then(setTickets).catch(() => undefined);
+    }, 8000);
+    return () => clearInterval(t);
+  }, [pw, list]);
 
   const onLogin = (e: FormEvent) => {
     e.preventDefault();
@@ -139,14 +150,17 @@ function AdminPage() {
                 <pre className="mt-2 whitespace-pre-wrap font-sans">{t.transcript}</pre>
               </details>
             )}
-            {t.replies.map((r) => (
-              <div key={r.id} className="rounded-lg bg-muted p-3 text-sm">
-                <p className="whitespace-pre-wrap text-foreground">{r.body}</p>
-                <p className="mt-1 text-xs text-muted-foreground">Respondido · {new Date(r.created_at).toLocaleString("pt-PT")}</p>
-              </div>
-            ))}
+            {t.replies.map((r) => {
+              const fromClient = r.body.startsWith(CLIENT_PREFIX);
+              return (
+                <div key={r.id} className={cn("rounded-lg p-3 text-sm", fromClient ? "mr-8 border bg-background" : "ml-8 bg-muted")}>
+                  <p className="whitespace-pre-wrap text-foreground">{fromClient ? r.body.slice(CLIENT_PREFIX.length) : r.body}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{fromClient ? "Cliente" : "Você"} · {new Date(r.created_at).toLocaleString("pt-PT")}</p>
+                </div>
+              );
+            })}
             <Textarea
-              placeholder="Escreva a resposta (é enviada por e-mail ao cliente)…"
+              placeholder="Escreva a resposta (aparece no chat do cliente e vai por e-mail)…"
               value={drafts[t.id] ?? ""}
               onChange={(e) => setDrafts((d) => ({ ...d, [t.id]: e.target.value }))}
               aria-label={`Resposta para ${t.email}`}

@@ -418,13 +418,32 @@ window.__metaTrack('PageView');
       hsend.disabled=true;hs.textContent='Sending…';
       fetch('/api/public/human-support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,message:msg,transcript:tr.slice(0,20000)||undefined})})
         .then(function(r){if(!r.ok)throw 0;hf.reset();hf.classList.remove('open');hb.style.display='';
-          if(t){t.messages.push({role:'assistant',content:'✅ Thank you! Our team received your request and will reply personally to '+email+' as soon as possible.'});render();}})
+          return r.json().then(function(d){if(t){t.messages.push({role:'assistant',content:'✅ Thank you! A real person from our team will reply right here in this chat (and by email to '+email+'). You can keep writing below.'});render();}if(d&&d.id)startLive(d.id);});})
         .catch(function(){hs.textContent='Could not send. Please email support@timetoprosperity.com.';})
         .finally(function(){hsend.disabled=false;});
     };
   })();
+  var live=null,seen={},pollT=null;
+  function poll(){
+    if(!live)return;
+    fetch('/api/public/support-thread?id='+encodeURIComponent(live)).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(!d||!d.replies)return;var t=cur();if(!t)return;var added=false;
+      d.replies.forEach(function(r){if(seen[r.id])return;seen[r.id]=1;if(r.from==='admin'){t.messages.push({role:'assistant',content:'👤 Support: '+r.body});added=true;}});
+      if(added){render();if(!panel.classList.contains('open'))toggle(true);}
+    }).catch(function(){});
+  }
+  function startLive(id){live=id;try{sessionStorage.setItem('tsw_live',id)}catch(e){}
+    fetch('/api/public/support-thread?id='+encodeURIComponent(id)).then(function(r){return r.ok?r.json():null}).then(function(d){(d&&d.replies||[]).forEach(function(r){seen[r.id]=1});}).catch(function(){});
+    clearInterval(pollT);pollT=setInterval(poll,4000);}
   $('tsw-form').onsubmit=function(e){
     e.preventDefault();var text=inp.value.trim();var t=cur();if(!text||busy||!t)return;
+    if(live){
+      t.messages.push({role:'user',content:text});inp.value='';render();
+      fetch('/api/public/support-thread',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:live,body:text})})
+        .then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.id)seen[d.id]=1;else{t.messages.push({role:'assistant',content:'Could not send. Please try again.'});render();}})
+        .catch(function(){t.messages.push({role:'assistant',content:'Connection error. Please try again.'});render();});
+      return;
+    }
     if(!t.messages.length)t.title=text.slice(0,24);
     t.messages.push({role:'user',content:text});inp.value='';busy=true;render();
     fetch('/api/public/support-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:t.messages.slice(-30)})})

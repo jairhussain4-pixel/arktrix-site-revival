@@ -21,6 +21,7 @@ import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/h
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
+import { Route as ApiPublicSupportThreadRouteImport } from './routes/api/public/support-thread'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,11 @@ const ApiPublicSupportChatRoute = ApiPublicSupportChatRouteImport.update({
   path: '/api/public/support-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSupportThreadRoute = ApiPublicSupportThreadRouteImport.update({
+  id: '/api/public/support-thread',
+  path: '/api/public/support-thread',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
+  '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
+  '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
+  '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
+    | '/api/public/support-thread'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
+    | '/api/public/support-thread'
   id:
     | '__root__'
     | '/'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
+    | '/api/public/support-thread'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
+  ApiPublicSupportThreadRoute: typeof ApiPublicSupportThreadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSupportChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/support-thread': {
+      id: '/api/public/support-thread'
+      path: '/api/public/support-thread'
+      fullPath: '/api/public/support-thread'
+      preLoaderRoute: typeof ApiPublicSupportThreadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
+  ApiPublicSupportThreadRoute: ApiPublicSupportThreadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
