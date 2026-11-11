@@ -8,6 +8,8 @@ import { AudioTab } from "@/components/members/AudioTab";
 import { PrayersTab } from "@/components/members/PrayersTab";
 import { VersesTab } from "@/components/members/VersesTab";
 import { CounselTab } from "@/components/members/CounselTab";
+import { useLocalState } from "@/components/members/use-local-state";
+import { EMPTY_PROSPERITY, type ProsperityState } from "@/lib/members-streak";
 
 export const Route = createFileRoute("/members")({
   head: () => ({
@@ -40,6 +42,7 @@ type TabId = (typeof TABS)[number]["id"];
 
 function MembersPage() {
   const [tab, setTab] = useState<TabId>("home");
+  const [pros, , prosReady] = useLocalState<ProsperityState>("ttp_prosperity", EMPTY_PROSPERITY);
   return (
     <div className="members-theme dark min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
@@ -47,6 +50,16 @@ function MembersPage() {
           <p className="font-display text-xl font-bold text-primary">Seed of Faith</p>
           <span className="text-xs text-muted-foreground">Members</span>
         </div>
+        {prosReady && (
+          <button type="button" onClick={() => { setTab("home"); setTimeout(() => document.getElementById("missions")?.scrollIntoView({ behavior: "smooth" }), 50); }}
+            className="mx-auto flex w-full max-w-md items-center gap-3 px-4 pb-3 text-left focus-visible:outline-none" aria-label={`Prosperity ${pros.value}%. Go to today's missions`}>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">✨ Prosperity</span>
+            <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-secondary">
+              <span className="block h-full rounded-full bg-gold shadow-glow transition-all duration-700" style={{ width: `${pros.value}%` }} />
+            </span>
+            <span className="text-sm font-extrabold tabular-nums text-primary">{pros.value}%</span>
+          </button>
+        )}
       </header>
       <main className="mx-auto max-w-md px-4 pb-28 pt-5">
         <div hidden={tab !== "home"}><HomeTab onOpenCounsel={() => setTab("counsel")} /></div>

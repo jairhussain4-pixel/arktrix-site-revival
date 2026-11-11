@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Check, Flame, Sparkles, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DAILY_MISSIONS, MILESTONES, verseOfDay } from "@/lib/members-content";
+import { MILESTONES, missionsOfDay, verseOfDay } from "@/lib/members-content";
 import { checkIn, dayKey, EMPTY_PROSPERITY, EMPTY_STREAK, missionsToday, submitMissions, submittedToday, toggleMission, type ProsperityState, type StreakState } from "@/lib/members-streak";
 import { useLocalState } from "./use-local-state";
 
@@ -20,14 +20,37 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
   if (!ready || !prosReady) return <div className="h-96 animate-pulse rounded-3xl bg-card" aria-busy="true" />;
 
   const verse = verseOfDay(today);
+  const missions = missionsOfDay(today);
   const done = missionsToday(state, today);
   const nextGoal = MILESTONES.find((m) => m > state.streak) ?? state.streak + 30;
-  const allDone = done.length === DAILY_MISSIONS.length;
+  const allDone = done.length === missions.length;
   const submitted = submittedToday(pros, today);
   const pending = done.filter((id) => !submitted.includes(id));
 
   return (
     <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-3xl border-2 border-primary bg-card p-5 shadow-glow" aria-label="Prosperity progress">
+        <div className="flex items-end justify-between">
+          <div>
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary"><Sparkles className="h-4 w-4 animate-pulse" aria-hidden /> Your prosperity</p>
+            <p className="mt-1 text-sm text-muted-foreground">{pros.value >= 100 ? "Complete! Keep your faith alive daily." : `Only ${100 - pros.value}% left to complete your prosperity`}</p>
+          </div>
+          <p className="font-display text-5xl font-bold tabular-nums text-primary">{pros.value}%</p>
+        </div>
+        <div className="mt-4 h-6 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pros.value}>
+          <div className="relative h-full rounded-full bg-gold transition-all duration-1000 ease-out" style={{ width: `${pros.value}%` }}>
+            <div className="absolute inset-0 animate-pulse bg-primary-foreground/10" />
+          </div>
+        </div>
+        {pros.value < 100 && missions.length - submitted.length > 0 && (
+          <a href="#missions" className="mt-4 block rounded-2xl bg-gold py-3 text-center font-bold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            🔥 Complete today's {missions.length - submitted.length} mission{missions.length - submitted.length > 1 ? "s" : ""} → +{(missions.length - submitted.length) * 2}%
+          </a>
+        )}
+        {pros.value < 100 && missions.length === submitted.length && <p className="mt-3 text-center text-sm font-semibold text-primary">✅ Done for today! New missions tomorrow.</p>}
+        {pros.value >= 100 && <p className="mt-3 text-center text-sm font-semibold text-primary">🙌 Prosperity complete!</p>}
+      </section>
+
       {onOpenCounsel && (
         <button type="button" onClick={onOpenCounsel} className="flex w-full items-center gap-3 rounded-3xl border border-primary/40 bg-primary/10 p-4 text-left transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span className="text-3xl" aria-hidden>🕊️</span>
@@ -54,21 +77,11 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
         <p className="mt-3 text-sm font-semibold text-muted-foreground">{verse.ref}</p>
       </section>
 
-      <section className="rounded-3xl border border-primary/40 bg-card p-5" aria-label="Prosperity progress">
-        <div className="flex items-center justify-between">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary"><Sparkles className="h-4 w-4" aria-hidden /> Prosperity</p>
-          <p className="text-3xl font-extrabold tabular-nums text-primary">{pros.value}%</p>
-        </div>
-        <div className="mt-3 h-4 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pros.value}>
-          <div className="h-full rounded-full bg-gold shadow-glow transition-all duration-700 ease-out" style={{ width: `${pros.value}%` }} />
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">{pros.value >= 100 ? "🙌 Prosperity complete! Keep your daily faith alive." : "Complete and submit your missions to grow your prosperity."}</p>
-      </section>
-
-      <section className="rounded-3xl border border-border bg-card p-5">
+      <section id="missions" className="scroll-mt-24 rounded-3xl border border-border bg-card p-5">
         <h2 className="font-display text-2xl font-semibold">Today's missions</h2>
+        <p className="text-xs text-muted-foreground">New missions every day</p>
         <ul className="mt-3 space-y-2">
-          {DAILY_MISSIONS.map((m) => {
+          {missions.map((m) => {
             const isDone = done.includes(m.id);
             return (
               <li key={m.id}>
@@ -96,7 +109,7 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
           className="mt-4 w-full rounded-2xl bg-gold py-3 font-bold text-primary-foreground shadow-glow transition-opacity disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {pending.length > 0 ? `Submit ${pending.length} mission${pending.length > 1 ? "s" : ""} (+${pending.length * 2}%)` : "Select the missions you completed"}
         </button>
-        {allDone && submitted.length === DAILY_MISSIONS.length && <p className="mt-4 rounded-2xl bg-primary/15 p-3 text-center text-sm font-semibold text-primary">🙏 All missions complete. God bless your day!</p>}
+        {allDone && submitted.length === missions.length && <p className="mt-4 rounded-2xl bg-primary/15 p-3 text-center text-sm font-semibold text-primary">🙏 All missions complete. God bless your day!</p>}
       </section>
     </div>
   );

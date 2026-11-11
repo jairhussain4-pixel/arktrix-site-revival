@@ -110,10 +110,40 @@ export const AUDIO_PRAYERS: AudioPrayer[] = [
   { id: "blessing", title: "Prayer of Blessing", subtitle: "Receive God's favor", script: "The Lord bless you and keep you. The Lord make His face shine upon you and be gracious to you. The Lord turn His face toward you and give you peace. Father, I receive Your blessing today. Let Your favor surround me like a shield. Let me be blessed in the city and blessed in the field, blessed when I come in and blessed when I go out. Let everything I put my hands to prosper. Make me a blessing to everyone around me. I receive unexpected doors, divine connections and answers to long-awaited prayers. Thank You, Father, for Your goodness and mercy that follow me all the days of my life. In Jesus' name, Amen." },
 ];
 
-export const DAILY_MISSIONS = [
+export interface Mission { id: string; label: string; hint: string }
+
+/** Pool of missions; 3 new ones are picked every calendar day. */
+export const MISSION_POOL: Mission[] = [
   { id: "pray", label: "Morning prayer", hint: "Listen to or read one prayer" },
   { id: "verse", label: "Meditate on today's verse", hint: "Read it slowly, twice" },
   { id: "thanks", label: "Give thanks for 3 things", hint: "Say them out loud to God" },
-] as const;
+  { id: "declare", label: "Declare prosperity", hint: "Say: 'Lack is not my portion' 3 times" },
+  { id: "family", label: "Bless your family", hint: "Pray one minute for each family member" },
+  { id: "forgive", label: "Release forgiveness", hint: "Forgive someone in your heart today" },
+  { id: "give", label: "Act of generosity", hint: "Help or bless someone, even in a small way" },
+  { id: "audio", label: "Listen to a prayer audio", hint: "Open the Audios tab and pray along" },
+  { id: "night", label: "Night prayer of peace", hint: "Hand your worries to God before sleep" },
+  { id: "psalm", label: "Read Psalm 23", hint: "Read it out loud, slowly" },
+  { id: "silence", label: "5 minutes in silence with God", hint: "Be still and listen" },
+  { id: "write", label: "Write one prayer request", hint: "Write it down and pray over it" },
+  { id: "share", label: "Share a verse", hint: "Send today's verse to someone you love" },
+  { id: "fast", label: "Small fast", hint: "Give up one comfort today and offer it to God" },
+  { id: "work", label: "Dedicate your work", hint: "Pray over your work before you start" },
+];
+
+function hash(key: string): number {
+  let h = 2166136261;
+  for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+/** Same 3 missions for everyone on a given day; a new set every day. */
+export function missionsOfDay(dayKey: string, count = 3): Mission[] {
+  return [...MISSION_POOL]
+    .map((m) => ({ m, k: hash(dayKey + ":" + m.id) }))
+    .sort((a, b) => a.k - b.k)
+    .slice(0, count)
+    .map((x) => x.m);
+}
 
 export const MILESTONES = [3, 7, 14, 21, 30, 60, 100];
