@@ -10,12 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
+import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
@@ -23,6 +25,11 @@ import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/su
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfferRoute = OfferRouteImport.update({
@@ -55,6 +62,11 @@ const CheckoutTierRoute = CheckoutTierRouteImport.update({
   path: '/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHumanSupportRoute = ApiPublicHumanSupportRouteImport.update({
+  id: '/api/public/human-support',
+  path: '/api/public/human-support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMetaCapiRoute = ApiPublicMetaCapiRouteImport.update({
   id: '/api/public/meta-capi',
   path: '/api/public/meta-capi',
@@ -73,24 +85,28 @@ const ApiPublicSupportChatRoute = ApiPublicSupportChatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -98,12 +114,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -112,36 +130,42 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/offer'
     | '/privacy'
     | '/refund'
     | '/support'
     | '/terms'
     | '/checkout/$tier'
+    | '/api/public/human-support'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/offer'
     | '/privacy'
     | '/refund'
     | '/support'
     | '/terms'
     | '/checkout/$tier'
+    | '/api/public/human-support'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/offer'
     | '/privacy'
     | '/refund'
     | '/support'
     | '/terms'
     | '/checkout/$tier'
+    | '/api/public/human-support'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
@@ -149,12 +173,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   OfferRoute: typeof OfferRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
+  ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
@@ -167,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offer': {
@@ -211,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/human-support': {
+      id: '/api/public/human-support'
+      path: '/api/public/human-support'
+      fullPath: '/api/public/human-support'
+      preLoaderRoute: typeof ApiPublicHumanSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/meta-capi': {
       id: '/api/public/meta-capi'
       path: '/api/public/meta-capi'
@@ -237,12 +277,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   OfferRoute: OfferRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   CheckoutTierRoute: CheckoutTierRoute,
+  ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
