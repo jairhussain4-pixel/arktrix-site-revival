@@ -17,6 +17,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
+import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +60,11 @@ const ApiPublicMetaCapiRoute = ApiPublicMetaCapiRouteImport.update({
   path: '/api/public/meta-capi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
+  id: '/api/public/stripe-webhook',
+  path: '/api/public/stripe-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSupportChatRoute = ApiPublicSupportChatRouteImport.update({
   id: '/api/public/support-chat',
   path: '/api/public/support-chat',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
+  '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
+  '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
 }
 export interface FileRoutesById {
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
+  '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/checkout/$tier'
     | '/api/public/meta-capi'
+    | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/checkout/$tier'
     | '/api/public/meta-capi'
+    | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
   id:
     | '__root__'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/checkout/$tier'
     | '/api/public/meta-capi'
+    | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +156,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
+  ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
 }
 
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMetaCapiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/stripe-webhook': {
+      id: '/api/public/stripe-webhook'
+      path: '/api/public/stripe-webhook'
+      fullPath: '/api/public/stripe-webhook'
+      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/support-chat': {
       id: '/api/public/support-chat'
       path: '/api/public/support-chat'
@@ -224,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
+  ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
 }
 export const routeTree = rootRouteImport
