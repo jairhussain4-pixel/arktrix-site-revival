@@ -285,27 +285,27 @@ window.__metaTrack('PageView');
 
   /* ---- data for the "from quiz" enhanced version ---- */
   const ACH = {
-    mult:{name:"100x Multiplication", img:"100X-god.jpg"},
-    future:{name:"I Choose My Future", img:"I-choose-my-future.jpg"},
-    faith:{name:"Faith Decision", img:"Faith.jpg"},
-    home:{name:"Dream Home", img:"dream-house.jpg"},
-    car:{name:"Dream Car", img:"Dream-car.jpg"},
-    family:{name:"Happy Family", img:"family.jpg"},
-    health:{name:"Perfect Health", img:"health.jpg"},
-    abundance:{name:"Abundance", img:"abundance.jpg"},
-    boost:{name:"100x Boost", img:"100x-boost.jpg"},
-    blocks:{name:"Blocks Broken", img:"blocks-broken.jpg"},
+    mult:{name:"100x Multiplication", img:"/__l5e/assets-v1/b1fbbf13-1de3-49cc-8900-0d1c31a9604f/100X-god.jpg"},
+    future:{name:"I Choose My Future", img:"/__l5e/assets-v1/1e8b4cdf-e806-4994-ac9c-8fafb181393b/I-choose-my-future.jpg"},
+    faith:{name:"Faith Decision", img:"/__l5e/assets-v1/158104e2-7996-403d-a8fc-9edd61fa426f/Faith.jpg"},
+    home:{name:"Dream Home", img:"/__l5e/assets-v1/80dc5d80-113a-4b97-a224-92146009a23c/dream-house.jpg"},
+    car:{name:"Dream Car", img:"/__l5e/assets-v1/a50f45ec-f7bf-4d92-a9f2-d63287df6daf/Dream-car.jpg"},
+    family:{name:"Happy Family", img:"/__l5e/assets-v1/7b3484f4-40e1-4f3a-9796-75c3933a35a9/family.jpg"},
+    health:{name:"Perfect Health", img:"/__l5e/assets-v1/c9388954-4682-4a2e-9c43-2860eed09319/health.jpg"},
+    abundance:{name:"Abundance", img:"/__l5e/assets-v1/a093b5a8-286b-4725-97d2-b66de1dbb3e1/abundance.jpg"},
+    boost:{name:"100x Boost", img:"/__l5e/assets-v1/db89343b-a985-4981-99e1-1bfe3f358b83/100x-boost.jpg"},
+    blocks:{name:"Blocks Broken", img:"/__l5e/assets-v1/f35a253a-437f-4b47-8618-b2bc2a611f37/blocks-broken.jpg"},
   };
   const FINAL_ORDER = ["future","faith","home","car","family","health","abundance","boost","blocks","mult"];
   const winners = [
-    { img:"winner-brian.webp",   name:"Brian Sides" },
-    { img:"winner-christine.jpg", name:"Christine &amp; Nick Jane" },
-    { img:"winner-deivison.jpg",  name:"Deivison Alves Martins" },
-    { img:"winner-robert.jpg",    name:"Robert Benaglio" },
-    { img:"winner-roberta.jpg",   name:"Roberta Trumbo" },
-    { img:"winner-terry-kay.jpg", name:"Terry Kennedy &amp; Kay Yoxall" },
-    { img:"winner-terry.jpg",     name:"Terry Peace" },
-    { img:"winner-jamie.webp",    name:"Jamie Kay, England" },
+    { img:"/__l5e/assets-v1/0482ea0e-3c97-4b87-8e02-4c5832a07655/winner-brian.webp",   name:"Brian Sides" },
+    { img:"/__l5e/assets-v1/fa7b8bef-bdc7-475f-a7cb-670255c83a82/winner-christine.jpg", name:"Christine &amp; Nick Jane" },
+    { img:"/__l5e/assets-v1/b2f91163-65fd-49e3-afc1-03031234b883/winner-deivison.jpg",  name:"Deivison Alves Martins" },
+    { img:"/__l5e/assets-v1/8e86e1ca-008f-4463-a442-4cbae233449b/winner-robert.jpg",    name:"Robert Benaglio" },
+    { img:"/__l5e/assets-v1/555b60b0-bc94-4eea-9308-993699526e01/winner-roberta.jpg",   name:"Roberta Trumbo" },
+    { img:"/__l5e/assets-v1/4ad7713f-ff34-4817-bc5d-7fd148b70b79/winner-terry-kay.jpg", name:"Terry Kennedy &amp; Kay Yoxall" },
+    { img:"/__l5e/assets-v1/616c646b-98b9-41ac-9aac-0997517867aa/winner-terry.jpg",     name:"Terry Peace" },
+    { img:"/__l5e/assets-v1/7f0831fb-c92f-4404-befd-ad1cb599ca64/winner-jamie.webp",    name:"Jamie Kay, England" },
   ];
   function todayString(){ return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }
 
@@ -322,15 +322,13 @@ window.__metaTrack('PageView');
   $('sub').innerHTML = "Today is <b>"+todayString()+"</b> – the first day of your new reality.";
   if(N){ $('chooseHead').textContent = N + ", make your choice now"; }
 
+  $('winners').innerHTML = '<h2>🏆 Recent Winners</h2><div class="winners">' +
+    winners.map(w => '<div class="winner"><img src="'+w.img+'" alt="'+w.name+'" loading="lazy"><div class="wname">'+w.name+'</div></div>').join('') + '</div>';
   if(fromQuiz){
     // quiz version: drop the clean sales info, show the warning
     $('cleanInfo').style.display = 'none';
     $('warningBox').style.display = 'block';
 
-    // winners
-    $('winners').innerHTML = '<h2>🏆 Recent Winners</h2><div class="winners">' +
-      winners.map(w => '<div class="winner"><img src="'+w.img+'" alt="'+w.name+'" onerror="this.style.opacity=.15"><div class="wname">'+w.name+'</div></div>').join('') +
-      '</div>';
     // portals
     $('portals').innerHTML = '<h2>🏆 Your Unlocked Prosperity Portals:</h2><div class="portals">' +
       FINAL_ORDER.map(k => '<div class="portal"><img src="'+ACH[k].img+'" alt="">'+ACH[k].name+'</div>').join('') +
