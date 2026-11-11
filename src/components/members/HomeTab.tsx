@@ -29,7 +29,7 @@ export function HomeTab() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold opacity-80">Days in a row</p>
-            <p className="font-display text-6xl font-bold leading-none">{state.streak}</p>
+            <p className="text-6xl font-extrabold leading-none tabular-nums">{state.streak}</p>
           </div>
           <Flame className="h-14 w-14" aria-hidden />
         </div>
