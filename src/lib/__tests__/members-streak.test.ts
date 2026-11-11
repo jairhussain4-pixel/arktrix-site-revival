@@ -32,3 +32,17 @@ describe("verse of the day", () => {
     expect(verseOfDay("2026-11-11").ref).not.toBe(verseOfDay("2026-11-12").ref);
   });
 });
+
+import { EMPTY_PROSPERITY, submitMissions } from "../members-streak";
+describe("prosperity bar", () => {
+  it("starts at 70%", () => expect(EMPTY_PROSPERITY.value).toBe(70));
+  it("adds 2% per submitted mission, once per day", () => {
+    const a = submitMissions(EMPTY_PROSPERITY, "2026-11-11", ["pray", "verse"]);
+    expect(a.value).toBe(74);
+    expect(submitMissions(a, "2026-11-11", ["pray"]).value).toBe(74);
+    expect(submitMissions(a, "2026-11-12", ["pray"]).value).toBe(76);
+  });
+  it("caps at 100%", () => {
+    expect(submitMissions({ ...EMPTY_PROSPERITY, value: 99 }, "d", ["a", "b"]).value).toBe(100);
+  });
+});

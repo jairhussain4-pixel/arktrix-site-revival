@@ -31,3 +31,23 @@ export function toggleMission(s: StreakState, today: string, id: string): Streak
 export function missionsToday(s: StreakState, today: string): string[] {
   return s.doneDay === today ? s.done : [];
 }
+
+/** Prosperity bar: starts at 70%, +2% per submitted mission, capped at 100%. */
+export const PROSPERITY_START = 70;
+export const PROSPERITY_STEP = 2;
+
+export interface ProsperityState { value: number; day: string | null; submitted: string[]; updatedAt: string | null }
+export const EMPTY_PROSPERITY: ProsperityState = { value: PROSPERITY_START, day: null, submitted: [], updatedAt: null };
+
+export function submittedToday(p: ProsperityState, today: string): string[] {
+  return p.day === today ? p.submitted : [];
+}
+
+/** Submit missions; each mission counts once per day. */
+export function submitMissions(p: ProsperityState, today: string, ids: string[], now = new Date().toISOString()): ProsperityState {
+  const already = submittedToday(p, today);
+  const fresh = ids.filter((id) => !already.includes(id));
+  if (fresh.length === 0) return p;
+  const value = Math.min(100, p.value + fresh.length * PROSPERITY_STEP);
+  return { value, day: today, submitted: [...already, ...fresh], updatedAt: now };
+}
