@@ -46,7 +46,7 @@ function parseLegacy(ref: string | null | undefined): Record<string, string> {
 export function decodeTier(ref: string | null | undefined): number | null {
   const c = parseCompact(ref);
   if (c) return c.tier * 100;
-  const t = Number(parseLegacy(ref)?.tier);
+  const t = Number(parseLegacy(ref)["tier"]);
   return [27, 47, 77, 100].includes(t) ? t * 100 : null;
 }
 
