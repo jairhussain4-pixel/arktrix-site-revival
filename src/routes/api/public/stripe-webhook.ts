@@ -16,10 +16,60 @@ const sessionSchema = z.object({
     .optional(),
   customer_email: z.string().email().nullable().optional(),
   currency: z.string().length(3).nullable().optional(),
+  created: z.number().optional(),
+  client_reference_id: z.string().max(200).nullable().optional(),
+  metadata: z.record(z.string(), z.string()).nullable().optional(),
 });
 
-const UTMIFY_WEBHOOK = "https://api.utmify.com.br/webhooks/stripe-sale?id=6af3d2fc73ab2f99c62ab753";
 const PIXEL_ID = "1606784743715714";
+
+const UTM_KEYS = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
+
+/** Lê as UTMs do client_reference_id (gerado em /checkout/$tier) ou dos metadados. */
+export function decodeTracking(ref: string | null | undefined, meta: Record<string, string> | null | undefined) {
+  let data: Record<string, string> = {};
+  if (ref && ref.startsWith("u")) {
+    try {
+      const b64 = ref.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+      data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    } catch { data = {}; }
+  }
+  const out: Record<string, string | null> = {};
+  for (const k of UTM_KEYS) out[k] = (typeof data[k] === "string" ? data[k] : meta?.[k]) ?? null;
+  return out;
+}
+
+const fmt = (sec: number) => new Date(sec * 1000).toISOString().replace("T", " ").slice(0, 19);
+
+async function sendUtmifyOrder(s: z.infer<typeof sessionSchema>, email: string, title: string) {
+  const token = process.env["UTMIFY_API_TOKEN"];
+  if (!token) return;
+  const cents = s.amount_total ?? 0;
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    const res = await fetch("https://api.utmify.com.br/api-credentials/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-token": token },
+      body: JSON.stringify({
+        orderId: s.id,
+        platform: "Stripe",
+        paymentMethod: "credit_card",
+        status: "paid",
+        createdAt: fmt(s.created ?? now),
+        approvedDate: fmt(now),
+        refundedAt: null,
+        customer: { name: s.customer_details?.name ?? email, email, phone: null, document: null },
+        products: [{ id: `seed_${cents}`, name: title, planId: null, planName: null, quantity: 1, priceInCents: cents }],
+        trackingParameters: decodeTracking(s.client_reference_id, s.metadata),
+        commission: { totalPriceInCents: cents, gatewayFeeInCents: 0, userCommissionInCents: cents, currency: (s.currency ?? "usd").toUpperCase() },
+        isTest: false,
+      }),
+    });
+    if (!res.ok) console.error("UTMify order failed", res.status, await res.text());
+  } catch (e) {
+    console.error("UTMify order error", e);
+  }
+}
 
 async function sha256(v: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.trim().toLowerCase()));
@@ -75,16 +125,6 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         } catch {
           return new Response("Bad JSON", { status: 400 });
         }
-        // Repasse de TODOS os eventos assinados para a UTMify (atribuição de campanha).
-        const forwardUtmify = fetch(UTMIFY_WEBHOOK, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "stripe-signature": request.headers.get("stripe-signature") ?? "" },
-          body: raw,
-        })
-          .then(async (r) => { if (!r.ok) console.error("UTMify forward failed", r.status, await r.text()); })
-          .catch((e) => console.error("UTMify forward error", e));
-
-        await forwardUtmify; // concluir antes de qualquer resposta (Workers cancelam pedidos pendentes)
         if (event.type !== "checkout.session.completed") return new Response("ignored", { status: 200 });
 
         const parsed = sessionSchema.safeParse(event.data?.object);
@@ -129,6 +169,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         }
         // Meta CAPI Purchase: event_id = id da sessão Stripe → sem duplicados em reenvios.
         await Promise.allSettled([
+          sendUtmifyOrder(s, email, ebook.title),
           sendMetaPurchase({
             sessionId: s.id,
             email,
