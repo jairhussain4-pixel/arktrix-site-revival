@@ -49,11 +49,11 @@ function MembersPage() {
         </div>
       </header>
       <main className="mx-auto max-w-md px-4 pb-28 pt-5">
-        {tab === "home" && <HomeTab onOpenCounsel={() => setTab("counsel")} />}
-        {tab === "counsel" && <CounselTab />}
-        {tab === "audio" && <AudioTab />}
-        {tab === "prayers" && <PrayersTab />}
-        {tab === "verses" && <VersesTab />}
+        <div hidden={tab !== "home"}><HomeTab onOpenCounsel={() => setTab("counsel")} /></div>
+        <div hidden={tab !== "counsel"}><CounselTab /></div>
+        <div hidden={tab !== "audio"}><AudioTab /></div>
+        <div hidden={tab !== "prayers"}><PrayersTab /></div>
+        <div hidden={tab !== "verses"}><VersesTab /></div>
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur" aria-label="Members navigation">
         <div className="mx-auto grid max-w-md grid-cols-5">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Pause, Play, Send } from "lucide-react";
+import { Pause, Play, RotateCcw, Send } from "lucide-react";
+import { useLocalState } from "./use-local-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,7 +33,7 @@ function AudioChip({ id, playing, onToggle }: { id: CounselAudioId; playing: boo
 }
 
 export function CounselTab() {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [msgs, setMsgs] = useLocalState<Msg[]>("ttp_counsel_history", []);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export function CounselTab() {
   const send = async (text: string) => {
     const content = text.trim();
     if (!content || loading) return;
-    const next: Msg[] = [...msgs, { id: crypto.randomUUID(), role: "user", content }];
+    const next: Msg[] = [...msgs, { id: crypto.randomUUID(), role: "user", content }].slice(-100) as Msg[];
     setMsgs(next); setInput(""); setLoading(true);
     try {
       const res = await fetch("/api/public/members-counsel", {
@@ -70,7 +71,14 @@ export function CounselTab() {
     <div className="space-y-4 pb-32">
       <audio ref={audio} preload="none" onEnded={() => setPlayingId(null)} />
       <div>
-        <h2 className="font-display text-3xl font-semibold">Faith Guide</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-3xl font-semibold">Faith Guide</h2>
+          {msgs.length > 0 && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => { if (confirm("Start a new conversation? Your current one will be erased.")) setMsgs([]); }}>
+              <RotateCcw className="mr-1 h-4 w-4" aria-hidden />New
+            </Button>
+          )}
+        </div>
         <p className="text-sm text-muted-foreground">Share what you feel. You'll receive a verse, a prayer and, when it helps, an audio.</p>
       </div>
 
