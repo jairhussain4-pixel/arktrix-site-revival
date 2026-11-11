@@ -57,6 +57,7 @@ export function deliveryEmailHtml(name: string | null, title: string, url: strin
 <p>${hi}</p>
 <p>Thank you for your purchase. Your e-book <strong>${esc(title)}</strong> is ready.</p>
 <p style="text-align:center;margin:28px 0"><a href="${esc(url)}" style="background:#b8902f;color:#fff;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:bold">Download your e-book</a></p>
+<p style="text-align:center;margin:0 0 28px"><a href="${SITE_URL}/members" style="background:#141a2e;color:#f3d98b;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:bold">Open your Members Area</a></p>
 <p style="font-size:13px">If the button doesn't work, copy this link:<br><a href="${esc(url)}">${esc(url)}</a></p>
 <p style="font-size:13px;color:#6b5a3a">Questions? Reply to this email or write to support@timetoprosperity.com.</p>
 <p style="font-size:12px;color:#9a8a6a">JARIK.CO · timetoprosperity.com</p>
