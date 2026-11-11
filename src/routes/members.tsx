@@ -1,0 +1,68 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { BookOpen, Headphones, Home, ScrollText } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner";
+import { HomeTab } from "@/components/members/HomeTab";
+import { AudioTab } from "@/components/members/AudioTab";
+import { PrayersTab } from "@/components/members/PrayersTab";
+import { VersesTab } from "@/components/members/VersesTab";
+
+export const Route = createFileRoute("/members")({
+  head: () => ({
+    meta: [
+      { title: "Members Area — Seed of Faith | Time to Prosperity" },
+      { name: "description", content: "Your Seed of Faith members area: daily verse, prayer streak, prayer audios and Bible verses." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Members Area — Seed of Faith" },
+      { property: "og:description", content: "Daily verse, prayer audios and prayers for every area of life." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "theme-color", content: "#141a2e" },
+    ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" },
+    ],
+  }),
+  component: MembersPage,
+});
+
+const TABS = [
+  { id: "home", label: "Today", Icon: Home },
+  { id: "audio", label: "Audios", Icon: Headphones },
+  { id: "prayers", label: "Prayers", Icon: ScrollText },
+  { id: "verses", label: "Verses", Icon: BookOpen },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
+function MembersPage() {
+  const [tab, setTab] = useState<TabId>("home");
+  return (
+    <div className="members-theme dark min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
+          <p className="font-display text-xl font-bold text-primary">Seed of Faith</p>
+          <span className="text-xs text-muted-foreground">Members</span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-md px-4 pb-28 pt-5">
+        {tab === "home" && <HomeTab />}
+        {tab === "audio" && <AudioTab />}
+        {tab === "prayers" && <PrayersTab />}
+        {tab === "verses" && <VersesTab />}
+      </main>
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur" aria-label="Members navigation">
+        <div className="mx-auto grid max-w-md grid-cols-4">
+          {TABS.map(({ id, label, Icon }) => (
+            <button key={id} onClick={() => { setTab(id); window.scrollTo({ top: 0 }); }} aria-current={tab === id ? "page" : undefined}
+              className={cn("flex flex-col items-center gap-1 py-3 text-xs font-semibold transition-colors", tab === id ? "text-primary" : "text-muted-foreground")}>
+              <Icon className="h-5 w-5" aria-hidden />{label}
+            </button>
+          ))}
+        </div>
+      </nav>
+      <Toaster />
+    </div>
+  );
+}
