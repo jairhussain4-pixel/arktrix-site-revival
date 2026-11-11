@@ -1,27 +1,30 @@
 import { useEffect } from "react";
-import { Check, Flame, Trophy } from "lucide-react";
+import { Check, Flame, Sparkles, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DAILY_MISSIONS, MILESTONES, verseOfDay } from "@/lib/members-content";
-import { checkIn, dayKey, EMPTY_STREAK, missionsToday, toggleMission, type StreakState } from "@/lib/members-streak";
+import { checkIn, dayKey, EMPTY_PROSPERITY, EMPTY_STREAK, missionsToday, submitMissions, submittedToday, toggleMission, type ProsperityState, type StreakState } from "@/lib/members-streak";
 import { useLocalState } from "./use-local-state";
 
 export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
   const [state, setState, ready] = useLocalState<StreakState>("ttp_streak", EMPTY_STREAK);
+  const [pros, setPros, prosReady] = useLocalState<ProsperityState>("ttp_prosperity", EMPTY_PROSPERITY);
   const today = ready ? dayKey(new Date()) : "";
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !prosReady) return;
     const next = checkIn(state, today);
     if (next !== state) setState(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, today]);
 
-  if (!ready) return <div className="h-96 animate-pulse rounded-3xl bg-card" aria-busy="true" />;
+  if (!ready || !prosReady) return <div className="h-96 animate-pulse rounded-3xl bg-card" aria-busy="true" />;
 
   const verse = verseOfDay(today);
   const done = missionsToday(state, today);
   const nextGoal = MILESTONES.find((m) => m > state.streak) ?? state.streak + 30;
   const allDone = done.length === DAILY_MISSIONS.length;
+  const submitted = submittedToday(pros, today);
+  const pending = done.filter((id) => !submitted.includes(id));
 
   return (
     <div className="space-y-5">
@@ -51,6 +54,17 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
         <p className="mt-3 text-sm font-semibold text-muted-foreground">{verse.ref}</p>
       </section>
 
+      <section className="rounded-3xl border border-primary/40 bg-card p-5" aria-label="Prosperity progress">
+        <div className="flex items-center justify-between">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary"><Sparkles className="h-4 w-4" aria-hidden /> Prosperity</p>
+          <p className="text-3xl font-extrabold tabular-nums text-primary">{pros.value}%</p>
+        </div>
+        <div className="mt-3 h-4 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pros.value}>
+          <div className="h-full rounded-full bg-gold shadow-glow transition-all duration-700 ease-out" style={{ width: `${pros.value}%` }} />
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">{pros.value >= 100 ? "🙌 Prosperity complete! Keep your daily faith alive." : "Complete and submit your missions to grow your prosperity."}</p>
+      </section>
+
       <section className="rounded-3xl border border-border bg-card p-5">
         <h2 className="font-display text-2xl font-semibold">Today's missions</h2>
         <ul className="mt-3 space-y-2">
@@ -60,7 +74,8 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
               <li key={m.id}>
                 <button
                   type="button"
-                  onClick={() => setState(toggleMission(state, today, m.id))}
+                  onClick={() => { if (!submitted.includes(m.id)) setState(toggleMission(state, today, m.id)); }}
+                  disabled={submitted.includes(m.id)}
                   aria-pressed={isDone}
                   className={cn("flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isDone ? "border-primary bg-primary/10" : "border-border bg-secondary")}
@@ -70,14 +85,18 @@ export function HomeTab({ onOpenCounsel }: { onOpenCounsel?: () => void }) {
                   </span>
                   <span>
                     <span className="block font-semibold">{m.label}</span>
-                    <span className="block text-xs text-muted-foreground">{m.hint}</span>
+                    <span className="block text-xs text-muted-foreground">{submitted.includes(m.id) ? "✓ Submitted · +2% prosperity" : m.hint}</span>
                   </span>
                 </button>
               </li>
             );
           })}
         </ul>
-        {allDone && <p className="mt-4 rounded-2xl bg-primary/15 p-3 text-center text-sm font-semibold text-primary">🙏 All missions complete. God bless your day!</p>}
+        <button type="button" disabled={pending.length === 0} onClick={() => setPros(submitMissions(pros, today, pending))}
+          className="mt-4 w-full rounded-2xl bg-gold py-3 font-bold text-primary-foreground shadow-glow transition-opacity disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {pending.length > 0 ? `Submit ${pending.length} mission${pending.length > 1 ? "s" : ""} (+${pending.length * 2}%)` : "Select the missions you completed"}
+        </button>
+        {allDone && submitted.length === DAILY_MISSIONS.length && <p className="mt-4 rounded-2xl bg-primary/15 p-3 text-center text-sm font-semibold text-primary">🙏 All missions complete. God bless your day!</p>}
       </section>
     </div>
   );
