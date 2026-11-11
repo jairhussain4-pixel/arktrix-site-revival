@@ -393,7 +393,9 @@ const ORDER = ['v1','v2','v3','v4','v5','v6','v7','v8'];
 const nextKey = k => { const i = ORDER.indexOf(k); return i >= 0 ? ORDER[i+1] : null; };
 /* ?v= muda junto com os arquivos: sem isso o celular reusa o vídeo antigo do cache */
 const MEDIA_V = '?v=5';
-function prime(el, key){ if(!el || !key) return; el.src = 'media/' + key + '.mp4' + MEDIA_V; try{ el.load(); }catch(e){} }
+const CLIP_URLS = {"v1": "/__l5e/assets-v1/de26d449-e402-4975-bc62-b05746f3b49b/quiz_speech_v1.mp4", "v2": "/__l5e/assets-v1/667cd815-99f6-4e06-9f32-1c3fce467ec5/quiz_speech_v2.mp4", "v3": "/__l5e/assets-v1/047a31be-19ed-4908-a696-d5d1447ddba7/quiz_speech_v3.mp4", "v4": "/__l5e/assets-v1/092549dc-7c31-49fe-bf04-761fd7f2a018/quiz_speech_v4.mp4", "v5": "/__l5e/assets-v1/061ed286-fe86-4534-afb3-0020a5472ca1/quiz_speech_v5.mp4", "v6": "/__l5e/assets-v1/f621e452-f0b1-4055-a3fa-a177ef358f7e/quiz_speech_v6.mp4", "v7": "/__l5e/assets-v1/dcef2b2b-2e19-49ab-b117-7baf3c0cbc3d/quiz_speech_v7.mp4", "v8": "/__l5e/assets-v1/0be0f087-19cc-4ec7-9653-e8dbe4eacb46/quiz_speech_v8.mp4"};
+const clipUrl = k => CLIP_URLS[k] || ('media/' + k + '.mp4');
+function prime(el, key){ if(!el || !key) return; el.src = clipUrl(key); try{ el.load(); }catch(e){} }
 
 /* Altura e posição reais da área visível (barra do navegador + teclado).
    No iPhone, focar um campo faz o Safari deslocar a janela para cima sem mudar
@@ -479,7 +481,7 @@ function waiting(on){
   $('speaking').hidden = !on;
   /* a trilha não muda de volume: segue igual falando ou lendo */
 }
-function preload(key){ if(!key) return; try{ fetch('media/'+key+'.mp4', {cache:'force-cache'}); }catch(e){} }
+function preload(key){ if(!key) return; try{ fetch(clipUrl(key), {cache:'force-cache'}); }catch(e){} }
 
 /* histórico curto para o painel de diagnóstico */
 const vlog = [];
@@ -509,7 +511,7 @@ function playClip(key, done){
   el.onloadedmetadata = ()=>{ clearTimeout(timer); timer = setTimeout(finish, (el.duration + 4) * 1000); };
   timer = setTimeout(finish, 40000);
   // se a pré-carga não pegou este clipe, carrega agora
-  if(String(el.src || '').indexOf(key + '.mp4') < 0) prime(el, key);
+  if(String(el.src || '').indexOf(clipUrl(key)) < 0) prime(el, key);
   el.muted = vids[1-vi].muted;      // mantém a escolha de som do usuário
   el.currentTime = 0;
   el.classList.add('show');
