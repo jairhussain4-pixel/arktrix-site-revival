@@ -1,0 +1,78 @@
+import { useEffect } from "react";
+import { Check, Flame, Trophy } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { DAILY_MISSIONS, MILESTONES, verseOfDay } from "@/lib/members-content";
+import { checkIn, dayKey, EMPTY_STREAK, missionsToday, toggleMission, type StreakState } from "@/lib/members-streak";
+import { useLocalState } from "./use-local-state";
+
+export function HomeTab() {
+  const [state, setState, ready] = useLocalState<StreakState>("ttp_streak", EMPTY_STREAK);
+  const today = ready ? dayKey(new Date()) : "";
+
+  useEffect(() => {
+    if (!ready) return;
+    const next = checkIn(state, today);
+    if (next !== state) setState(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, today]);
+
+  if (!ready) return <div className="h-96 animate-pulse rounded-3xl bg-card" aria-busy="true" />;
+
+  const verse = verseOfDay(today);
+  const done = missionsToday(state, today);
+  const nextGoal = MILESTONES.find((m) => m > state.streak) ?? state.streak + 30;
+  const allDone = done.length === DAILY_MISSIONS.length;
+
+  return (
+    <div className="space-y-5">
+      <section className="rounded-3xl bg-gold p-5 text-primary-foreground shadow-glow">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-semibold opacity-80">Days in a row</p>
+            <p className="text-6xl font-extrabold leading-none tabular-nums">{state.streak}</p>
+          </div>
+          <Flame className="h-14 w-14" aria-hidden />
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-primary-foreground/20">
+          <div className="h-full rounded-full bg-primary-foreground" style={{ width: `${Math.min(100, (state.streak / nextGoal) * 100)}%` }} />
+        </div>
+        <p className="mt-2 flex items-center gap-1 text-xs font-semibold"><Trophy className="h-3.5 w-3.5" aria-hidden /> Next goal: {nextGoal} days · Best: {state.best}</p>
+      </section>
+
+      <section className="rounded-3xl border border-border bg-card p-5">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">Verse of the day</p>
+        <blockquote className="mt-3 font-display text-2xl leading-snug">“{verse.text}”</blockquote>
+        <p className="mt-3 text-sm font-semibold text-muted-foreground">{verse.ref}</p>
+      </section>
+
+      <section className="rounded-3xl border border-border bg-card p-5">
+        <h2 className="font-display text-2xl font-semibold">Today's missions</h2>
+        <ul className="mt-3 space-y-2">
+          {DAILY_MISSIONS.map((m) => {
+            const isDone = done.includes(m.id);
+            return (
+              <li key={m.id}>
+                <button
+                  type="button"
+                  onClick={() => setState(toggleMission(state, today, m.id))}
+                  aria-pressed={isDone}
+                  className={cn("flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isDone ? "border-primary bg-primary/10" : "border-border bg-secondary")}
+                >
+                  <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2", isDone ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground")}>
+                    {isDone && <Check className="h-4 w-4" aria-hidden />}
+                  </span>
+                  <span>
+                    <span className="block font-semibold">{m.label}</span>
+                    <span className="block text-xs text-muted-foreground">{m.hint}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {allDone && <p className="mt-4 rounded-2xl bg-primary/15 p-3 text-center text-sm font-semibold text-primary">🙏 All missions complete. God bless your day!</p>}
+      </section>
+    </div>
+  );
+}
