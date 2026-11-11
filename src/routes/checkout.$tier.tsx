@@ -20,19 +20,20 @@ export const Route = createFileRoute("/checkout/$tier")({
         if (!base) return new Response("Not found", { status: 404 });
         const target = new URL(base);
         new URL(request.url).searchParams.forEach((v, k) => target.searchParams.set(k, v));
-        // Guarda as UTMs no client_reference_id (base64url) para o webhook repassar à UTMify.
+        // client_reference_id compacto (padrão UTMify): t<tier>__source__medium__campaign__content__term
+        // Stripe só aceita [A-Za-z0-9_-] e no máximo 200 caracteres — as 5 UTMs cabem sempre.
         const q = new URL(request.url).searchParams;
-        const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck"];
-        const utm: Record<string, string> = { tier: params.tier };
-        for (const k of keys) { const v = q.get(k); if (v) utm[k] = v.slice(0, 120); }
-        if (!q.get("client_reference_id")) {
-          // Stripe limita a 200 caracteres: retira primeiro as UTMs menos importantes até caber.
-          const enc = (o: Record<string, string>) => "u" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-          const dropOrder = ["utm_term", "src", "utm_content", "sck", "utm_medium", "utm_source", "utm_campaign"];
-          let ref = enc(utm);
-          for (const k of dropOrder) { if (ref.length <= 200) break; delete utm[k]; ref = enc(utm); }
-          target.searchParams.set("client_reference_id", ref);
-        }
+        const clean = (v: string | null) => {
+          if (!v) return "";
+          const t = v.split("::")[0] ?? "";
+          return (t.includes("|") ? t.slice(t.lastIndexOf("|") + 1) : t).replace(/[^A-Za-z0-9_-]/g, "").replace(/_{2,}/g, "_");
+        };
+        const vals = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map((k) => clean(q.get(k)));
+        const build = () => [`t${params.tier}`, ...vals].join("__");
+        // Só se passar de 200: encurta o valor mais longo (nunca descarta uma UTM).
+        while (build().length > 200) { const i = vals.reduce((m, v, j) => (v.length > (vals[m] ?? "").length ? j : m), 0); vals[i] = (vals[i] ?? "").slice(0, -1); }
+        const ref = build();
+        target.searchParams.set("client_reference_id", ref);
         const dest = JSON.stringify(target.toString()).replace(/</g, "\\u003c");
         const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Redirecting…</title></head><body><script>location.replace(${dest});</script></body></html>`;
         return new Response(html, {

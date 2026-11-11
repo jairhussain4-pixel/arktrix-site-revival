@@ -25,27 +25,36 @@ const PIXEL_ID = "1606784743715714";
 
 const UTM_KEYS = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
 
-/** Lê as UTMs do client_reference_id (gerado em /checkout/$tier) ou dos metadados. */
-/** Lê o tier (27/47/77/100) gravado em /checkout/$tier — funciona em qualquer moeda. */
-export function decodeTier(ref: string | null | undefined): number | null {
-  if (!ref || !ref.startsWith("u")) return null;
-  try {
-    const d = JSON.parse(decodeURIComponent(escape(atob(ref.slice(1).replace(/-/g, "+").replace(/_/g, "/")))));
-    const t = Number(d?.tier);
-    return [27, 47, 77, 100].includes(t) ? t * 100 : null;
-  } catch { return null; }
+const COMPACT_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+
+/** Formato compacto: t27__source__medium__campaign__content__term. */
+function parseCompact(ref: string | null | undefined): { tier: number; utm: Record<string, string> } | null {
+  const m = ref?.match(/^t(27|47|77|100)__/);
+  if (!ref || !m) return null;
+  const parts = ref.split("__").slice(1);
+  const utm: Record<string, string> = {};
+  COMPACT_KEYS.forEach((k, i) => { if (parts[i]) utm[k] = parts[i]; });
+  return { tier: Number(m[1]), utm };
 }
 
+function parseLegacy(ref: string | null | undefined): Record<string, string> {
+  if (!ref || !ref.startsWith("u")) return {};
+  try { return JSON.parse(decodeURIComponent(escape(atob(ref.slice(1).replace(/-/g, "+").replace(/_/g, "/"))))); } catch { return {}; }
+}
+
+/** Lê o tier (27/47/77/100) — funciona em qualquer moeda. */
+export function decodeTier(ref: string | null | undefined): number | null {
+  const c = parseCompact(ref);
+  if (c) return c.tier * 100;
+  const t = Number(parseLegacy(ref)["tier"]);
+  return [27, 47, 77, 100].includes(t) ? t * 100 : null;
+}
+
+/** Lê as UTMs do client_reference_id (compacto ou antigo) ou dos metadados. */
 export function decodeTracking(ref: string | null | undefined, meta: Record<string, string> | null | undefined) {
-  let data: Record<string, string> = {};
-  if (ref && ref.startsWith("u")) {
-    try {
-      const b64 = ref.slice(1).replace(/-/g, "+").replace(/_/g, "/");
-      data = JSON.parse(decodeURIComponent(escape(atob(b64))));
-    } catch { data = {}; }
-  }
+  const data: Record<string, string> = parseCompact(ref)?.utm ?? parseLegacy(ref);
   const out: Record<string, string | null> = {};
-  for (const k of UTM_KEYS) out[k] = (typeof data[k] === "string" ? data[k] : meta?.[k]) ?? null;
+  for (const k of UTM_KEYS) out[k] = (typeof data[k] === "string" && data[k] ? data[k] : meta?.[k]) ?? null;
   return out;
 }
 
