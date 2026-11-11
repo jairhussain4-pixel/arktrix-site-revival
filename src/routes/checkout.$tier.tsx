@@ -26,9 +26,13 @@ export const Route = createFileRoute("/checkout/$tier")({
         const clean = (v: string | null) => {
           if (!v) return "";
           const t = v.split("::")[0];
-          return (t.includes("|") ? t.slice(t.lastIndexOf("|") + 1) : t).replace(/[^A-Za-z0-9_-]/g, "").replace(/_{2,}/g, "_").slice(0, 36);
+          return (t.includes("|") ? t.slice(t.lastIndexOf("|") + 1) : t).replace(/[^A-Za-z0-9_-]/g, "").replace(/_{2,}/g, "_");
         };
-        const ref = [`t${params.tier}`, ...["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map((k) => clean(q.get(k)))].join("__").slice(0, 200);
+        const vals = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map((k) => clean(q.get(k)));
+        const build = () => [`t${params.tier}`, ...vals].join("__");
+        // Só se passar de 200: encurta o valor mais longo (nunca descarta uma UTM).
+        while (build().length > 200) { const i = vals.reduce((m, v, j) => (v.length > vals[m].length ? j : m), 0); vals[i] = vals[i].slice(0, -1); }
+        const ref = build();
         target.searchParams.set("client_reference_id", ref);
         const dest = JSON.stringify(target.toString()).replace(/</g, "\\u003c");
         const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Redirecting…</title></head><body><script>location.replace(${dest});</script></body></html>`;
