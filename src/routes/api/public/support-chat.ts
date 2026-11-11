@@ -48,7 +48,7 @@ export const Route = createFileRoute("/api/public/support-chat")({
               for (const c of item.content ?? []) if (c.type === "output_text") text += c.text;
             }
           }
-          return Response.json({ reply: text.trim() || "Sorry, please try again." });
+          return Response.json({ reply: text.replace(/\*\*?|__/g, "").trim() || "Sorry, please try again." });
         } catch (err) {
           console.error("support-chat error", err);
           return Response.json(
