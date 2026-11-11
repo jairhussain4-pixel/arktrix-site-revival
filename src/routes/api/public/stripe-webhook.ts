@@ -31,8 +31,8 @@ async function sendMetaPurchase(p: { sessionId: string; email: string; name: str
   if (!token) return;
   const [first, ...rest] = (p.name ?? "").trim().split(/\s+/);
   const user_data: Record<string, string[]> = { em: [await sha256(p.email)] };
-  if (first) user_data.fn = [await sha256(first)];
-  if (rest.length) user_data.ln = [await sha256(rest.join(" "))];
+  if (first) user_data["fn"] = [await sha256(first)];
+  if (rest.length) user_data["ln"] = [await sha256(rest.join(" "))];
   try {
     const res = await fetch(`https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
