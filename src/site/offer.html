@@ -263,28 +263,12 @@ window.__metaTrack('PageView');
   const $ = id => document.getElementById(id);
 
   /* ---- checkout ---- */
-  /* Teste Stripe-direto encerrado 21/08 — de volta à KashPay (UTMify, upsell
-     e entrega automática funcionam de novo). Payment Links do teste, se
-     precisar: 27 …G00 · 47 …G04 · 77 …G02 · 100 …G03 em buy.stripe.com */
-  /* Trocado 22/08 a pedido do Pedro — checkout em pay.mycheckoutt.com.
-     Links KashPay anteriores, se precisar reverter:
-     27 → checkout-1786993025346 · 47 → checkout-1786993503203
-     77 → checkout-1786993549714 · 100 → checkout-1786993595986 */
-  /* Trocado 20/09 — checkouts novos da MundPay, agora com ?ref=. Anteriores:
-     27 019f1a92-bbf1-718a-96d0-b106a67f0a93 · 47 019ff874-098b-72ba-a15b-77a6e0fa1125
-     77 01a0011b-25da-70ee-bd03-8af7f4daa053 · 87 01a00116-190f-72f9-852d-127a912838ab */
-  /* Trocado 23/09 — checkout KashPay + Whop, na HORIZON ACCESS LLC. Os links
-     MundPay, se precisar reverter: 27 01a0b60f-be8b-7350-8387-505613ea5736 ·
-     47 01a0b614-df51-7092-b38c-cb863e3b55d0 · 77 01a0b617-7511-7331-a0f9-670e992b6f89
-     · 87 01a0b619-7a9f-7214-bfa7-7eaeafcaf031 (em pay.mycheckoutt.com, ?ref= vazio).
-     O Legacy voltou de $87 para $100 na mesma troca. */
-  /* mymichaelguide.com vai para os checkouts da estrutura nova (produto próprio, só o pixel 1909212763764731);
-     planfaith.com segue nos checkouts de sempre. */
+  /* Links de checkout: colar aqui os novos links ($27, $47, $77, $100). */
   const seedLinks = {
-    "27":  "https://pay.company-horizon.shop/checkout/checkout-1790133568803",
-    "47":  "https://pay.company-horizon.shop/checkout/checkout-1790133641240",
-    "77":  "https://pay.company-horizon.shop/checkout/checkout-1790133699961",
-    "100": "https://pay.company-horizon.shop/checkout/checkout-1790133759908",
+    "27":  "",
+    "47":  "",
+    "77":  "",
+    "100": "",
   };
   const seedImgs = { "27":"sedd-of-fath-27.jpg", "47":"seed-of-faith47.jpg", "77":"seed-of-fath-77.jpg", "100":"seed-of-faith-100.jpg" };
   $('seeds').innerHTML = ["27","47","77","100"].map(a =>
@@ -296,7 +280,7 @@ window.__metaTrack('PageView');
       '<button class="seed-cta checkout-btn" data-amt="'+a+'">This is the life I choose – $'+a+'</button>'+
     '</div>').join('');
   document.querySelectorAll('[data-amt]').forEach(b=>{
-    b.onclick = ()=>{ if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(b.getAttribute('data-amt')),currency:'USD'}); } window.location.href = pfWithTracking(seedLinks[b.getAttribute('data-amt')]); };
+    b.onclick = ()=>{ const link = seedLinks[b.getAttribute('data-amt')]; if(!link) return; if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(b.getAttribute('data-amt')),currency:'USD'}); } window.location.href = pfWithTracking(link); };
   });
 
   /* ---- data for the "from quiz" enhanced version ---- */
