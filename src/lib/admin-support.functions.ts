@@ -63,7 +63,8 @@ export const replyTicket = createServerFn({ method: "POST" })
 <p style="color:#888;font-size:12px">Time to Prosperity · JARIK.CO · support@timetoprosperity.com</p></div>`,
     });
     await supabaseAdmin.from("support_replies").insert({ ticket_id: data.id, body: data.body });
-    await supabaseAdmin.from("support_tickets").update({ status: "answered", updated_at: new Date().toISOString() }).eq("id", data.id);
+    // Keep the conversation open so it stays in the admin inbox (live chat).
+    await supabaseAdmin.from("support_tickets").update({ updated_at: new Date().toISOString() }).eq("id", data.id);
     return { ok: true };
   });
 
