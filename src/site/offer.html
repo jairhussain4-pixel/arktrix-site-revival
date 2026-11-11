@@ -362,11 +362,29 @@ window.__metaTrack('PageView');
 .tsw-form textarea{flex:1;resize:none;border:1px solid #ccc;border-radius:10px;padding:8px 10px;font:inherit;height:42px;color:#1b1b1b;background:#fff}
 .tsw-form button{border:0;border-radius:10px;background:#d4a64a;color:#1b1b1b;font-weight:700;padding:0 14px;cursor:pointer}
 .tsw-form button:disabled{opacity:.5;cursor:default}
+.tsw-human{display:block;margin:0 10px 0;padding:9px 12px;border:2px dashed #d4a64a;border-radius:10px;background:#fff8e6;color:#1b1b1b;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;text-align:center}
+.tsw-hform{display:none;flex-direction:column;gap:8px;padding:10px;border-top:1px solid #eee;background:#fffdf6}
+.tsw-hform.open{display:flex}
+.tsw-hform input,.tsw-hform textarea{border:1px solid #ccc;border-radius:10px;padding:8px 10px;font:inherit;color:#1b1b1b;background:#fff}
+.tsw-hform textarea{resize:none;height:64px}
+.tsw-hform .row{display:flex;gap:8px}
+.tsw-hform button{flex:1;border:0;border-radius:10px;background:#d4a64a;color:#1b1b1b;font-weight:700;padding:9px;cursor:pointer}
+.tsw-hform button.sec{background:#eee}
+.tsw-hmsg{font-size:13px;color:#555}
+
 </style>
 <button id="tsw-btn" type="button" aria-controls="tsw-panel" aria-expanded="false">💬 Need help? Chat with us</button>
 <div id="tsw-panel" role="dialog" aria-label="Support chat">
   <div class="tsw-head"><b><span class="tsw-dot"></span>Support · Online now</b><button type="button" id="tsw-close" aria-label="Close">✕</button></div>
   <div class="tsw-msgs" id="tsw-msgs" aria-live="polite"></div>
+  <button type="button" class="tsw-human" id="tsw-human">🙋 Talk to a real person</button>
+  <form class="tsw-hform" id="tsw-hform" novalidate>
+    <div class="tsw-hmsg">Leave your email and our team will reply personally.</div>
+    <input type="email" id="tsw-hemail" maxlength="255" placeholder="Your email" aria-label="Your email" required>
+    <textarea id="tsw-hmsg" maxlength="2000" placeholder="What do you need help with?" aria-label="Your message for our team"></textarea>
+    <div class="row"><button type="button" class="sec" id="tsw-hcancel">Cancel</button><button type="submit" id="tsw-hsend">Send to team</button></div>
+    <div class="tsw-hmsg" id="tsw-hstatus" aria-live="polite"></div>
+  </form>
   <form class="tsw-form" id="tsw-form"><textarea id="tsw-in" maxlength="2000" placeholder="How can we help you?" aria-label="Your message"></textarea><button type="submit" id="tsw-send">Send</button></form>
 </div>
 <script>
@@ -388,6 +406,23 @@ window.__metaTrack('PageView');
   btn.onclick=function(){toggle(!panel.classList.contains('open'))};
   $('tsw-close').onclick=function(){toggle(false)};
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('tsw-form').requestSubmit();}});
+  (function(){
+    var hb=$('tsw-human'),hf=$('tsw-hform'),he=$('tsw-hemail'),hm=$('tsw-hmsg'),hs=$('tsw-hstatus'),hsend=$('tsw-hsend');
+    hb.onclick=function(){hf.classList.add('open');hb.style.display='none';var t=cur();if(t&&!hm.value){var u=t.messages.filter(function(m){return m.role==='user'}).pop();if(u)hm.value=u.content;}he.focus();};
+    $('tsw-hcancel').onclick=function(){hf.classList.remove('open');hb.style.display='';hs.textContent='';};
+    hf.onsubmit=function(e){
+      e.preventDefault();var email=he.value.trim(),msg=hm.value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){hs.textContent='Please enter a valid email.';return;}
+      if(!msg){hs.textContent='Please write your message.';return;}
+      var t=cur();var tr=t?t.messages.map(function(m){return (m.role==='user'?'Client: ':'AI: ')+m.content}).join('\n\n'):'';
+      hsend.disabled=true;hs.textContent='Sending…';
+      fetch('/api/public/human-support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,message:msg,transcript:tr.slice(0,20000)||undefined})})
+        .then(function(r){if(!r.ok)throw 0;hf.reset();hf.classList.remove('open');hb.style.display='';
+          if(t){t.messages.push({role:'assistant',content:'✅ Thank you! Our team received your request and will reply personally to '+email+' as soon as possible.'});render();}})
+        .catch(function(){hs.textContent='Could not send. Please email support@timetoprosperity.com.';})
+        .finally(function(){hsend.disabled=false;});
+    };
+  })();
   $('tsw-form').onsubmit=function(e){
     e.preventDefault();var text=inp.value.trim();var t=cur();if(!text||busy||!t)return;
     if(!t.messages.length)t.title=text.slice(0,24);
