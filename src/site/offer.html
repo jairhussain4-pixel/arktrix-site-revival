@@ -344,9 +344,12 @@ window.__metaTrack('PageView');
 
 <!-- AI Support widget (threads kept only for this browser session) -->
 <style>
-#tsw-btn{position:fixed;right:18px;bottom:18px;z-index:99998;display:flex;align-items:center;gap:8px;padding:12px 18px;border:0;border-radius:999px;background:#1f2a44;color:#fff;font:600 15px/1 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+#tsw-btn{position:fixed;right:18px;bottom:18px;z-index:99998;display:flex;align-items:center;gap:10px;padding:16px 24px;border:2px solid #fff3c4;border-radius:999px;background:linear-gradient(135deg,#f1c564,#d4a64a);color:#1b1b1b;font:800 17px/1 system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 0 0 0 rgba(241,197,100,.7),0 10px 28px rgba(0,0,0,.35);cursor:pointer;animation:tswPulse 2s infinite}
+#tsw-btn:hover{transform:scale(1.05)}
+@keyframes tswPulse{0%{box-shadow:0 0 0 0 rgba(241,197,100,.7),0 10px 28px rgba(0,0,0,.35)}70%{box-shadow:0 0 0 16px rgba(241,197,100,0),0 10px 28px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 0 rgba(241,197,100,0),0 10px 28px rgba(0,0,0,.35)}}
+.tsw-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3ddc84;margin-right:6px;vertical-align:middle}
 #tsw-btn:focus-visible{outline:3px solid #d4a64a;outline-offset:2px}
-#tsw-panel{position:fixed;right:18px;bottom:80px;z-index:99999;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;background:#fff;color:#1b1b1b;border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.3);overflow:hidden;font:15px/1.45 system-ui,sans-serif}
+#tsw-panel{position:fixed;right:18px;bottom:92px;z-index:99999;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;background:#fff;color:#1b1b1b;border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.3);overflow:hidden;font:15px/1.45 system-ui,sans-serif}
 #tsw-panel.open{display:flex}
 .tsw-head{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#1f2a44;color:#fff}
 .tsw-head b{flex:1;font-size:15px}
@@ -364,10 +367,9 @@ window.__metaTrack('PageView');
 .tsw-form button{border:0;border-radius:10px;background:#d4a64a;color:#1b1b1b;font-weight:700;padding:0 14px;cursor:pointer}
 .tsw-form button:disabled{opacity:.5;cursor:default}
 </style>
-<button id="tsw-btn" type="button" aria-controls="tsw-panel" aria-expanded="false">💬 Support</button>
+<button id="tsw-btn" type="button" aria-controls="tsw-panel" aria-expanded="false">💬 Need help? Chat with us</button>
 <div id="tsw-panel" role="dialog" aria-label="Support chat">
-  <div class="tsw-head"><b>Support · Time to Prosperity</b><button type="button" id="tsw-new">+ New</button><button type="button" id="tsw-close" aria-label="Close">✕</button></div>
-  <div class="tsw-tabs" id="tsw-tabs"></div>
+  <div class="tsw-head"><b><span class="tsw-dot"></span>Support · Online now</b><button type="button" id="tsw-close" aria-label="Close">✕</button></div>
   <div class="tsw-msgs" id="tsw-msgs" aria-live="polite"></div>
   <form class="tsw-form" id="tsw-form"><textarea id="tsw-in" maxlength="2000" placeholder="How can we help you?" aria-label="Your message"></textarea><button type="submit" id="tsw-send">Send</button></form>
 </div>
@@ -376,12 +378,10 @@ window.__metaTrack('PageView');
   var GREET="Hi! 👋 I'm the Time to Prosperity assistant. Tell me what you need and I'll help right away.";
   var threads=[],active=null,busy=false,n=0;
   var $=function(id){return document.getElementById(id)};
-  var panel=$('tsw-panel'),btn=$('tsw-btn'),msgs=$('tsw-msgs'),tabs=$('tsw-tabs'),inp=$('tsw-in'),send=$('tsw-send');
+  var panel=$('tsw-panel'),btn=$('tsw-btn'),msgs=$('tsw-msgs'),inp=$('tsw-in'),send=$('tsw-send');
   function cur(){return threads.find(function(t){return t.id===active})}
   function newThread(){n++;var t={id:'t'+n+Date.now(),title:'Chat '+n,messages:[]};threads.unshift(t);active=t.id;render();inp.focus();}
   function render(){
-    tabs.innerHTML='';
-    threads.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t.title;if(t.id===active)b.className='on';b.onclick=function(){if(busy)return;active=t.id;render();inp.focus();};tabs.appendChild(b);});
     msgs.innerHTML='';
     var g=document.createElement('div');g.className='tsw-m assistant';g.textContent=GREET;msgs.appendChild(g);
     var t=cur();(t?t.messages:[]).forEach(function(m){var d=document.createElement('div');d.className='tsw-m '+m.role;d.textContent=m.content;msgs.appendChild(d);});
@@ -391,7 +391,6 @@ window.__metaTrack('PageView');
   function toggle(open){panel.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);if(open){if(!threads.length)newThread();else render();inp.focus();}}
   btn.onclick=function(){toggle(!panel.classList.contains('open'))};
   $('tsw-close').onclick=function(){toggle(false)};
-  $('tsw-new').onclick=function(){if(!busy)newThread()};
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('tsw-form').requestSubmit();}});
   $('tsw-form').onsubmit=function(e){
     e.preventDefault();var text=inp.value.trim();var t=cur();if(!text||busy||!t)return;
