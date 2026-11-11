@@ -20,6 +20,15 @@ export const Route = createFileRoute("/checkout/$tier")({
         if (!base) return new Response("Not found", { status: 404 });
         const target = new URL(base);
         new URL(request.url).searchParams.forEach((v, k) => target.searchParams.set(k, v));
+        // Guarda as UTMs no client_reference_id (base64url) para o webhook repassar à UTMify.
+        const q = new URL(request.url).searchParams;
+        const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck"];
+        const utm: Record<string, string> = {};
+        for (const k of keys) { const v = q.get(k); if (v) utm[k] = v.slice(0, 120); }
+        if (Object.keys(utm).length && !q.get("client_reference_id")) {
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(utm)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          if (b64.length <= 199) target.searchParams.set("client_reference_id", "u" + b64);
+        }
         const dest = JSON.stringify(target.toString()).replace(/</g, "\\u003c");
         const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Redirecting…</title></head><body><script>location.replace(${dest});</script></body></html>`;
         return new Response(html, {
