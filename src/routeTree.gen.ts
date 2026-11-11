@@ -16,6 +16,7 @@ import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
+import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
@@ -55,6 +56,11 @@ const CheckoutTierRoute = CheckoutTierRouteImport.update({
   path: '/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHumanSupportRoute = ApiPublicHumanSupportRouteImport.update({
+  id: '/api/public/human-support',
+  path: '/api/public/human-support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMetaCapiRoute = ApiPublicMetaCapiRouteImport.update({
   id: '/api/public/meta-capi',
   path: '/api/public/meta-capi',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/checkout/$tier'
+    | '/api/public/human-support'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/checkout/$tier'
+    | '/api/public/human-support'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/checkout/$tier'
+    | '/api/public/human-support'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
+  ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/human-support': {
+      id: '/api/public/human-support'
+      path: '/api/public/human-support'
+      fullPath: '/api/public/human-support'
+      preLoaderRoute: typeof ApiPublicHumanSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/meta-capi': {
       id: '/api/public/meta-capi'
       path: '/api/public/meta-capi'
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   CheckoutTierRoute: CheckoutTierRoute,
+  ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
