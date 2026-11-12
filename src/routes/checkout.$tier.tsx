@@ -10,6 +10,9 @@ const STRIPE_LINKS: Record<string, string> = {
   "47": "https://buy.stripe.com/eVq14n8BifSGbLVexL5gc07",
   "77": "https://buy.stripe.com/6oUfZh2cUcGug2b0GV5gc08",
   "100": "https://buy.stripe.com/6oU00j04M35U8zJblz5gc09",
+  // Upsell ($97) e downsell com 50% ($47) — ids próprios para não colidir com a oferta de $47
+  "97": "https://buy.stripe.com/bJeaEX6ta7mabLV3T75gc0a",
+  "147": "https://buy.stripe.com/dRm14n5p69ui6rB2P35gc0b",
 };
 
 export const Route = createFileRoute("/checkout/$tier")({

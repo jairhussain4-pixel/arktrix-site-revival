@@ -29,9 +29,24 @@ h1 span{color:#e9b84f;display:block}
 .ph{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#9a6a2c,#2b1a0b);color:#1d1206}
 .ph div{background:#e9b84f;border-radius:14px;padding:22px 28px;font-weight:600}
 .note{color:#bda98b;margin-top:22px;font-size:15px}
-#next{display:none;margin-top:30px}
+#next{display:none;margin-top:30px;animation:fi .6s ease}
+@keyframes fi{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #next a{display:inline-block;background:#e9b84f;color:#1d1206;font-weight:700;font-size:18px;padding:18px 32px;border-radius:12px;text-decoration:none;box-shadow:0 0 30px rgba(233,184,79,.4)}
-#next .no{display:block;margin-top:16px;color:#bda98b;font-size:14px;text-decoration:underline;background:none;box-shadow:none;padding:0;font-weight:400}
+#next .no{display:block;margin:16px auto 0;color:#bda98b;font-size:14px;text-decoration:underline;background:none;border:0;cursor:pointer;font-family:inherit}
+.video{position:relative}
+#play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.45);color:#fff;font-weight:700;border:0;cursor:pointer;font-family:inherit;font-size:17px}
+#play span{width:84px;height:84px;border-radius:50%;background:#e9b84f;color:#1d1206;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 0 40px rgba(233,184,79,.6)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#140d07;border:1px solid #3a2c1d;border-radius:18px;max-width:440px;width:100%;padding:28px 22px;text-align:center;position:relative}
+.box h2{color:#fff;font-size:26px;margin-bottom:12px}.box p{color:#e9dcc6;font-size:15px}
+#wheelwrap{position:relative;width:280px;height:280px;margin:20px auto}
+#wheel{width:100%;height:100%;border-radius:50%;border:6px solid #e9b84f;transition:transform 5s cubic-bezier(.12,.8,.18,1)}
+#ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #fff;z-index:2}
+.code{display:inline-flex;align-items:center;gap:10px;border:2px dashed #e9b84f;border-radius:10px;padding:12px 26px;color:#e9b84f;font-weight:700;font-size:28px;letter-spacing:.08em;margin:12px 0 22px;cursor:pointer;background:none;font-family:inherit}
+.claim{display:block;background:#e9b84f;color:#1d1206;font-weight:700;font-size:19px;padding:16px;border-radius:12px;text-decoration:none}
+.small{color:#bda98b!important;font-size:13px!important;margin-top:12px}
+.give{display:inline-block;margin-top:16px;color:#e9dcc6;font-size:14px}
+.x{position:absolute;top:10px;right:14px;color:#bda98b;font-size:22px;text-decoration:none}
 footer{max-width:960px;margin:40px auto 0;border-top:1px solid #3a2c1d;padding:40px 18px 50px;text-align:center;font-size:15px;line-height:1.6}
 footer strong{color:#fff}footer em{display:block;color:#bda98b;max-width:720px;margin:18px auto}
 footer a{color:#e9dcc6}
@@ -42,15 +57,29 @@ footer a{color:#e9dcc6}
 <p class="eyebrow">A private message for you</p>
 <h1>Watch this short message from the Archangel <span>before you continue.</span></h1>
 <div class="video">
-<video id="vsl" src="/__l5e/assets-v1/0c229ad4-0b86-4e33-9ee4-2f913ecc95e1/upsell_vsl.mp4" controls playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
+<video id="vsl" src="/__l5e/assets-v1/0c229ad4-0b86-4e33-9ee4-2f913ecc95e1/upsell_vsl.mp4" playsinline preload="auto" style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
+<button id="play" aria-label="Play video"><span>▶</span>Click to watch the message</button>
 </div>
 <p class="note">Keep watching — your next step will appear below the video.</p>
 <div id="next">
-<!-- Link de checkout do upsell: substituir o href -->
-<a href="#" class="checkout-btn" id="up-yes">YES — I want to continue my journey</a>
-<a href="/members" class="no">No thanks, take me to my members area</a>
+<a href="/checkout/97" class="checkout-btn" id="up-yes">YES — I want to continue my journey</a>
+<button type="button" class="no" id="up-no">No thanks, I'll try to apply my Blueprint on my own</button>
 </div>
 </main>
+<div class="ov" id="spin" role="dialog" aria-modal="true" aria-label="Discount wheel"><div class="box">
+<h2>Wait! Spin for a special discount</h2><p>Your blessing is not finished yet…</p>
+<div id="wheelwrap"><div id="ptr"></div><svg id="wheel" viewBox="-100 -100 200 200"></svg></div>
+</div></div>
+<div class="ov" id="won" role="dialog" aria-modal="true" aria-label="You won 50% off"><div class="box">
+<a href="/members" class="x" aria-label="Close">×</a>
+<h2>You won 50% OFF!</h2>
+<p>Your 90-Day Activation Plan is now $47 instead of $97.</p>
+<p style="margin-top:20px">Your discount code:</p>
+<button type="button" class="code" id="copy">FREE50 ⧉</button>
+<a href="/checkout/147" class="claim checkout-btn" id="down-yes">Claim my plan for $47</a>
+<p class="small">One-time charge of $47. It may appear on your bank statement as JARIK.CO.</p>
+<a href="/members" class="give">No thanks, I'll give up my 50% discount</a>
+</div></div>
 <footer>
 <div class="links" style="padding:0 0 20px"><a href="/support">Support</a><a href="/refund">Refund Policy</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a></div>
 <strong>JARIK.CO</strong><br>Av. da Liberdade 245, 1250-143 Lisboa, Portugal<br>
@@ -59,9 +88,28 @@ Support: <a href="mailto:support@timetoprosperity.com">support@timetoprosperity.
 © 2026 JARIK.CO. All rights reserved.
 </footer>
 <script>
-/* Mostra o botão depois de X segundos (ajustar ao momento do pitch na VSL) */
-var REVEAL_SECONDS=5;
-setTimeout(function(){document.getElementById('next').style.display='block'},REVEAL_SECONDS*1000);
-document.getElementById('up-yes').addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:'upsell'})});
+/* Botões aparecem no pitch da VSL (03:42) — estilo VTurb, sem barra de avanço */
+var REVEAL_SECONDS=222;
+var v=document.getElementById('vsl'),play=document.getElementById('play'),next=document.getElementById('next');
+function reveal(){next.style.display='block';try{localStorage.setItem('ttp_up_seen','1')}catch(e){}}
+try{if(localStorage.getItem('ttp_up_seen'))reveal()}catch(e){}
+play.onclick=function(){v.muted=false;v.play();play.style.display='none'};
+v.onclick=function(){if(v.paused){v.play()}else{v.pause();play.style.display='flex'}};
+v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS&&next.style.display!=='block')reveal()});
+v.addEventListener('ended',reveal);
+function track(a,n){a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:n})})}
+/* Mantém as UTMs até à Stripe */
+['up-yes','down-yes'].forEach(function(id){var a=document.getElementById(id);a.href=a.getAttribute('href')+location.search});
+track(document.getElementById('up-yes'),'upsell_97');track(document.getElementById('down-yes'),'downsell_47');
+/* Roleta: cai sempre nos 50% */
+var seg=['10%','25%','50%','15%','30%','5%','40%','20%'],cols=['#2b1a0b','#9a6a2c'],w=document.getElementById('wheel'),n=seg.length,a=360/n,h='';
+seg.forEach(function(t,i){var s=(i*a-90-a/2)*Math.PI/180,e=((i+1)*a-90-a/2)*Math.PI/180,m=(i*a-90)*Math.PI/180;
+h+='<path d="M0 0L'+95*Math.cos(s)+' '+95*Math.sin(s)+'A95 95 0 0 1 '+95*Math.cos(e)+' '+95*Math.sin(e)+'Z" fill="'+(t==='50%'?'#e9b84f':cols[i%2])+'" stroke="#130c06"/>';
+h+='<text x="'+62*Math.cos(m)+'" y="'+62*Math.sin(m)+'" fill="'+(t==='50%'?'#1d1206':'#fff')+'" font-size="17" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate('+(i*a-90)+' '+62*Math.cos(m)+' '+62*Math.sin(m)+')">'+t+'</text>'});
+w.innerHTML=h;
+document.getElementById('up-no').onclick=function(){v.pause();var o=document.getElementById('spin');o.style.display='flex';
+setTimeout(function(){w.style.transform='rotate('+(360*6-seg.indexOf('50%')*a)+'deg)'},400);
+setTimeout(function(){o.style.display='none';document.getElementById('won').style.display='flex'},5900)};
+document.getElementById('copy').onclick=function(){try{navigator.clipboard.writeText('FREE50')}catch(e){}this.textContent='Copied ✓'};
 </script>
 </body></html>
