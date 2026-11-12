@@ -13,3 +13,14 @@ describe("decodeTracking", () => {
     expect(decodeTracking(null, null)["utm_source"]).toBeNull();
   });
 });
+
+import { decodeTier as _dt } from "@/routes/api/public/stripe-webhook";
+import { ebookForAmount as _eb } from "@/lib/stripe-delivery";
+describe("upsell delivery", () => {
+  it("t97 delivers the 90-day plan in any currency", () => {
+    expect(_eb(_dt("t97__fb____"))?.title).toBe("The 90-Day Sacred Activation Plan");
+  });
+  it("t147 (downsell $47) delivers the 90-day plan, not the 100-prayer book", () => {
+    expect(_eb(_dt("t147__fb____"))?.title).toBe("The 90-Day Sacred Activation Plan");
+  });
+});

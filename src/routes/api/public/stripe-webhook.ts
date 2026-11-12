@@ -29,7 +29,7 @@ const COMPACT_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content",
 
 /** Formato compacto: t27__source__medium__campaign__content__term. */
 function parseCompact(ref: string | null | undefined): { tier: number; utm: Record<string, string> } | null {
-  const m = ref?.match(/^t(27|47|77|100)__/);
+  const m = ref?.match(/^t(27|47|77|100|97|147)__/);
   if (!ref || !m) return null;
   const parts = ref.split("__").slice(1);
   const utm: Record<string, string> = {};
@@ -47,7 +47,7 @@ export function decodeTier(ref: string | null | undefined): number | null {
   const c = parseCompact(ref);
   if (c) return c.tier * 100;
   const t = Number(parseLegacy(ref)["tier"]);
-  return [27, 47, 77, 100].includes(t) ? t * 100 : null;
+  return [27, 47, 77, 100, 97, 147].includes(t) ? t * 100 : null;
 }
 
 /** Lê as UTMs do client_reference_id (compacto ou antigo) ou dos metadados. */
@@ -177,8 +177,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             sender: { name: "Time to Prosperity", email: "jairhussain4@gmail.com" },
             replyTo: { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" },
             to: [{ email, ...(s.customer_details?.name ? { name: s.customer_details.name } : {}) }],
-            subject: `Your e-book is ready: ${ebook.title}`,
-            htmlContent: deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url),
+            subject: ebook.plan ? `Your 90-Day Activation Plan is ready 🙏` : `Your e-book is ready: ${ebook.title}`,
+            htmlContent: deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url, ebook.plan),
             tags: ["ebook-delivery"],
           }),
         });
