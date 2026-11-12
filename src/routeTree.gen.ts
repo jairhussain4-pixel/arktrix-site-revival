@@ -17,6 +17,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
 import { Route as ApiPublicMembersCounselRouteImport } from './routes/api/public/members-counsel'
@@ -65,6 +66,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UpsellRoute = UpsellRouteImport.update({
+  id: '/upsell',
+  path: '/upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutTierRoute = CheckoutTierRouteImport.update({
   id: '/checkout/$tier',
   path: '/checkout/$tier',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/upsell': typeof UpsellRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/upsell': typeof UpsellRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/upsell': typeof UpsellRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/refund'
     | '/support'
     | '/terms'
+    | '/upsell'
     | '/checkout/$tier'
     | '/api/public/human-support'
     | '/api/public/members-counsel'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/refund'
     | '/support'
     | '/terms'
+    | '/upsell'
     | '/checkout/$tier'
     | '/api/public/human-support'
     | '/api/public/members-counsel'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/refund'
     | '/support'
     | '/terms'
+    | '/upsell'
     | '/checkout/$tier'
     | '/api/public/human-support'
     | '/api/public/members-counsel'
@@ -216,6 +228,7 @@ export interface RootRouteChildren {
   RefundRoute: typeof RefundRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
+  UpsellRoute: typeof UpsellRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
   ApiPublicMembersCounselRoute: typeof ApiPublicMembersCounselRoute
@@ -283,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/upsell': {
+      id: '/upsell'
+      path: '/upsell'
+      fullPath: '/upsell'
+      preLoaderRoute: typeof UpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/$tier': {
       id: '/checkout/$tier'
       path: '/checkout/$tier'
@@ -344,6 +364,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundRoute: RefundRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
+  UpsellRoute: UpsellRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
   ApiPublicMembersCounselRoute: ApiPublicMembersCounselRoute,
