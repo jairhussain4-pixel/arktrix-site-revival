@@ -79,7 +79,7 @@ footer a{color:#e9dcc6}
 <div class="phone"><img src="/__l5e/assets-v1/607469b3-b048-4485-8eb0-5e046bf65936/sanctuary_phone.jpg" alt="The daily Sanctuary app on a phone" width="680" height="900" loading="lazy"></div>
 <div class="cta"><a href="/checkout/sanctuary" class="checkout-btn up-yes">Yes! Start my 7 free days ($0 today)</a>
 <p class="sm">$0 today · then $19/month · cancel anytime before day 7 and pay nothing.<br>It may appear on your bank statement as JARIK.CO.</p>
-<a href="/members" class="no">No thanks, I'll walk my journey alone</a></div>
+<a href="/upsell-3" class="no up-no">No thanks, I'll walk my journey alone</a></div>
 <div class="grid">
 <div class="card"><span class="ic">☀️</span><b>Sunrise Word</b><p>A verse, a short reflection and a declaration to speak over your day — in under 5 minutes.</p></div>
 <div class="card"><span class="ic">🛟</span><b>Sanctuary SOS</b><p>Money worries, panic, lost hope, a restless night — open a ready prayer for that exact moment.</p></div>
@@ -98,7 +98,7 @@ footer a{color:#e9dcc6}
 </div>
 <div class="cta"><a href="/checkout/sanctuary" class="checkout-btn up-yes">Yes! Start my 7 free days ($0 today)</a>
 <p class="sm">$0 today · then $19/month · cancel anytime before day 7 and pay nothing.<br>It may appear on your bank statement as JARIK.CO.</p>
-<a href="/members" class="no">No thanks, I'll walk my journey alone</a></div>
+<a href="/upsell-3" class="no up-no">No thanks, I'll walk my journey alone</a></div>
 </div>
 </main>
 <footer>
@@ -118,6 +118,7 @@ play.onclick=function(){v.muted=false;v.play();play.style.display='none'};
 v.onclick=function(){if(v.paused){v.play()}else{v.pause();play.style.display='flex'}};
 v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS&&next.style.display!=='block')reveal()});
 v.addEventListener('ended',reveal);
+document.querySelectorAll('.up-no').forEach(function(a){a.href=a.getAttribute('href')+location.search});
 document.querySelectorAll('.up-yes').forEach(function(a){a.href=a.getAttribute('href')+location.search;a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:'sanctuary_trial'})})});
 </script>
 </body></html>

@@ -19,6 +19,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as Upsell2RouteImport } from './routes/upsell-2'
+import { Route as Upsell3RouteImport } from './routes/upsell-3'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
 import { Route as ApiPublicMembersCounselRouteImport } from './routes/api/public/members-counsel'
@@ -77,6 +78,11 @@ const Upsell2Route = Upsell2RouteImport.update({
   path: '/upsell-2',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Upsell3Route = Upsell3RouteImport.update({
+  id: '/upsell-3',
+  path: '/upsell-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutTierRoute = CheckoutTierRouteImport.update({
   id: '/checkout/$tier',
   path: '/checkout/$tier',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
+  '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
+  '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
+  '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/upsell'
     | '/upsell-2'
+    | '/upsell-3'
     | '/checkout/$tier'
     | '/api/public/human-support'
     | '/api/public/members-counsel'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/upsell'
     | '/upsell-2'
+    | '/upsell-3'
     | '/checkout/$tier'
     | '/api/public/human-support'
     | '/api/public/members-counsel'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/upsell'
     | '/upsell-2'
+    | '/upsell-3'
     | '/checkout/$tier'
     | '/api/public/human-support'
     | '/api/public/members-counsel'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   UpsellRoute: typeof UpsellRoute
   Upsell2Route: typeof Upsell2Route
+  Upsell3Route: typeof Upsell3Route
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
   ApiPublicMembersCounselRoute: typeof ApiPublicMembersCounselRoute
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Upsell2RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/upsell-3': {
+      id: '/upsell-3'
+      path: '/upsell-3'
+      fullPath: '/upsell-3'
+      preLoaderRoute: typeof Upsell3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/$tier': {
       id: '/checkout/$tier'
       path: '/checkout/$tier'
@@ -386,6 +406,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   UpsellRoute: UpsellRoute,
   Upsell2Route: Upsell2Route,
+  Upsell3Route: Upsell3Route,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
   ApiPublicMembersCounselRoute: ApiPublicMembersCounselRoute,

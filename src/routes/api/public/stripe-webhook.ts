@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { SITE_URL, deliveryEmailHtml, ebookForAmount, verifyStripeSignature } from "@/lib/stripe-delivery";
+import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, ebookForAmount, verifyStripeSignature } from "@/lib/stripe-delivery";
 
 /**
  * Stripe webhook → sends the purchased e-book by email via Brevo.
@@ -29,7 +29,7 @@ const COMPACT_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content",
 
 /** Formato compacto: t27__source__medium__campaign__content__term. */
 function parseCompact(ref: string | null | undefined): { tier: number; utm: Record<string, string> } | null {
-  const m = ref?.match(/^t(27|47|77|100|97|147)__/);
+  const m = ref?.match(/^t(27|47|77|100|97|147|19)__/);
   if (!ref || !m) return null;
   const parts = ref.split("__").slice(1);
   const utm: Record<string, string> = {};
@@ -47,7 +47,7 @@ export function decodeTier(ref: string | null | undefined): number | null {
   const c = parseCompact(ref);
   if (c) return c.tier * 100;
   const t = Number(parseLegacy(ref)["tier"]);
-  return [27, 47, 77, 100, 97, 147].includes(t) ? t * 100 : null;
+  return [27, 47, 77, 100, 97, 147, 19].includes(t) ? t * 100 : null;
 }
 
 /** Lê as UTMs do client_reference_id (compacto ou antigo) ou dos metadados. */
@@ -95,7 +95,7 @@ async function sha256(v: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function sendMetaPurchase(p: { sessionId: string; email: string; name: string | null; value: number; currency: string }) {
+async function sendMetaPurchase(p: { sessionId: string; email: string; name: string | null; value: number; currency: string; eventName?: string }) {
   const token = process.env["META_CAPI_TOKEN"];
   if (!token) return;
   const [first, ...rest] = (p.name ?? "").trim().split(/\s+/);
@@ -108,7 +108,7 @@ async function sendMetaPurchase(p: { sessionId: string; email: string; name: str
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         data: [{
-          event_name: "Purchase",
+          event_name: p.eventName ?? "Purchase",
           event_time: Math.floor(Date.now() / 1000),
           event_id: `purchase_${p.sessionId}`,
           action_source: "website",
@@ -149,7 +149,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         const parsed = sessionSchema.safeParse(event.data?.object);
         if (!parsed.success) return new Response("ignored", { status: 200 });
         const s = parsed.data;
-        if (s.payment_status && s.payment_status !== "paid") return new Response("not paid", { status: 200 });
+        // Assinatura com teste grátis chega como "no_payment_required" (valor 0).
+        if (s.payment_status && s.payment_status !== "paid" && s.payment_status !== "no_payment_required") return new Response("not paid", { status: 200 });
 
         const email = s.customer_details?.email ?? s.customer_email;
         const tierCents = decodeTier(s.client_reference_id);
@@ -164,6 +165,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         if (!lovableKey || !brevoKey) return new Response("Email not configured", { status: 500 });
 
         const url = SITE_URL + ebook.file;
+        const subject = ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? `Your 90-Day Activation Plan is ready 🙏` : `Your e-book is ready: ${ebook.title}`;
+        const htmlContent = ebook.sanctuary ? sanctuaryEmailHtml(s.customer_details?.name ?? null) : deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url, ebook.plan);
         const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
           method: "POST",
           headers: {
@@ -177,9 +180,9 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             sender: { name: "Time to Prosperity", email: "jairhussain4@gmail.com" },
             replyTo: { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" },
             to: [{ email, ...(s.customer_details?.name ? { name: s.customer_details.name } : {}) }],
-            subject: ebook.plan ? `Your 90-Day Activation Plan is ready 🙏` : `Your e-book is ready: ${ebook.title}`,
-            htmlContent: deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url, ebook.plan),
-            tags: ["ebook-delivery"],
+            subject,
+            htmlContent,
+            tags: [ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
           }),
         });
         if (!res.ok) {
@@ -196,6 +199,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             name: s.customer_details?.name ?? null,
             value: (s.amount_total ?? 0) / 100,
             currency: (s.currency ?? "usd").toUpperCase(),
+            ...(ebook.sanctuary ? { eventName: "StartTrial" } : {}),
           }),
         ]);
         return new Response("sent", { status: 200 });

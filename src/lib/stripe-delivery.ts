@@ -3,13 +3,15 @@
 export const SITE_URL = "https://timetoprosperity.com";
 
 /** Amount paid (in cents) → e-book delivered. */
-export const EBOOKS: Record<number, { title: string; file: string; plan?: boolean }> = {
+export const EBOOKS: Record<number, { title: string; file: string; plan?: boolean; sanctuary?: boolean }> = {
   2700: { title: "Seed of Faith — 50 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_50_Prayers_f9e871d1a599.pdf" },
   4700: { title: "Seed of Faith — 100 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_100_Prayers_7c806620bf71.pdf" },
   7700: { title: "Seed of Faith — 150 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_150_Prayers_e08e95d800db.pdf" },
   10000: { title: "Seed of Faith — 200 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_200_Prayers_dbf31a147222.pdf" },
   // Upsell $97 (t97) e downsell $47 com 50% (t147): plano de 90 dias.
   9700: { title: "The 90-Day Sacred Activation Plan", file: "/downloads/The_90_Day_Sacred_Activation_Plan_a91c4e7d2b60.pdf", plan: true },
+  // Upsell 2 — Sanctuary (t19): 7 dias grátis e depois $19/mês. Sem PDF: acesso na área de membros.
+  1900: { title: "The Daily Sanctuary — Monthly Membership (7-Day Free Trial)", file: "/members", sanctuary: true },
   14700: { title: "The 90-Day Sacred Activation Plan", file: "/downloads/The_90_Day_Sacred_Activation_Plan_a91c4e7d2b60.pdf", plan: true },
 };
 
@@ -86,4 +88,22 @@ export function planEmailHtml(name: string | null, title: string, url: string): 
 <p style="font-size:13px;color:#a99f86">Link not working? Copy this: <a style="color:#f3d98b" href="${esc(url)}">${esc(url)}</a><br>Questions? Reply to this email or write to support@timetoprosperity.com.</p>
 <p style="font-size:12px;color:#7d7560">JARIK.CO · timetoprosperity.com</p>
 </div></body></html>`;
+}
+
+/** Welcome email for the Sanctuary subscription (dark + gold). */
+export function sanctuaryEmailHtml(name: string | null): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] || "Beloved";
+  const safe = first.replace(/[<>&"]/g, "");
+  const item = (t: string, d: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #3a2c1d"><b style="color:#e9b84f">${t}</b><br><span style="color:#bda98b;font-size:14px">${d}</span></td></tr>`;
+  return `<!doctype html><html><body style="margin:0;background:#130c06;font-family:Georgia,serif;color:#e9dcc6">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#130c06;padding:32px 12px"><tr><td align="center">
+<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#1c130b;border:1px solid #e9b84f;border-radius:16px;padding:32px">
+<tr><td align="center" style="font-size:34px">☀️</td></tr>
+<tr><td align="center"><h1 style="color:#fff;font-size:28px;margin:10px 0">Welcome to your Daily Sanctuary, ${safe}</h1>
+<p style="color:#bda98b;font-size:16px;line-height:1.6">Your 7 free days have begun. Every morning, a quiet place with God is waiting for you.</p></td></tr>
+<tr><td><table width="100%">${item("🌅 Sunrise Word", "A new verse and reflection every morning.")}${item("🕊️ Sanctuary SOS", "Prayers for the hard moments, whenever you need them.")}${item("📖 Answered-Prayer Journal", "Write your prayers and remember every answer.")}${item("🎧 Your Private Vault", "Prayer audios for peace, family and provision.")}</table></td></tr>
+<tr><td align="center" style="padding:26px 0 10px"><a href="${SITE_URL}/members" style="background:#e9b84f;color:#1a1006;text-decoration:none;font-weight:bold;padding:15px 30px;border-radius:10px;display:inline-block;font-family:Arial,sans-serif">Enter my Sanctuary</a></td></tr>
+<tr><td align="center" style="color:#e9b84f;font-style:italic;font-size:15px;padding-top:14px">"Come to me, all you who are weary and burdened, and I will give you rest." — Matthew 11:28</td></tr>
+<tr><td align="center" style="color:#8d7b62;font-size:12px;padding-top:20px;font-family:Arial,sans-serif">$0 today, then $19/month. Cancel anytime before day 7 and pay nothing. Questions? Reply to this email or write to support@timetoprosperity.com.</td></tr>
+</table></td></tr></table></body></html>`;
 }

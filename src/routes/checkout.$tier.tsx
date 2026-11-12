@@ -5,6 +5,9 @@ import { createFileRoute } from "@tanstack/react-router";
  * Os botões da oferta apontam para aqui; esta página reencaminha para a Stripe
  * sem enviar o endereço da oferta (Referrer-Policy: no-referrer).
  */
+/** Slug → etiqueta numérica no client_reference_id (o webhook só lê números). */
+const TAGS: Record<string, string> = { sanctuary: "19" };
+
 const STRIPE_LINKS: Record<string, string> = {
   "27": "https://buy.stripe.com/8x214n04MfSG3fpcpD5gc06",
   "47": "https://buy.stripe.com/eVq14n8BifSGbLVexL5gc07",
@@ -34,7 +37,7 @@ export const Route = createFileRoute("/checkout/$tier")({
           return (t.includes("|") ? t.slice(t.lastIndexOf("|") + 1) : t).replace(/[^A-Za-z0-9_-]/g, "").replace(/_{2,}/g, "_");
         };
         const vals = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map((k) => clean(q.get(k)));
-        const build = () => [`t${params.tier}`, ...vals].join("__");
+        const build = () => [`t${TAGS[params.tier] ?? params.tier}`, ...vals].join("__");
         // Só se passar de 200: encurta o valor mais longo (nunca descarta uma UTM).
         while (build().length > 200) { const i = vals.reduce((m, v, j) => (v.length > (vals[m] ?? "").length ? j : m), 0); vals[i] = (vals[i] ?? "").slice(0, -1); }
         const ref = build();

@@ -10,3 +10,11 @@ describe("compact client_reference_id", () => {
     expect(r).toMatchObject({ utm_source: "Meta", utm_medium: "cpc", utm_campaign: "campanha_teste", utm_content: "anuncio_01", utm_term: "feed_ig" });
   });
 });
+
+import { ebookForAmount as _eb } from "@/lib/stripe-delivery";
+describe("sanctuary subscription", () => {
+  it("t19 tag maps to the Sanctuary welcome, in any currency", () => {
+    expect(decodeTier("t19__Meta__cpc__camp__ad__term")).toBe(1900);
+    expect(_eb(1900)?.sanctuary).toBe(true);
+  });
+});
