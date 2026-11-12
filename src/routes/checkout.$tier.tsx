@@ -6,7 +6,7 @@ import { createFileRoute } from "@tanstack/react-router";
  * sem enviar o endereço da oferta (Referrer-Policy: no-referrer).
  */
 /** Slug → etiqueta numérica no client_reference_id (o webhook só lê números). */
-const TAGS: Record<string, string> = { sanctuary: "19" };
+const TAGS: Record<string, string> = { sanctuary: "19", seals: "347" };
 
 const STRIPE_LINKS: Record<string, string> = {
   "27": "https://buy.stripe.com/8x214n04MfSG3fpcpD5gc06",
@@ -18,6 +18,8 @@ const STRIPE_LINKS: Record<string, string> = {
   "147": "https://buy.stripe.com/dRm14n5p69ui6rB2P35gc0b",
   // Upsell 2 — Sanctuary (7 dias grátis, depois $19/mês)
   "sanctuary": "https://buy.stripe.com/eVq14n04M21Q8zJ89n5gc0c",
+  // Upsell 3 — 7 Holy Seals ($47)
+  "seals": "https://buy.stripe.com/14A6oH5p6aym3fpcpD5gc0d",
 };
 
 export const Route = createFileRoute("/checkout/$tier")({

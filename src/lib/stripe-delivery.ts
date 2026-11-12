@@ -12,6 +12,8 @@ export const EBOOKS: Record<number, { title: string; file: string; plan?: boolea
   9700: { title: "The 90-Day Sacred Activation Plan", file: "/downloads/The_90_Day_Sacred_Activation_Plan_a91c4e7d2b60.pdf", plan: true },
   // Upsell 2 — Sanctuary (t19): 7 dias grátis e depois $19/mês. Sem PDF: acesso na área de membros.
   1900: { title: "The Daily Sanctuary — Monthly Membership (7-Day Free Trial)", file: "/members", sanctuary: true },
+  // Upsell 3 — Heavenly Shield (t347): 7 Holy Seals, $47.
+  34700: { title: "Heavenly Shield — The 7 Holy Seals of Divine Protection", file: "/downloads/The_7_Holy_Seals_c3f1a8e5d920.pdf" },
   14700: { title: "The 90-Day Sacred Activation Plan", file: "/downloads/The_90_Day_Sacred_Activation_Plan_a91c4e7d2b60.pdf", plan: true },
 };
 
