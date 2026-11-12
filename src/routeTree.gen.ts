@@ -22,6 +22,8 @@ import { Route as Upsell2RouteImport } from './routes/upsell-2'
 import { Route as Upsell3RouteImport } from './routes/upsell-3'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
+import { Route as ApiPublicMemberLoginRouteImport } from './routes/api/public/member-login'
+import { Route as ApiPublicMemberSyncRouteImport } from './routes/api/public/member-sync'
 import { Route as ApiPublicMembersCounselRouteImport } from './routes/api/public/members-counsel'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
@@ -93,6 +95,16 @@ const ApiPublicHumanSupportRoute = ApiPublicHumanSupportRouteImport.update({
   path: '/api/public/human-support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMemberLoginRoute = ApiPublicMemberLoginRouteImport.update({
+  id: '/api/public/member-login',
+  path: '/api/public/member-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMemberSyncRoute = ApiPublicMemberSyncRouteImport.update({
+  id: '/api/public/member-sync',
+  path: '/api/public/member-sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMembersCounselRoute = ApiPublicMembersCounselRouteImport.update({
   id: '/api/public/members-counsel',
   path: '/api/public/members-counsel',
@@ -133,6 +145,8 @@ export interface FileRoutesByFullPath {
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
+  '/api/public/member-login': typeof ApiPublicMemberLoginRoute
+  '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
@@ -153,6 +167,8 @@ export interface FileRoutesByTo {
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
+  '/api/public/member-login': typeof ApiPublicMemberLoginRoute
+  '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
@@ -174,6 +190,8 @@ export interface FileRoutesById {
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
+  '/api/public/member-login': typeof ApiPublicMemberLoginRoute
+  '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
@@ -196,6 +214,8 @@ export interface FileRouteTypes {
     | '/upsell-3'
     | '/checkout/$tier'
     | '/api/public/human-support'
+    | '/api/public/member-login'
+    | '/api/public/member-sync'
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
@@ -216,6 +236,8 @@ export interface FileRouteTypes {
     | '/upsell-3'
     | '/checkout/$tier'
     | '/api/public/human-support'
+    | '/api/public/member-login'
+    | '/api/public/member-sync'
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
@@ -236,6 +258,8 @@ export interface FileRouteTypes {
     | '/upsell-3'
     | '/checkout/$tier'
     | '/api/public/human-support'
+    | '/api/public/member-login'
+    | '/api/public/member-sync'
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/stripe-webhook'
@@ -257,6 +281,8 @@ export interface RootRouteChildren {
   Upsell3Route: typeof Upsell3Route
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
+  ApiPublicMemberLoginRoute: typeof ApiPublicMemberLoginRoute
+  ApiPublicMemberSyncRoute: typeof ApiPublicMemberSyncRoute
   ApiPublicMembersCounselRoute: typeof ApiPublicMembersCounselRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
@@ -357,6 +383,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHumanSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/member-login': {
+      id: '/api/public/member-login'
+      path: '/api/public/member-login'
+      fullPath: '/api/public/member-login'
+      preLoaderRoute: typeof ApiPublicMemberLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/member-sync': {
+      id: '/api/public/member-sync'
+      path: '/api/public/member-sync'
+      fullPath: '/api/public/member-sync'
+      preLoaderRoute: typeof ApiPublicMemberSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/members-counsel': {
       id: '/api/public/members-counsel'
       path: '/api/public/members-counsel'
@@ -409,6 +449,8 @@ const rootRouteChildren: RootRouteChildren = {
   Upsell3Route: Upsell3Route,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
+  ApiPublicMemberLoginRoute: ApiPublicMemberLoginRoute,
+  ApiPublicMemberSyncRoute: ApiPublicMemberSyncRoute,
   ApiPublicMembersCounselRoute: ApiPublicMembersCounselRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,

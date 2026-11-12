@@ -9,6 +9,8 @@ import { PrayersTab } from "@/components/members/PrayersTab";
 import { VersesTab } from "@/components/members/VersesTab";
 import { CounselTab } from "@/components/members/CounselTab";
 import { useLocalState } from "@/components/members/use-local-state";
+import { MemberLogin } from "@/components/members/MemberLogin";
+import { useMemberSession } from "@/components/members/use-member-session";
 import { EMPTY_PROSPERITY, type ProsperityState } from "@/lib/members-streak";
 
 export const Route = createFileRoute("/members")({
@@ -41,6 +43,22 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 function MembersPage() {
+  const { state, login, logout } = useMemberSession();
+  if (state.status === "loading") return <div className="members-theme dark min-h-screen bg-background" />;
+  if (state.status === "out") {
+    return (
+      <div className="members-theme dark min-h-screen bg-background text-foreground">
+        <MemberLogin onLogin={login} />
+        <Toaster />
+      </div>
+    );
+  }
+  return <MembersApp email={state.session.email} onLogout={logout} />;
+}
+
+interface MembersAppProps { email: string; onLogout: () => void }
+
+function MembersApp({ email, onLogout }: MembersAppProps) {
   const [tab, setTab] = useState<TabId>("home");
   const [pros, , prosReady] = useLocalState<ProsperityState>("ttp_prosperity", EMPTY_PROSPERITY);
   return (
@@ -48,7 +66,10 @@ function MembersPage() {
       <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
           <p className="font-display text-xl font-bold text-primary">Seed of Faith</p>
-          <span className="text-xs text-muted-foreground">Members</span>
+          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="max-w-[140px] truncate">{email}</span>
+            <button type="button" onClick={onLogout} className="rounded border border-border px-2 py-1 hover:text-foreground">Sign out</button>
+          </span>
         </div>
         {prosReady && (
           <button type="button" onClick={() => { setTab("home"); setTimeout(() => document.getElementById("missions")?.scrollIntoView({ behavior: "smooth" }), 50); }}

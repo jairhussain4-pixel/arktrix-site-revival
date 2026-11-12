@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      member_progress: {
+        Row: {
+          created_at: string
+          data: Json
+          email: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          email: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          email?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       support_replies: {
         Row: {
           body: string
