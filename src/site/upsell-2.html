@@ -51,8 +51,8 @@ footer{max-width:960px;margin:40px auto 0;border-top:1px solid #3a2c1d;padding:4
 footer strong{color:#fff}footer em{display:block;color:#bda98b;max-width:720px;margin:18px auto}
 footer a{color:#e9dcc6}
 
-.phone{max-width:340px;margin:24px auto 0;border:2px solid #e9b84f;border-radius:14px;overflow:hidden}
-.phone img{width:100%;display:block}
+.phone{max-width:220px;margin:24px auto 0;border:2px solid #e9b84f;border-radius:14px;overflow:hidden}
+.phone img{width:100%;height:auto;max-height:300px;object-fit:contain;display:block}
 .sm{color:#bda98b;font-size:13px;margin-top:10px;line-height:1.5}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;max-width:640px;margin:36px auto 0;text-align:left}
 @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
@@ -110,7 +110,7 @@ Support: <a href="mailto:support@timetoprosperity.com">support@timetoprosperity.
 </footer>
 <script>
 /* Conteúdo aparece no pitch da VSL 2 — estilo VTurb, sem barra de avanço */
-var REVEAL_SECONDS=355;
+var REVEAL_SECONDS=403;
 var v=document.getElementById('vsl'),play=document.getElementById('play'),next=document.getElementById('next');
 function reveal(){next.style.display='block';document.getElementById('keep').style.display='none';try{localStorage.setItem('ttp_up2_seen','1')}catch(e){}}
 try{if(localStorage.getItem('ttp_up2_seen'))reveal()}catch(e){}

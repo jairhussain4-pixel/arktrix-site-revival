@@ -13,6 +13,8 @@ const STRIPE_LINKS: Record<string, string> = {
   // Upsell ($97) e downsell com 50% ($47) — ids próprios para não colidir com a oferta de $47
   "97": "https://buy.stripe.com/bJeaEX6ta7mabLV3T75gc0a",
   "147": "https://buy.stripe.com/dRm14n5p69ui6rB2P35gc0b",
+  // Upsell 2 — Sanctuary (7 dias grátis, depois $19/mês)
+  "sanctuary": "https://buy.stripe.com/eVq14n04M21Q8zJ89n5gc0c",
 };
 
 export const Route = createFileRoute("/checkout/$tier")({
