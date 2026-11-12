@@ -76,7 +76,7 @@ footer a{color:#e9dcc6}
 <p class="eyebrow">ONE FINAL MESSAGE FOR YOU</p>
 <h1>Watch this before you <span style="display:inline">enter your Sanctuary.</span></h1>
 <div class="video">
-<video id="vsl" src="/__l5e/assets-v1/89acda71-9464-41d6-9745-c980ce0573e5/upsell3_vsl.mp4" playsinline preload="auto" style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
+<div style="position:relative"><video id="vsl" src="/__l5e/assets-v1/89acda71-9464-41d6-9745-c980ce0573e5/upsell3_vsl.mp4" playsinline preload="auto" style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video><div style="position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.18);pointer-events:none"><div id="vsl-prog" style="height:100%;width:0;background:#e9b84f;box-shadow:0 0 8px #e9b84f"></div></div></div>
 <button id="play" aria-label="Play video"><span>▶</span>Click to watch the message</button>
 </div>
 <p class="note" id="keep">Keep watching — your next step will appear below the video.</p>
@@ -103,6 +103,7 @@ function reveal(){next.style.display='block';document.getElementById('keep').sty
 try{if(localStorage.getItem('ttp_up3_seen'))reveal()}catch(e){}
 play.onclick=function(){v.muted=false;v.play();play.style.display='none'};
 v.onclick=function(){if(v.paused){v.play()}else{v.pause();play.style.display='flex'}};
+(function(){var pb=document.getElementById('vsl-prog');function tick(){if(v.duration)pb.style.width=Math.min(100,v.currentTime/v.duration*100)+'%';requestAnimationFrame(tick)}tick()})();
 v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS&&next.style.display!=='block')reveal()});
 v.addEventListener('ended',reveal);
 document.querySelectorAll('.up-yes').forEach(function(a){a.href=a.getAttribute('href')+location.search;a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:'holy_seals_47'})})});
