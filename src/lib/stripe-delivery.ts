@@ -3,7 +3,7 @@
 export const SITE_URL = "https://timetoprosperity.com";
 
 /** Amount paid (in cents) → e-book delivered. */
-export const EBOOKS: Record<number, { title: string; file: string; plan?: boolean; sanctuary?: boolean }> = {
+export const EBOOKS: Record<number, { title: string; file: string; plan?: boolean; sanctuary?: boolean; seals?: boolean }> = {
   2700: { title: "Seed of Faith — 50 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_50_Prayers_f9e871d1a599.pdf" },
   4700: { title: "Seed of Faith — 100 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_100_Prayers_7c806620bf71.pdf" },
   7700: { title: "Seed of Faith — 150 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_150_Prayers_e08e95d800db.pdf" },
@@ -13,7 +13,7 @@ export const EBOOKS: Record<number, { title: string; file: string; plan?: boolea
   // Upsell 2 — Sanctuary (t19): 7 dias grátis e depois $19/mês. Sem PDF: acesso na área de membros.
   1900: { title: "The Daily Sanctuary — Monthly Membership (7-Day Free Trial)", file: "/members", sanctuary: true },
   // Upsell 3 — Heavenly Shield (t347): 7 Holy Seals, $47.
-  34700: { title: "Heavenly Shield — The 7 Holy Seals of Divine Protection", file: "/downloads/The_7_Holy_Seals_c3f1a8e5d920.pdf" },
+  34700: { title: "Heavenly Shield — The 7 Holy Seals of Divine Protection", file: "/downloads/The_7_Holy_Seals_c3f1a8e5d920.pdf", seals: true },
   14700: { title: "The 90-Day Sacred Activation Plan", file: "/downloads/The_90_Day_Sacred_Activation_Plan_a91c4e7d2b60.pdf", plan: true },
 };
 
@@ -108,4 +108,24 @@ export function sanctuaryEmailHtml(name: string | null): string {
 <tr><td align="center" style="color:#e9b84f;font-style:italic;font-size:15px;padding-top:14px">"Come to me, all you who are weary and burdened, and I will give you rest." — Matthew 11:28</td></tr>
 <tr><td align="center" style="color:#8d7b62;font-size:12px;padding-top:20px;font-family:Arial,sans-serif">$0 today, then $19/month. Cancel anytime before day 7 and pay nothing. Questions? Reply to this email or write to support@timetoprosperity.com.</td></tr>
 </table></td></tr></table></body></html>`;
+}
+
+/** E-mail de bênção e proteção do Upsell 3 (7 Holy Seals). */
+export function sealsEmailHtml(name: string | null, url: string): string {
+  const hi = name ? `Dear ${esc(name.split(" ")[0] ?? name)},` : "Dear beloved,";
+  return `<!doctype html><html><body style="margin:0;background:#130c06;font-family:Georgia,serif;color:#e9dcc6">
+<div style="max-width:560px;margin:0 auto;padding:36px 26px;background:#1c130b;border:1px solid #e9b84f;border-radius:16px">
+<p style="text-align:center;font-size:34px;margin:0">🛡️</p>
+<p style="text-align:center;color:#e9b84f;letter-spacing:3px;font-size:12px;margin:8px 0">HEAVENLY SHIELD</p>
+<h1 style="color:#fff;font-size:26px;text-align:center;margin:0 0 20px">Your 7 Holy Seals are now activated</h1>
+<p>${hi}</p>
+<p>Thank you for your faith. From today, the 7 Holy Seals of Divine Protection stand over you, your home and your family.</p>
+<p style="font-style:italic;color:#e9b84f;border-left:3px solid #e9b84f;padding-left:12px">"He will cover you with His feathers, and under His wings you will find refuge; His faithfulness will be your shield." — Psalm 91:4</p>
+<p style="text-align:center;margin:28px 0 14px"><a href="${esc(url)}" style="background:#e9b84f;color:#1a1006;text-decoration:none;padding:14px 26px;border-radius:8px;font-weight:bold">Download The 7 Holy Seals</a></p>
+<p style="text-align:center;margin:0 0 26px"><a href="${SITE_URL}/members" style="border:1px solid #e9b84f;color:#e9b84f;text-decoration:none;padding:13px 24px;border-radius:8px;font-weight:bold">Enter my Sanctuary</a></p>
+<p>May every seal guard your steps, may no weapon formed against you prosper, and may His peace rest upon your house.</p>
+<p>With blessings,<br>The Time to Prosperity team</p>
+<p style="font-size:13px;color:#8d7b62">Link not working? Copy this: <a style="color:#e9b84f" href="${esc(url)}">${esc(url)}</a><br>Questions? Reply to this email or write to support@timetoprosperity.com.</p>
+<p style="font-size:12px;color:#7d7560">JARIK.CO · timetoprosperity.com</p>
+</div></body></html>`;
 }

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, ebookForAmount, verifyStripeSignature } from "@/lib/stripe-delivery";
+import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount, verifyStripeSignature } from "@/lib/stripe-delivery";
 
 /**
  * Stripe webhook → sends the purchased e-book by email via Brevo.
@@ -165,8 +165,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         if (!lovableKey || !brevoKey) return new Response("Email not configured", { status: 500 });
 
         const url = SITE_URL + ebook.file;
-        const subject = ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? `Your 90-Day Activation Plan is ready 🙏` : `Your e-book is ready: ${ebook.title}`;
-        const htmlContent = ebook.sanctuary ? sanctuaryEmailHtml(s.customer_details?.name ?? null) : deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url, ebook.plan);
+        const subject = ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? `Your 90-Day Activation Plan is ready 🙏` : `Your e-book is ready: ${ebook.title}`;
+        const htmlContent = ebook.seals ? sealsEmailHtml(s.customer_details?.name ?? null, url) : ebook.sanctuary ? sanctuaryEmailHtml(s.customer_details?.name ?? null) : deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url, ebook.plan);
         const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
           method: "POST",
           headers: {
