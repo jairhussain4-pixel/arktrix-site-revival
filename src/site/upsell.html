@@ -78,7 +78,7 @@ footer a{color:#e9dcc6}
 <button type="button" class="code" id="copy">FREE50 ⧉</button>
 <a href="/checkout/147" class="claim checkout-btn" id="down-yes">Claim my plan for $47</a>
 <p class="small">One-time charge of $47. It may appear on your bank statement as JARIK.CO.</p>
-<a href="/members" class="give">No thanks, I'll give up my 50% discount</a>
+<a href="/upsell-2" class="give" id="give">No thanks, I'll give up my 50% discount</a>
 </div></div>
 <footer>
 <div class="links" style="padding:0 0 20px"><a href="/support">Support</a><a href="/refund">Refund Policy</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a></div>
@@ -99,7 +99,7 @@ v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS&&nex
 v.addEventListener('ended',reveal);
 function track(a,n){a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:n})})}
 /* Mantém as UTMs até à Stripe */
-['up-yes','down-yes'].forEach(function(id){var a=document.getElementById(id);a.href=a.getAttribute('href')+location.search});
+['up-yes','down-yes','give'].forEach(function(id){var a=document.getElementById(id);a.href=a.getAttribute('href')+location.search});
 track(document.getElementById('up-yes'),'upsell_97');track(document.getElementById('down-yes'),'downsell_47');
 /* Roleta: cai sempre nos 50% */
 var seg=['10%','25%','50%','15%','30%','5%','40%','20%'],cols=['#2b1a0b','#9a6a2c'],w=document.getElementById('wheel'),n=seg.length,a=360/n,h='';
