@@ -9,10 +9,10 @@ import { createFileRoute } from "@tanstack/react-router";
 const TAGS: Record<string, string> = { sanctuary: "19", seals: "347" };
 
 const STRIPE_LINKS: Record<string, string> = {
-  "27": "https://buy.stripe.com/8x214n04MfSG3fpcpD5gc06",
-  "47": "https://buy.stripe.com/eVq14n8BifSGbLVexL5gc07",
-  "77": "https://buy.stripe.com/6oUfZh2cUcGug2b0GV5gc08",
-  "100": "https://buy.stripe.com/6oU00j04M35U8zJblz5gc09",
+  "27": "https://buy.stripe.com/6oU8wP6ta6i6bLV9dr5gc0k",
+  "47": "https://buy.stripe.com/fZu9AT3gY9uibLVblz5gc0l",
+  "77": "https://buy.stripe.com/4gM6oHbNu0XM8zJ0GV5gc0m",
+  "100": "https://buy.stripe.com/3cI9AT8Bi49Y03dgFT5gc0n",
   // Upsell ($97) e downsell com 50% ($47) — ids próprios para não colidir com a oferta de $47
   "97": "https://buy.stripe.com/bJeaEX6ta7mabLV3T75gc0a",
   "147": "https://buy.stripe.com/dRm14n5p69ui6rB2P35gc0b",
