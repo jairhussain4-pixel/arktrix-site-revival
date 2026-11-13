@@ -66,7 +66,7 @@ export function decodeTracking(ref: string | null | undefined, meta: Record<stri
  *   qualquer payment_link fora dessa lista é ignorado.
  */
 export function isOtherFunnel(
-  s: { client_reference_id?: string | null; payment_link?: string | null },
+  s: { client_reference_id?: string | null | undefined; payment_link?: string | null | undefined },
   ownLinks: string[] = (process.env["OWN_PAYMENT_LINK_IDS"] ?? "").split(",").map((x) => x.trim()).filter(Boolean),
 ): boolean {
   const ref = s.client_reference_id ?? "";
