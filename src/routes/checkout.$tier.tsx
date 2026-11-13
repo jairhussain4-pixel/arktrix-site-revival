@@ -19,7 +19,7 @@ const STRIPE_LINKS: Record<string, string> = {
   // Upsell 2 — Sanctuary (7 dias grátis, depois $19/mês)
   "sanctuary": "https://buy.stripe.com/eVq14n04M21Q8zJ89n5gc0c",
   // Upsell 3 — 7 Holy Seals ($47)
-  "seals": "https://buy.stripe.com/14A6oH5p6aym3fpcpD5gc0d",
+  "seals": "https://buy.stripe.com/dRm3cvaJq35UeY7dtH5gc0q",
 };
 
 export const Route = createFileRoute("/checkout/$tier")({
