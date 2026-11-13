@@ -71,6 +71,8 @@ export function isOtherFunnel(
 ): boolean {
   const ref = s.client_reference_id ?? "";
   if (/aov_/i.test(ref)) return true;
+  // Estrito: só compras com a assinatura deste funil (t27, t47, t77, t100, t97, t147, t19, t347).
+  if (decodeTier(ref) === null) return true;
   if (ownLinks.length && s.payment_link && !ownLinks.includes(s.payment_link)) return true;
   return false;
 }
@@ -175,7 +177,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
 
         const email = s.customer_details?.email ?? s.customer_email;
         const tierCents = decodeTier(s.client_reference_id);
-        const ebook = ebookForAmount(tierCents ?? s.amount_total);
+        const ebook = ebookForAmount(tierCents);
         if (!email || !ebook) {
           console.error("Cannot deliver", { session: s.id, amount: s.amount_total, hasEmail: !!email });
           return new Response("ignored", { status: 200 });
