@@ -18,6 +18,7 @@ const sessionSchema = z.object({
   currency: z.string().length(3).nullable().optional(),
   created: z.number().optional(),
   client_reference_id: z.string().max(200).nullable().optional(),
+  payment_link: z.string().max(200).nullable().optional(),
   metadata: z.record(z.string(), z.string()).nullable().optional(),
 });
 
@@ -56,6 +57,22 @@ export function decodeTracking(ref: string | null | undefined, meta: Record<stri
   const out: Record<string, string | null> = {};
   for (const k of UTM_KEYS) out[k] = (typeof data[k] === "string" && data[k] ? data[k] : meta?.[k]) ?? null;
   return out;
+}
+
+/**
+ * Isolamento entre funis da mesma conta Stripe.
+ * - client_reference_id com prefixo "aov_" → pertence ao outro projeto.
+ * - Se OWN_PAYMENT_LINK_IDS (plink_..., separados por vírgula) estiver definido,
+ *   qualquer payment_link fora dessa lista é ignorado.
+ */
+export function isOtherFunnel(
+  s: { client_reference_id?: string | null; payment_link?: string | null },
+  ownLinks: string[] = (process.env["OWN_PAYMENT_LINK_IDS"] ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+): boolean {
+  const ref = s.client_reference_id ?? "";
+  if (/aov_/i.test(ref)) return true;
+  if (ownLinks.length && s.payment_link && !ownLinks.includes(s.payment_link)) return true;
+  return false;
 }
 
 const fmt = (sec: number) => new Date(sec * 1000).toISOString().replace("T", " ").slice(0, 19);
@@ -149,6 +166,10 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         const parsed = sessionSchema.safeParse(event.data?.object);
         if (!parsed.success) return new Response("ignored", { status: 200 });
         const s = parsed.data;
+        // Guarda: compras de outros funis → sem Brevo, sem CAPI, sem UTMify.
+        if (isOtherFunnel(s)) {
+          return Response.json({ status: "ignored_other_funnel" }, { status: 200 });
+        }
         // Assinatura com teste grátis chega como "no_payment_required" (valor 0).
         if (s.payment_status && s.payment_status !== "paid" && s.payment_status !== "no_payment_required") return new Response("not paid", { status: 200 });
 
