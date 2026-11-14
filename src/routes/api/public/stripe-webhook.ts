@@ -65,14 +65,26 @@ export function decodeTracking(ref: string | null | undefined, meta: Record<stri
  * - Se OWN_PAYMENT_LINK_IDS (plink_..., separados por vírgula) estiver definido,
  *   qualquer payment_link fora dessa lista é ignorado.
  */
+/**
+ * Leads recuperados por e-mail com link direto da Stripe (sem etiqueta t...__).
+ * E-mail do checkout → tier entregue. O valor real pago (ex.: $40) vai para CAPI/UTMify.
+ */
+export const RECOVERY_LEADS: Record<string, number> = {
+  "esgdaillee@gmail.com": 10000, // 60% off no pacote de $100 (PROSPERITY60)
+};
+
+export function recoveryTier(email: string | null | undefined): number | null {
+  return (email && RECOVERY_LEADS[email.trim().toLowerCase()]) || null;
+}
+
 export function isOtherFunnel(
-  s: { client_reference_id?: string | null | undefined; payment_link?: string | null | undefined },
+  s: { client_reference_id?: string | null | undefined; payment_link?: string | null | undefined; customer_details?: { email?: string | null | undefined } | null | undefined; customer_email?: string | null | undefined },
   ownLinks: string[] = (process.env["OWN_PAYMENT_LINK_IDS"] ?? "").split(",").map((x) => x.trim()).filter(Boolean),
 ): boolean {
   const ref = s.client_reference_id ?? "";
   if (/aov_/i.test(ref)) return true;
   // Estrito: só compras com a assinatura deste funil (t27, t47, t77, t100, t97, t147, t19, t347).
-  if (decodeTier(ref) === null) return true;
+  if (decodeTier(ref) === null) return recoveryTier(s.customer_details?.email ?? s.customer_email) === null;
   if (ownLinks.length && s.payment_link && !ownLinks.includes(s.payment_link)) return true;
   return false;
 }
@@ -176,7 +188,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         if (s.payment_status && s.payment_status !== "paid" && s.payment_status !== "no_payment_required") return new Response("not paid", { status: 200 });
 
         const email = s.customer_details?.email ?? s.customer_email;
-        const tierCents = decodeTier(s.client_reference_id);
+        const tierCents = decodeTier(s.client_reference_id) ?? recoveryTier(email);
         const ebook = ebookForAmount(tierCents);
         if (!email || !ebook) {
           console.error("Cannot deliver", { session: s.id, amount: s.amount_total, hasEmail: !!email });

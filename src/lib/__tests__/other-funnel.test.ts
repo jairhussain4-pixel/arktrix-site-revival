@@ -14,3 +14,15 @@ describe("other funnel guard", () => {
   it("accepts own payment link", () =>
     expect(isOtherFunnel({ client_reference_id: "t27__fb", payment_link: "plink_A" }, ["plink_A"])).toBe(false));
 });
+
+import { recoveryTier } from "@/routes/api/public/stripe-webhook";
+describe("recovery lead (60% off $100)", () => {
+  it("accepts esgdaillee@gmail.com without tag and maps to the 200 Prayers tier", () => {
+    expect(isOtherFunnel({ client_reference_id: null, customer_details: { email: "esgdaillee@gmail.com" } }, [])).toBe(false);
+    expect(recoveryTier("ESGDaillee@gmail.com")).toBe(10000);
+  });
+  it("still ignores other untagged buyers", () =>
+    expect(isOtherFunnel({ client_reference_id: null, customer_details: { email: "x@y.com" } }, [])).toBe(true));
+  it("aov_ still wins over the recovery list", () =>
+    expect(isOtherFunnel({ client_reference_id: "aov_1", customer_details: { email: "esgdaillee@gmail.com" } }, [])).toBe(true));
+});
