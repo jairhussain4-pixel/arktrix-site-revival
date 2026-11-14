@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount } from "@/lib/stripe-delivery";
-import { tierFromPlan, verifyWhopSignature } from "@/lib/whop";
+import { WHOP_PLANS, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
 
 /**
@@ -27,6 +27,23 @@ const paymentSchema = z.object({
 type Payment = z.infer<typeof paymentSchema>;
 
 const PIXEL_ID = "1606784743715714";
+
+const membershipSchema = z.object({
+  id: z.string(), created_at: z.string().optional(), status: z.string(), variant_id: z.string(),
+  member_id: z.string().nullable().optional(), metadata: z.record(z.string(), z.unknown()).nullable().optional(),
+});
+
+/** E-mail e nome do comprador (o evento de membership não traz o e-mail). */
+async function fetchMember(memberId: string): Promise<{ email: string | null; name: string | null } | null> {
+  const key = process.env["WHOP_API_KEY"];
+  if (!key || !/^mber_[A-Za-z0-9]+$/.test(memberId)) return null;
+  try {
+    const r = await fetch(`https://api.whop.com/api/v1/members/${memberId}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) { console.error("Whop member fetch failed", r.status); return null; }
+    const j = (await r.json()) as { email?: string | null; name?: string | null };
+    return { email: j.email ?? null, name: j.name ?? null };
+  } catch (e) { console.error("Whop member fetch error", e); return null; }
+}
 
 export function whopTier(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">): number | null {
   const plan = p.variant_id ?? p.plan?.id ?? p.line_items?.[0]?.variant_id ?? null;
@@ -63,9 +80,20 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
 
         let event: { type?: string; data?: unknown };
         try { event = JSON.parse(raw); } catch { return new Response("Bad JSON", { status: 400 }); }
-        if (event.type !== "payment.succeeded") return new Response("ignored", { status: 200 });
+        let data: unknown = event.data;
+        let isTrialStart = false;
+        if (event.type === "membership.activated") {
+          // Sanctuary: 7 dias grátis → a Whop não cria pagamento; o início do trial chega como membership.activated.
+          const m = membershipSchema.safeParse(event.data);
+          if (!m.success || m.data.variant_id !== WHOP_PLANS["19"]?.plan || m.data.status !== "trialing") return new Response("ignored", { status: 200 });
+          const member = m.data.member_id ? await fetchMember(m.data.member_id) : null;
+          data = { id: m.data.id, created_at: m.data.created_at, variant_id: m.data.variant_id, metadata: m.data.metadata ?? null,
+            customer_email: member?.email ?? null, user: { email: member?.email ?? null, name: member?.name ?? null },
+            total: { amount: 0, currency: "usd" } };
+          isTrialStart = true;
+        } else if (event.type !== "payment.succeeded") return new Response("ignored", { status: 200 });
 
-        const parsed = paymentSchema.safeParse(event.data);
+        const parsed = paymentSchema.safeParse(data);
         if (!parsed.success) { console.error("Whop payload", parsed.error.message); return new Response("ignored", { status: 200 }); }
         const p = parsed.data;
         const tierCents = whopTier(p);
@@ -84,7 +112,9 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const url = SITE_URL + ebook.file;
         const subject = ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
         const htmlContent = ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
-        const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+        // Renovações pagas do Sanctuary ($19/mês): o e-mail de boas-vindas já saiu no início do trial.
+        const skipEmail = Boolean(ebook.sanctuary) && !isTrialStart;
+        const res = skipEmail ? new Response(null, { status: 200 }) : await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey, "Idempotency-Key": p.id },
           body: JSON.stringify({
@@ -124,7 +154,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
             const r = await fetch(`https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(capiToken)}`, {
               method: "POST", headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ data: [{
-                event_name: ebook.sanctuary ? "StartTrial" : "Purchase",
+                event_name: isTrialStart ? "StartTrial" : "Purchase",
                 event_time: Math.floor(Date.now() / 1000),
                 event_id: `purchase_${p.id}`, // único por pagamento → sem duplicados em reenvios
                 action_source: "website", event_source_url: `${SITE_URL}/offer`, user_data,

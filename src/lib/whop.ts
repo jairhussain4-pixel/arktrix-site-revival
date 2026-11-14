@@ -11,7 +11,14 @@ export const WHOP_PLANS: Record<string, { plan: string; redirect: string }> = {
   // Upsell 1 — 90-Day Plan ($97) e downsell 50% ($47, tag 147 para não colidir com a oferta de $47)
   "97": { plan: "plan_VIw0NHmlP3Q0E", redirect: "/upsell-2" },
   "147": { plan: "plan_zcmu8ICyEQSDi", redirect: "/upsell-2" },
+  // Upsell 2 — Sanctuary (7 dias grátis, depois $19/mês), tag 19
+  "19": { plan: "plan_ByxVjlqPgbj0c", redirect: "/upsell-3" },
+  // Upsell 3 — 7 Holy Seals ($47), tag 347
+  "347": { plan: "plan_kndddqCTdRMG8", redirect: "/members" },
 };
+
+/** Slug pública do botão → tier interno. */
+export const SLUG_TIERS: Record<string, string> = { sanctuary: "19", seals: "347" };
 
 /** plan id → tier in cents (same unit used by ebookForAmount). */
 export function tierFromPlan(planId: string | null | undefined): number | null {

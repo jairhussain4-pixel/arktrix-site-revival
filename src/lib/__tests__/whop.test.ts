@@ -34,3 +34,15 @@ describe("upsell 1 on Whop", () => {
     expect(WHOP_PLANS["147"]?.redirect).toBe("/upsell-2");
   });
 });
+
+import { SLUG_TIERS } from "@/lib/whop";
+describe("upsells 2 e 3 na Whop", () => {
+  it("sanctuary → tier 19 (1900 cêntimos)", () => {
+    expect(SLUG_TIERS["sanctuary"]).toBe("19");
+    expect(tierFromPlan("plan_ByxVjlqPgbj0c")).toBe(1900);
+  });
+  it("seals → tier 347 (34700 cêntimos)", () => {
+    expect(SLUG_TIERS["seals"]).toBe("347");
+    expect(tierFromPlan("plan_kndddqCTdRMG8")).toBe(34700);
+  });
+});

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { WHOP_PLANS } from "@/lib/whop";
+import { SLUG_TIERS, WHOP_PLANS } from "@/lib/whop";
 
 const SITE = "https://timetoprosperity.com";
 
@@ -36,10 +36,7 @@ const STRIPE_LINKS: Record<string, string> = {
   "77": "https://buy.stripe.com/4gM6oHbNu0XM8zJ0GV5gc0m",
   "100": "https://buy.stripe.com/3cI9AT8Bi49Y03dgFT5gc0n",
   // Upsell 1 ($97 / $47) passou para a Whop (ver WHOP_PLANS).
-  // Upsell 2 — Sanctuary (7 dias grátis, depois $19/mês)
-  "sanctuary": "https://buy.stripe.com/eVq14n04M21Q8zJ89n5gc0c",
-  // Upsell 3 — 7 Holy Seals ($47)
-  "seals": "https://buy.stripe.com/dRm3cvaJq35UeY7dtH5gc0q",
+  // Upsells 2 (sanctuary) e 3 (seals) passaram para a Whop (ver WHOP_PLANS / SLUG_TIERS).
 };
 
 export const Route = createFileRoute("/checkout/$tier")({
@@ -47,7 +44,8 @@ export const Route = createFileRoute("/checkout/$tier")({
     handlers: {
       GET: async ({ request, params }) => {
         const base = STRIPE_LINKS[params.tier];
-        if (!base && !WHOP_PLANS[params.tier]) return new Response("Not found", { status: 404 });
+        const whopTierKey = SLUG_TIERS[params.tier] ?? params.tier;
+        if (!base && !WHOP_PLANS[whopTierKey]) return new Response("Not found", { status: 404 });
         // client_reference_id compacto (padrão UTMify): t<tier>__source__medium__campaign__content__term
         // Stripe só aceita [A-Za-z0-9_-] e no máximo 200 caracteres — as 5 UTMs cabem sempre.
         const q = new URL(request.url).searchParams;
@@ -61,7 +59,7 @@ export const Route = createFileRoute("/checkout/$tier")({
         // Só se passar de 200: encurta o valor mais longo (nunca descarta uma UTM).
         while (build().length > 200) { const i = vals.reduce((m, v, j) => (v.length > (vals[m] ?? "").length ? j : m), 0); vals[i] = (vals[i] ?? "").slice(0, -1); }
         const ref = build();
-        let url = await whopCheckoutUrl(params.tier, ref);
+        let url = await whopCheckoutUrl(whopTierKey, ref);
         if (!url && base) {
           const target = new URL(base);
           new URL(request.url).searchParams.forEach((v, k) => target.searchParams.set(k, v));
