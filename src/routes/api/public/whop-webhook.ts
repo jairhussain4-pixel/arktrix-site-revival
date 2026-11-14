@@ -1,0 +1,141 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount } from "@/lib/stripe-delivery";
+import { tierFromPlan, verifyWhopSignature } from "@/lib/whop";
+import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
+
+/**
+ * Whop webhook → same pipeline as Stripe: Brevo e-book, UTMify order, Meta CAPI Purchase.
+ * Only signed `payment.succeeded` events for plans of THIS funnel are processed.
+ */
+const money = z.object({ amount: z.union([z.string(), z.number()]), currency: z.string() }).nullable().optional();
+const paymentSchema = z.object({
+  id: z.string(),
+  created_at: z.string().optional(),
+  currency: z.string().optional(),
+  customer_email: z.string().email().nullable().optional(),
+  variant_id: z.string().nullable().optional(),
+  plan: z.object({ id: z.string() }).nullable().optional(),
+  line_items: z.array(z.object({ variant_id: z.string().nullable().optional() })).nullable().optional(),
+  total: money,
+  presentment_total: money,
+  usd_total: money,
+  user: z.object({ email: z.string().email().nullable().optional(), name: z.string().max(200).nullable().optional() }).nullable().optional(),
+  billing_address: z.object({ name: z.string().max(200).nullable().optional() }).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).nullable().optional(),
+});
+type Payment = z.infer<typeof paymentSchema>;
+
+const PIXEL_ID = "1606784743715714";
+
+export function whopTier(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">): number | null {
+  const plan = p.variant_id ?? p.plan?.id ?? p.line_items?.[0]?.variant_id ?? null;
+  const ref = typeof p.metadata?.["ref"] === "string" ? (p.metadata["ref"] as string) : null;
+  return tierFromPlan(plan) ?? decodeTier(ref);
+}
+
+function amountOf(p: Payment): { cents: number; currency: string } {
+  const m = p.presentment_total ?? p.total ?? p.usd_total;
+  const n = Number(m?.amount ?? 0);
+  return { cents: Math.round((Number.isFinite(n) ? n : 0) * 100), currency: (m?.currency ?? p.currency ?? "usd").toUpperCase() };
+}
+
+const fmt = (d: Date) => d.toISOString().replace("T", " ").slice(0, 19);
+
+async function sha256(v: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.trim().toLowerCase()));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export const Route = createFileRoute("/api/public/whop-webhook")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const secret = process.env["WHOP_WEBHOOK_SECRET"];
+        if (!secret) return new Response("Not configured", { status: 500 });
+        const raw = await request.text();
+        const ok = await verifyWhopSignature(raw, {
+          id: request.headers.get("webhook-id"),
+          timestamp: request.headers.get("webhook-timestamp"),
+          signature: request.headers.get("webhook-signature"),
+        }, secret);
+        if (!ok) return new Response("Invalid signature", { status: 400 });
+
+        let event: { type?: string; data?: unknown };
+        try { event = JSON.parse(raw); } catch { return new Response("Bad JSON", { status: 400 }); }
+        if (event.type !== "payment.succeeded") return new Response("ignored", { status: 200 });
+
+        const parsed = paymentSchema.safeParse(event.data);
+        if (!parsed.success) { console.error("Whop payload", parsed.error.message); return new Response("ignored", { status: 200 }); }
+        const p = parsed.data;
+        const tierCents = whopTier(p);
+        // Isolamento: só planos deste funil.
+        if (tierCents === null) return Response.json({ status: "ignored_other_funnel" }, { status: 200 });
+
+        const email = p.customer_email ?? p.user?.email ?? null;
+        const name = p.user?.name ?? p.billing_address?.name ?? null;
+        const ebook = ebookForAmount(tierCents);
+        if (!email || !ebook) { console.error("Cannot deliver", { payment: p.id }); return new Response("ignored", { status: 200 }); }
+
+        const lovableKey = process.env["LOVABLE_API_KEY"];
+        const brevoKey = process.env["BREVO_API_KEY"];
+        if (!lovableKey || !brevoKey) return new Response("Email not configured", { status: 500 });
+
+        const url = SITE_URL + ebook.file;
+        const subject = ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
+        const htmlContent = ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
+        const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey, "Idempotency-Key": p.id },
+          body: JSON.stringify({
+            sender: { name: "Time to Prosperity", email: "jairhussain4@gmail.com" },
+            replyTo: { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" },
+            to: [{ email, ...(name ? { name } : {}) }],
+            subject, htmlContent,
+            tags: [ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
+          }),
+        });
+        if (!res.ok) { console.error(`Brevo failed [${res.status}]: ${await res.text()}`); return new Response("Email failed", { status: 502 }); }
+
+        const { cents, currency } = amountOf(p);
+        const ref = typeof p.metadata?.["ref"] === "string" ? (p.metadata["ref"] as string) : null;
+        const created = p.created_at ? new Date(p.created_at) : new Date();
+        const utmToken = process.env["UTMIFY_API_TOKEN"];
+        const capiToken = process.env["META_CAPI_TOKEN"];
+        await Promise.allSettled([
+          utmToken && fetch("https://api.utmify.com.br/api-credentials/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-api-token": utmToken },
+            body: JSON.stringify({
+              orderId: p.id, platform: "Whop", paymentMethod: "credit_card", status: "paid",
+              createdAt: fmt(created), approvedDate: fmt(new Date()), refundedAt: null,
+              customer: { name: name ?? email, email, phone: null, document: null },
+              products: [{ id: `seed_${tierCents}`, name: ebook.title, planId: null, planName: null, quantity: 1, priceInCents: cents }],
+              trackingParameters: decodeTracking(ref, null),
+              commission: { totalPriceInCents: cents, gatewayFeeInCents: 0, userCommissionInCents: cents, currency },
+              isTest: false,
+            }),
+          }).then(async (r) => { if (!r.ok) console.error("UTMify failed", r.status, await r.text()); }),
+          capiToken && (async () => {
+            const [first, ...rest] = (name ?? "").trim().split(/\s+/);
+            const user_data: Record<string, string[]> = { em: [await sha256(email)] };
+            if (first) user_data["fn"] = [await sha256(first)];
+            if (rest.length) user_data["ln"] = [await sha256(rest.join(" "))];
+            const r = await fetch(`https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(capiToken)}`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ data: [{
+                event_name: ebook.sanctuary ? "StartTrial" : "Purchase",
+                event_time: Math.floor(Date.now() / 1000),
+                event_id: `purchase_${p.id}`, // único por pagamento → sem duplicados em reenvios
+                action_source: "website", event_source_url: `${SITE_URL}/offer`, user_data,
+                custom_data: { value: cents / 100, currency, order_id: p.id },
+              }], partner_agent: "lovable" }),
+            });
+            if (!r.ok) console.error("Meta Purchase failed", r.status, await r.text());
+          })(),
+        ]);
+        return new Response("sent", { status: 200 });
+      },
+    },
+  },
+});
