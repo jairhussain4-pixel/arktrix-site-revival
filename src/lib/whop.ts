@@ -30,7 +30,7 @@ function safeEq(a: string, b: string): boolean {
   return r === 0;
 }
 
-async function hmac(keyBytes: Uint8Array, msg: string): Promise<string> {
+async function hmac(keyBytes: Uint8Array<ArrayBuffer>, msg: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return b64(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg)));
 }
@@ -51,7 +51,7 @@ export async function verifyWhopSignature(
   const ts = Number(timestamp);
   if (!Number.isFinite(ts) || Math.abs(nowSec - ts) > 300) return false;
   const msg = `${id}.${timestamp}.${raw}`;
-  const keys: Uint8Array[] = [new TextEncoder().encode(secret)];
+  const keys: Uint8Array<ArrayBuffer>[] = [new TextEncoder().encode(secret)];
   try {
     const stripped = secret.replace(/^(ws|whsec)_/, "");
     keys.push(Uint8Array.from(atob(stripped), (c) => c.charCodeAt(0)));
