@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tierFromPlan, verifyWhopSignature } from "../whop";
+import { WHOP_PLANS, tierFromPlan, verifyWhopSignature } from "../whop";
 
 async function sign(secret: string, msg: string) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -19,5 +19,18 @@ describe("whop", () => {
     expect(await verifyWhopSignature(body, { id: "msg_1", timestamp: String(now), signature: sig }, secret, now)).toBe(true);
     expect(await verifyWhopSignature(body + " ", { id: "msg_1", timestamp: String(now), signature: sig }, secret, now)).toBe(false);
     expect(await verifyWhopSignature(body, { id: "msg_1", timestamp: String(now), signature: sig }, secret, now + 600)).toBe(false);
+  });
+});
+
+describe("upsell 1 on Whop", () => {
+  it("maps the $97 plan to the 90-day plan tier", () => {
+    expect(tierFromPlan("plan_VIw0NHmlP3Q0E")).toBe(9700);
+  });
+  it("maps the $47 (50% off) plan to tier 147, not the $47 offer", () => {
+    expect(tierFromPlan("plan_zcmu8ICyEQSDi")).toBe(14700);
+  });
+  it("sends upsell 1 buyers to upsell 2", () => {
+    expect(WHOP_PLANS["97"]?.redirect).toBe("/upsell-2");
+    expect(WHOP_PLANS["147"]?.redirect).toBe("/upsell-2");
   });
 });

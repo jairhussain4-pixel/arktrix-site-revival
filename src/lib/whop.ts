@@ -8,6 +8,9 @@ export const WHOP_PLANS: Record<string, { plan: string; redirect: string }> = {
   "47": { plan: "plan_2VEemYdJWNT2D", redirect: "/upsell" },
   "77": { plan: "plan_r0DFc0QSQBHql", redirect: "/upsell" },
   "100": { plan: "plan_XDab0BYvzQA99", redirect: "/upsell" },
+  // Upsell 1 — 90-Day Plan ($97) e downsell 50% ($47, tag 147 para não colidir com a oferta de $47)
+  "97": { plan: "plan_VIw0NHmlP3Q0E", redirect: "/upsell-2" },
+  "147": { plan: "plan_zcmu8ICyEQSDi", redirect: "/upsell-2" },
 };
 
 /** plan id → tier in cents (same unit used by ebookForAmount). */

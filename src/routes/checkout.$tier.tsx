@@ -35,9 +35,7 @@ const STRIPE_LINKS: Record<string, string> = {
   "47": "https://buy.stripe.com/fZu9AT3gY9uibLVblz5gc0l",
   "77": "https://buy.stripe.com/4gM6oHbNu0XM8zJ0GV5gc0m",
   "100": "https://buy.stripe.com/3cI9AT8Bi49Y03dgFT5gc0n",
-  // Upsell ($97) e downsell com 50% ($47) — ids próprios para não colidir com a oferta de $47
-  "97": "https://buy.stripe.com/9B628reZG49Y7vFgFT5gc0o",
-  "147": "https://buy.stripe.com/28EeVdcRygWKaHR2P35gc0p",
+  // Upsell 1 ($97 / $47) passou para a Whop (ver WHOP_PLANS).
   // Upsell 2 — Sanctuary (7 dias grátis, depois $19/mês)
   "sanctuary": "https://buy.stripe.com/eVq14n04M21Q8zJ89n5gc0c",
   // Upsell 3 — 7 Holy Seals ($47)
