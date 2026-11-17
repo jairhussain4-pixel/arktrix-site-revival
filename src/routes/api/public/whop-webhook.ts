@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount } from "@/lib/stripe-delivery";
+import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml } from "@/lib/payment-recovery";
 import { WHOP_PLANS, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
 
@@ -64,6 +65,19 @@ async function sha256(v: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Falhas anteriores do mesmo comprador neste produto (para enviar só 1 e-mail). */
+async function priorFailures(email: string, planId: string | null): Promise<{ id: string; createdAt: number; failed: boolean }[]> {
+  const key = process.env["WHOP_API_KEY"];
+  if (!key || !planId) return [];
+  try {
+    const q = new URLSearchParams({ query: email, first: "20", variant_id: planId });
+    const r = await fetch(`https://api.whop.com/api/v1/payments?${q}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) { console.error("Whop payments lookup failed", r.status); return []; }
+    const j = (await r.json()) as { data?: { id: string; created_at?: string; substatus?: string; status?: string }[] };
+    return (j.data ?? []).map((x) => ({ id: x.id, createdAt: Date.parse(x.created_at ?? "") || 0, failed: x.substatus === "failed" }));
+  } catch (e) { console.error("Whop payments lookup error", e); return []; }
+}
+
 export const Route = createFileRoute("/api/public/whop-webhook")({
   server: {
     handlers: {
@@ -82,6 +96,36 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         try { event = JSON.parse(raw); } catch { return new Response("Bad JSON", { status: 400 }); }
         let data: unknown = event.data;
         let isTrialStart = false;
+        if (event.type === "payment.failed") {
+          // Resgate automático: e-mail acolhedor com link de nova tentativa (1 por comprador/produto em 24h).
+          const fp = paymentSchema.safeParse(event.data);
+          if (!fp.success) return new Response("ignored", { status: 200 });
+          const prod = recoveryProduct(whopTier(fp.data));
+          if (!prod) return Response.json({ status: "ignored_other_funnel" }, { status: 200 });
+          const femail = fp.data.customer_email ?? fp.data.user?.email ?? null;
+          if (!femail) return new Response("ignored", { status: 200 });
+          const planId = fp.data.variant_id ?? fp.data.plan?.id ?? fp.data.line_items?.[0]?.variant_id ?? null;
+          const createdAt = Date.parse(fp.data.created_at ?? "") || Date.now();
+          if (!isFirstFailure({ id: fp.data.id, createdAt }, await priorFailures(femail, planId))) return Response.json({ status: "recovery_already_sent" });
+          const lk = process.env["LOVABLE_API_KEY"], bk = process.env["BREVO_API_KEY"];
+          if (!lk || !bk) return new Response("Email not configured", { status: 500 });
+          const fname = fp.data.user?.name ?? fp.data.billing_address?.name ?? null;
+          const r = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${lk}`, "X-Connection-Api-Key": bk, "Idempotency-Key": `failed_${fp.data.id}` },
+            body: JSON.stringify({
+              sender: { name: "Time to Prosperity", email: "support@timetoprosperity.com" },
+              replyTo: { email: "support@timetoprosperity.com", name: "JARIK.CO Support" },
+              to: [{ email: femail, ...(fname ? { name: fname } : {}) }],
+              bcc: [{ email: "jairhussain4@gmail.com" }],
+              subject: "Your blessing is reserved — important note about your order",
+              htmlContent: recoveryEmailHtml(fname, prod.title, prod.price, recoveryUrl(SITE_URL, prod.slug)),
+              tags: ["failed-payment-recovery"],
+            }),
+          });
+          if (!r.ok) { console.error(`Brevo recovery failed [${r.status}]: ${await r.text()}`); return new Response("Email failed", { status: 502 }); }
+          return Response.json({ status: "recovery_sent" });
+        }
         if (event.type === "membership.activated") {
           // Sanctuary: 7 dias grátis → a Whop não cria pagamento; o início do trial chega como membership.activated.
           const m = membershipSchema.safeParse(event.data);

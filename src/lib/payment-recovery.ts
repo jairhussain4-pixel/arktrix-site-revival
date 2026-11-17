@@ -1,0 +1,53 @@
+/**
+ * Resgate de pagamentos recusados (Whop payment.failed).
+ * Funções puras: o webhook decide se envia e com que link/texto.
+ */
+export const RECOVERY_PRODUCTS: Record<number, { title: string; slug: string; price: string }> = {
+  2700: { title: "Seed of Faith — 50 Prayers & Bible Verses", slug: "27", price: "$27" },
+  4700: { title: "100 Prayers & Bible Verses", slug: "47", price: "$47" },
+  7700: { title: "150 Prayers & Bible Verses", slug: "77", price: "$77" },
+  10000: { title: "200 Prayers & Bible Verses", slug: "100", price: "$100" },
+  9700: { title: "The 90-Day Sacred Activation Plan", slug: "97", price: "$97" },
+  14700: { title: "The 90-Day Sacred Activation Plan (50% off)", slug: "147", price: "$47" },
+  34700: { title: "The 7 Holy Seals", slug: "seals", price: "$47" },
+};
+
+/** Produto a resgatar pelo tier (em cêntimos). Sanctuary (trial) e planos desconhecidos → null. */
+export function recoveryProduct(tierCents: number | null) {
+  return tierCents === null ? null : RECOVERY_PRODUCTS[tierCents] ?? null;
+}
+
+export function recoveryUrl(site: string, slug: string): string {
+  return `${site}/checkout/${slug}?utm_source=recovery&utm_medium=email&utm_campaign=failed_payment`;
+}
+
+/**
+ * Anti-duplicação: só envia se não houver outra falha do mesmo e-mail + produto
+ * nas 24h anteriores a esta tentativa (3 tentativas seguidas → 1 e-mail).
+ */
+export function isFirstFailure(
+  current: { id: string; createdAt: number },
+  previous: { id: string; createdAt: number; failed: boolean }[],
+  windowMs = 24 * 3600 * 1000,
+): boolean {
+  return !previous.some((p) => p.id !== current.id && p.failed && p.createdAt < current.createdAt && current.createdAt - p.createdAt <= windowMs);
+}
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+
+export function recoveryEmailHtml(name: string | null, title: string, price: string, url: string): string {
+  const first = name?.trim().split(/\s+/)[0];
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="font-family:Georgia,serif;line-height:1.6;color:#2d2a24;max-width:600px;margin:0 auto;padding:20px;">
+<div style="background:#fdfbf7;border:1px solid #d4af37;padding:25px;border-radius:8px;">
+<h2 style="color:#8b6b23;margin-top:0;">Dear ${first ? esc(first) : "Friend"},</h2>
+<p>May peace and grace be multiplied upon you today.</p>
+<p>You just tried to receive <strong>${esc(title)}</strong>, but your bank paused the transaction with an automatic security check.</p>
+<p>This is very common with online and international payments. <strong>Your copy is reserved under your email.</strong></p>
+<p>You can complete it in one minute with another card, or after approving the bank's alert:</p>
+<div style="text-align:center;margin:30px 0;"><a href="${esc(url)}" style="background:#b8912a;color:#ffffff;text-decoration:none;padding:14px 28px;font-weight:bold;border-radius:6px;display:inline-block;">Complete My Blessing (${esc(price)}) &rarr;</a></div>
+<p>If you need help, simply reply to this email and we will assist you personally.</p>
+<hr style="border:none;border-top:1px solid #e5d8b5;margin:25px 0;"/>
+<p style="font-size:13px;color:#777;margin:0;">With faith and gratitude,<br><strong>JARIK.CO Support Team</strong><br>support@timetoprosperity.com</p>
+</div></body></html>`;
+}
