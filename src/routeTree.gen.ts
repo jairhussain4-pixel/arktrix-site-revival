@@ -15,6 +15,7 @@ import { Route as MembersRouteImport } from './routes/members'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
+import { Route as StartRouteImport } from './routes/start'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UpsellRouteImport } from './routes/upsell'
@@ -59,6 +60,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const RefundRoute = RefundRouteImport.update({
   id: '/refund',
   path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/start': typeof StartRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/start': typeof StartRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/start': typeof StartRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/offer'
     | '/privacy'
     | '/refund'
+    | '/start'
     | '/support'
     | '/terms'
     | '/upsell'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/offer'
     | '/privacy'
     | '/refund'
+    | '/start'
     | '/support'
     | '/terms'
     | '/upsell'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/offer'
     | '/privacy'
     | '/refund'
+    | '/start'
     | '/support'
     | '/terms'
     | '/upsell'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   OfferRoute: typeof OfferRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
+  StartRoute: typeof StartRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   UpsellRoute: typeof UpsellRoute
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       path: '/refund'
       fullPath: '/refund'
       preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -462,6 +482,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfferRoute: OfferRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,
+  StartRoute: StartRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   UpsellRoute: UpsellRoute,
