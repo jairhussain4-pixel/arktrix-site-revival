@@ -23,6 +23,7 @@ import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as Upsell2RouteImport } from './routes/upsell-2'
 import { Route as Upsell3RouteImport } from './routes/upsell-3'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
+import { Route as ApiPublicCheckoutLeadRouteImport } from './routes/api/public/checkout-lead'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
 import { Route as ApiPublicMemberLoginRouteImport } from './routes/api/public/member-login'
 import { Route as ApiPublicMemberSyncRouteImport } from './routes/api/public/member-sync'
@@ -103,6 +104,11 @@ const CheckoutTierRoute = CheckoutTierRouteImport.update({
   path: '/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCheckoutLeadRoute = ApiPublicCheckoutLeadRouteImport.update({
+  id: '/api/public/checkout-lead',
+  path: '/api/public/checkout-lead',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHumanSupportRoute = ApiPublicHumanSupportRouteImport.update({
   id: '/api/public/human-support',
   path: '/api/public/human-support',
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/member-login': typeof ApiPublicMemberLoginRoute
   '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/member-login': typeof ApiPublicMemberLoginRoute
   '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/member-login': typeof ApiPublicMemberLoginRoute
   '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/upsell-2'
     | '/upsell-3'
     | '/checkout/$tier'
+    | '/api/public/checkout-lead'
     | '/api/public/human-support'
     | '/api/public/member-login'
     | '/api/public/member-sync'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/upsell-2'
     | '/upsell-3'
     | '/checkout/$tier'
+    | '/api/public/checkout-lead'
     | '/api/public/human-support'
     | '/api/public/member-login'
     | '/api/public/member-sync'
@@ -292,6 +303,7 @@ export interface FileRouteTypes {
     | '/upsell-2'
     | '/upsell-3'
     | '/checkout/$tier'
+    | '/api/public/checkout-lead'
     | '/api/public/human-support'
     | '/api/public/member-login'
     | '/api/public/member-sync'
@@ -318,6 +330,7 @@ export interface RootRouteChildren {
   Upsell2Route: typeof Upsell2Route
   Upsell3Route: typeof Upsell3Route
   CheckoutTierRoute: typeof CheckoutTierRoute
+  ApiPublicCheckoutLeadRoute: typeof ApiPublicCheckoutLeadRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
   ApiPublicMemberLoginRoute: typeof ApiPublicMemberLoginRoute
   ApiPublicMemberSyncRoute: typeof ApiPublicMemberSyncRoute
@@ -429,6 +442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/checkout-lead': {
+      id: '/api/public/checkout-lead'
+      path: '/api/public/checkout-lead'
+      fullPath: '/api/public/checkout-lead'
+      preLoaderRoute: typeof ApiPublicCheckoutLeadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/human-support': {
       id: '/api/public/human-support'
       path: '/api/public/human-support'
@@ -510,6 +530,7 @@ const rootRouteChildren: RootRouteChildren = {
   Upsell2Route: Upsell2Route,
   Upsell3Route: Upsell3Route,
   CheckoutTierRoute: CheckoutTierRoute,
+  ApiPublicCheckoutLeadRoute: ApiPublicCheckoutLeadRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
   ApiPublicMemberLoginRoute: ApiPublicMemberLoginRoute,
   ApiPublicMemberSyncRoute: ApiPublicMemberSyncRoute,
