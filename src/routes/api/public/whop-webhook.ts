@@ -149,6 +149,12 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const ebook = ebookForAmount(tierCents);
         if (!email || !ebook) { console.error("Cannot deliver", { payment: p.id }); return new Response("ignored", { status: 200 }); }
 
+        // Comprou → pára a sequência de recuperação de checkout abandonado.
+        try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          await supabaseAdmin.from("checkout_leads").update({ purchased_at: new Date().toISOString() }).eq("email", email.toLowerCase()).is("purchased_at", null);
+        } catch (e) { console.error("checkout_leads purchase mark failed", e); }
+
         const lovableKey = process.env["LOVABLE_API_KEY"];
         const brevoKey = process.env["BREVO_API_KEY"];
         if (!lovableKey || !brevoKey) return new Response("Email not configured", { status: 500 });

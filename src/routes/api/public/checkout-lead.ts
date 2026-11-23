@@ -24,6 +24,12 @@ export const Route = createFileRoute("/api/public/checkout-lead")({
         const lk = process.env["LOVABLE_API_KEY"], bk = process.env["BREVO_API_KEY"];
         if (!lk || !bk) return Response.json({ error: "not_configured" }, { status: 500 });
         const { email, amount, name } = parsed.data;
+        // Guarda para a sequência automática de recuperação (1h/12h/24h). Falha não bloqueia.
+        try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { error } = await supabaseAdmin.from("checkout_leads").insert({ email: email.toLowerCase(), amount, name: name ?? null });
+          if (error) console.error("checkout_leads insert failed", error.message);
+        } catch (e) { console.error("checkout_leads insert error", e); }
         const r = await fetch("https://connector-gateway.lovable.dev/brevo/v3/contacts", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${lk}`, "X-Connection-Api-Key": bk },

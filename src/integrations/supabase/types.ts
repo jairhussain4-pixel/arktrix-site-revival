@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      checkout_leads: {
+        Row: {
+          amount: string
+          created_at: string
+          email: string
+          id: string
+          name: string | null
+          purchased_at: string | null
+          step_sent: number
+          updated_at: string
+        }
+        Insert: {
+          amount: string
+          created_at?: string
+          email: string
+          id?: string
+          name?: string | null
+          purchased_at?: string | null
+          step_sent?: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: string
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string | null
+          purchased_at?: string | null
+          step_sent?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       member_progress: {
         Row: {
           created_at: string

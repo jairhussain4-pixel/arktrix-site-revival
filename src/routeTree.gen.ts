@@ -33,6 +33,7 @@ import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
 import { Route as ApiPublicSupportThreadRouteImport } from './routes/api/public/support-thread'
 import { Route as ApiPublicWhopWebhookRouteImport } from './routes/api/public/whop-webhook'
+import { Route as ApiPublicJobsAbandonRecoveryRouteImport } from './routes/api/public/jobs/abandon-recovery'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -154,6 +155,12 @@ const ApiPublicWhopWebhookRoute = ApiPublicWhopWebhookRouteImport.update({
   path: '/api/public/whop-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsAbandonRecoveryRoute =
+  ApiPublicJobsAbandonRecoveryRouteImport.update({
+    id: '/api/public/jobs/abandon-recovery',
+    path: '/api/public/jobs/abandon-recovery',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
+  '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -206,6 +214,7 @@ export interface FileRoutesByTo {
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
+  '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -233,6 +242,7 @@ export interface FileRoutesById {
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
+  '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
+    | '/api/public/jobs/abandon-recovery'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
+    | '/api/public/jobs/abandon-recovery'
   id:
     | '__root__'
     | '/'
@@ -313,6 +325,7 @@ export interface FileRouteTypes {
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
+    | '/api/public/jobs/abandon-recovery'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -340,6 +353,7 @@ export interface RootRouteChildren {
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
   ApiPublicSupportThreadRoute: typeof ApiPublicSupportThreadRoute
   ApiPublicWhopWebhookRoute: typeof ApiPublicWhopWebhookRoute
+  ApiPublicJobsAbandonRecoveryRoute: typeof ApiPublicJobsAbandonRecoveryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -512,6 +526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhopWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/abandon-recovery': {
+      id: '/api/public/jobs/abandon-recovery'
+      path: '/api/public/jobs/abandon-recovery'
+      fullPath: '/api/public/jobs/abandon-recovery'
+      preLoaderRoute: typeof ApiPublicJobsAbandonRecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -540,6 +561,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
   ApiPublicSupportThreadRoute: ApiPublicSupportThreadRoute,
   ApiPublicWhopWebhookRoute: ApiPublicWhopWebhookRoute,
+  ApiPublicJobsAbandonRecoveryRoute: ApiPublicJobsAbandonRecoveryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

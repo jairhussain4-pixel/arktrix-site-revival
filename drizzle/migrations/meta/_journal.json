@@ -15,6 +15,13 @@
       "when": 1794525416245,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795395874758,
+      "tag": "0002_checkout_leads",
+      "breakpoints": true
     }
   ]
 }
