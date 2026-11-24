@@ -22,7 +22,7 @@ const sessionSchema = z.object({
   metadata: z.record(z.string(), z.string()).nullable().optional(),
 });
 
-const PIXEL_ID = "1606784743715714";
+const PIXEL_ID = "1407757031166700";
 
 const UTM_KEYS = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
 

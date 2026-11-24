@@ -27,7 +27,7 @@ const paymentSchema = z.object({
 });
 type Payment = z.infer<typeof paymentSchema>;
 
-const PIXEL_ID = "1606784743715714";
+const PIXEL_ID = "1407757031166700";
 
 const membershipSchema = z.object({
   id: z.string(), created_at: z.string().optional(), status: z.string(), variant_id: z.string(),

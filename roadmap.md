@@ -1,0 +1,4 @@
+- [x] Replace the old browser and server Pixel ID with the supplied ID.
+- [x] Replace the CAPI token through the secure secret form.
+- [x] Verify Pixel initialization locally without sending test customer data.
+- [ ] Confirm new dataset receipt in Meta Events Manager after publishing (requires provider access).

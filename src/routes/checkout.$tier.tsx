@@ -40,6 +40,7 @@ const STRIPE_LINKS: Record<string, string> = {
 };
 
 export const Route = createFileRoute("/checkout/$tier")({
+  head: () => ({ meta: [{"title": "Secure Checkout \u2014 Time to Prosperity"}, {"name": "description", "content": "Continue to secure checkout for your Time to Prosperity digital product."}, {"property": "og:title", "content": "Secure Checkout \u2014 Time to Prosperity"}, {"property": "og:description", "content": "Continue to secure checkout for your Time to Prosperity digital product."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary_large_image"}] }),
   server: {
     handlers: {
       GET: async ({ request, params }) => {

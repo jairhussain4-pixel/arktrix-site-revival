@@ -7,7 +7,7 @@ import { z } from "zod";
  * so Meta deduplicates them into a single event.
  * Public route: only whitelisted standard events are accepted; no data is returned.
  */
-const PIXEL_ID = "1606784743715714";
+const PIXEL_ID = "1407757031166700";
 
 const bodySchema = z.object({
   event_name: z.enum(["PageView", "InitiateCheckout"]),
