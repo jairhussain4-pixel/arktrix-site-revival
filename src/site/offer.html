@@ -27,8 +27,7 @@ window.__metaTrack('PageView');
   h1 { font-size:40px; line-height:1.15; color:#f3c34e; margin:6px auto 10px; max-width:690px; }
   .sub { font-size:22px; line-height:1.4; color:#fff7e6; max-width:640px; margin:0 auto 22px; }
 
-  /* video — spacing only. The VTurb player styles itself; do not add rules
-     targeting vturb-smartplayer or its children. */
+  /* video — native VSL player styles live next to the player markup. */
   .videobox { margin:22px auto 8px; }
   /* Hide the BROWSER's native controls that WebKit overlays on the <video>
      inside VTurb (second bar on hover/touch, lets viewers seek). Same fix
@@ -178,12 +177,6 @@ window.__metaTrack('PageView');
 
 <!-- VTurb / ConverteAI — vendor snippet, unmodified. Do not edit or add to it. -->
 <script>!function(i,n){i._plt=i._plt||(n&&n.timeOrigin?n.timeOrigin+n.now():Date.now())}(window,performance);</script>
-<link rel="preload" href="https://scripts.converteai.net/6b8319ea-90a1-45bf-bee9-bd14faf9e86f/players/6aea6f46378529c7666c9b09/v4/player.js" as="script">
-<link rel="preload" href="https://scripts.converteai.net/lib/js/smartplayer-wc/v4/smartplayer.js" as="script">
-<link rel="dns-prefetch" href="https://cdn.converteai.net">
-<link rel="dns-prefetch" href="https://scripts.converteai.net">
-<link rel="dns-prefetch" href="https://images.converteai.net">
-<link rel="dns-prefetch" href="https://license.vturb.com">
 <style id="_anim_reset" data-anim-reset="true">
 [style*="opacity: 0"], [style*="opacity:0"], [style*="opacity: 0 "] { opacity: 1 !important; }
 [style*="translate"]:not(.allow-translate) { transform: none !important; }
@@ -209,12 +202,57 @@ window.__metaTrack('PageView');
     <h1 id="headline">Your Divine Manifestation Script Is Ready</h1>
     <div class="sub" id="sub">Watch the message below, then choose your Seed of Faith to receive your Script.</div>
 
+    <!-- Native VSL player (VTurb-style): autoplays muted, tap to unmute & restart,
+         fake progress bar that runs fast early and slows later, no seeking. -->
     <div class="videobox">
-      <vturb-smartplayer id="vid-6aea6f46378529c7666c9b09" style="display:block;margin:0 auto;width:100%;max-width:400px;"><div class="vturb-player-placeholder" style="position:relative;width:100%;padding:178.21782178217822% 0 0;z-index:0;background-color:black;"></div></vturb-smartplayer>
+      <div id="vsl" class="vsl">
+        <video id="vsl-video" src="/__l5e/assets-v1/df89aa28-5cd1-4a10-9d9b-175c5b7f9a18/front-vsl.mp4" playsinline webkit-playsinline muted autoplay preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen"></video>
+        <button id="vsl-unmute" class="vsl-unmute" type="button" aria-label="Click to turn on sound">
+          <span class="vsl-unmute-t">Your video is already playing</span>
+          <span class="vsl-unmute-i">🔇</span>
+          <span class="vsl-unmute-t">Click to listen</span>
+        </button>
+        <div id="vsl-paused" class="vsl-paused" aria-hidden="true">▶</div>
+        <div class="vsl-bar"><div id="vsl-fill"></div></div>
+      </div>
     </div>
-    <script type="text/javascript">
-      var s=document.createElement("script");
-      s.src="https://scripts.converteai.net/6b8319ea-90a1-45bf-bee9-bd14faf9e86f/players/6aea6f46378529c7666c9b09/v4/player.js", s.async=!0,document.head.appendChild(s);
+    <style>
+      .vsl{position:relative;margin:0 auto;width:100%;max-width:400px;aspect-ratio:404/720;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+      .vsl video{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+      .vsl-unmute{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 20px;border:3px solid #fff;border-radius:16px;background:rgba(224,169,29,.95);color:#1a1206;font:700 17px/1.2 inherit;cursor:pointer;animation:vslPulse 1.6s infinite;width:78%}
+      .vsl-unmute-i{font-size:44px}
+      @keyframes vslPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+      .vsl-paused{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:72px;color:#fff;background:rgba(0,0,0,.35);pointer-events:none}
+      .vsl-bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(255,255,255,.2)}
+      #vsl-fill{height:100%;width:0;background:#e0a91d;transition:width .3s linear}
+    </style>
+    <script>
+    (function(){
+      var v=document.getElementById('vsl-video'),btn=document.getElementById('vsl-unmute'),
+          pz=document.getElementById('vsl-paused'),fill=document.getElementById('vsl-fill'),started=false;
+      v.play().catch(function(){});
+      btn.onclick=function(){
+        started=true; btn.style.display='none';
+        v.muted=false; v.currentTime=0; v.play().catch(function(){});
+        if(window.__metaTrack) window.__metaTrack('ViewContent',{content_name:'front VSL'});
+      };
+      v.onclick=function(){
+        if(!started){ btn.click(); return; }
+        if(v.paused){ v.play(); } else { v.pause(); }
+      };
+      v.onplay=function(){ pz.style.display='none'; };
+      v.onpause=function(){ if(started && !v.ended) pz.style.display='flex'; };
+      // fake bar: p^0.5 so it moves fast at the start and slower near the end
+      v.ontimeupdate=function(){
+        if(!v.duration) return;
+        fill.style.width=(Math.pow(v.currentTime/v.duration,0.5)*100)+'%';
+      };
+      // no seeking
+      var last=0;
+      setInterval(function(){ if(!v.seeking) last=v.currentTime; },500);
+      v.addEventListener('seeking',function(){ if(started && Math.abs(v.currentTime-last)>1.5 && v.currentTime!==0) v.currentTime=last; });
+      v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    })();
     </script>
 
     <div id="winners"></div>
@@ -366,8 +404,7 @@ window.__metaTrack('PageView');
       '</div>';
   }
 
-  /* ---- VSL is hosted by VTurb: playback and watch-time tracking are handled
-          inside the VTurb dashboard (Integrations -> Meta Pixel), not here. ---- */
+  /* ---- VSL is self-hosted (native player next to the video markup). ---- */
 </script>
 
 
