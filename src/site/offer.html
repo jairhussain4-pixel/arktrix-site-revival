@@ -295,17 +295,6 @@ window.__metaTrack('PageView');
     </footer>
   </div>
 
-<div id="lead-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;padding:16px">
-  <form id="lead-form" style="background:#1d1206;border:1px solid #e9b84f;border-radius:14px;max-width:400px;width:100%;padding:24px;color:#f6ecd6;font-family:Georgia,serif;text-align:center;position:relative">
-    <button type="button" id="lead-close" aria-label="Close" style="position:absolute;top:8px;right:12px;background:none;border:0;color:#e9b84f;font-size:24px;cursor:pointer">×</button>
-    <div style="font-size:20px;font-weight:bold;color:#f3c34e;margin-bottom:8px">Where should we send your devotional?</div>
-    <div style="font-size:14px;margin-bottom:16px;opacity:.9">Your Seed of Faith (<span id="lead-price"></span>) is delivered instantly to this email.</div>
-    <input type="email" id="lead-email" required maxlength="255" autocomplete="email" placeholder="your@email.com" aria-label="Your email" style="width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #e9b84f;font-size:16px;margin-bottom:8px">
-    <div id="lead-err" style="color:#ff9b8a;font-size:13px;min-height:16px"></div>
-    <button type="submit" id="lead-go" style="width:100%;background:#e9b84f;color:#1d1206;font-weight:bold;font-size:17px;padding:15px;border:0;border-radius:10px;cursor:pointer;margin-top:4px">Continue to secure checkout →</button>
-    <div style="font-size:12px;opacity:.7;margin-top:10px">🔒 We never share your email.</div>
-  </form>
-</div>
 <script>
   const $ = id => document.getElementById(id);
 
@@ -327,30 +316,8 @@ window.__metaTrack('PageView');
       '<button class="seed-cta checkout-btn" data-amt="'+a+'">This is the life I choose – $'+a+'</button>'+
     '</div>').join('');
   document.querySelectorAll('[data-amt]').forEach(b=>{
-    b.onclick = ()=>{ const a=b.getAttribute('data-amt'); const link = seedLinks[a]; if(!link) return; if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'USD'}); } openLead(a, link); };
+    b.onclick = ()=>{ const a=b.getAttribute('data-amt'); const link = seedLinks[a]; if(!link) return; if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'USD'}); } window.location.href = pfWithTracking(link); };
   });
-
-  /* ---- captura de e-mail antes do checkout (recuperação de abandono no Brevo) ---- */
-  function openLead(amt, link){
-    const go = ()=>{ window.location.href = pfWithTracking(link); };
-    let saved=''; try{ saved = localStorage.getItem('tp_lead_email')||''; }catch(e){}
-    if(saved){ go(); return; }
-    const m = $('lead-modal'); m.style.display='flex'; $('lead-price').textContent='$'+amt;
-    const inp=$('lead-email'), err=$('lead-err'); inp.focus();
-    $('lead-close').onclick = ()=>{ m.style.display='none'; };
-    $('lead-form').onsubmit = (e)=>{
-      e.preventDefault(); const email=inp.value.trim();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='Please enter a valid email.'; return; }
-      $('lead-go').disabled=true; $('lead-go').textContent='One moment…';
-      try{ localStorage.setItem('tp_lead_email', email); }catch(e){}
-      let nm=''; try{ const st=JSON.parse(sessionStorage.getItem('planfaith_offer')||'null'); nm=(st&&st.name)||''; }catch(e){}
-      const done=()=>go();
-      const t=setTimeout(done, 2500);
-      fetch('/api/public/checkout-lead',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-        body:JSON.stringify(Object.assign({email:email,amount:amt}, nm?{name:String(nm).slice(0,100)}:{}))})
-        .finally(()=>{ clearTimeout(t); done(); });
-    };
-  }
 
   /* ---- data for the "from quiz" enhanced version ---- */
   const ACH = {
