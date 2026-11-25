@@ -4,6 +4,7 @@ import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookF
 import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml } from "@/lib/payment-recovery";
 import { WHOP_PLANS, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
+import { whopTracking } from "@/lib/checkout-tracking";
 
 /**
  * Whop webhook → same pipeline as Stripe: Brevo e-book, UTMify order, Meta CAPI Purchase.
@@ -191,7 +192,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
               createdAt: fmt(created), approvedDate: fmt(new Date()), refundedAt: null,
               customer: { name: name ?? email, email, phone: null, document: null },
               products: [{ id: `seed_${tierCents}`, name: ebook.title, planId: null, planName: null, quantity: 1, priceInCents: cents }],
-              trackingParameters: decodeTracking(ref, null),
+              trackingParameters: whopTracking(p.metadata, decodeTracking(ref, null)),
               commission: { totalPriceInCents: cents, gatewayFeeInCents: 0, userCommissionInCents: cents, currency },
               isTest: false,
             }),

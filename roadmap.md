@@ -5,5 +5,5 @@
 - [x] Replace the UTMify loader on all nine tracked pages with the supplied script.
 - [ ] Replace UTMIFY_API_TOKEN (blocked: secure update form was declined).
 - [x] Verify the replacement loader and preserved UTM propagation (37 tests; browser checks on quiz, offer and all upsells; offer click preserves UTMs).
-- [ ] Preserve tracking on every static page, upsell link, Whop checkout URL and post-payment return.
-- [ ] Run regression tests and verify checkout navigation with real UTM values.
+- [x] Preserve tracking on every static page, upsell link, Whop checkout URL and post-payment return; exact metadata feeds future Whop attribution, without changing existing orders.
+- [x] Run regression tests and verify checkout navigation with real UTM values (96 tests passed; browser verified quiz → offer → checkout, all static-page links and eight real Whop checkout URLs; no purchase submitted).

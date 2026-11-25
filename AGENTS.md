@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep the static-page Pixel ID and all CAPI webhook destinations synchronized; the browser initialization regression test prevents partial migrations.
+- Inject shared attribution persistence through htmlResponse and whitelist tracking fields through checkout URLs, metadata and payment returns; this keeps every funnel path consistent without relying on vendor link rewriting.
