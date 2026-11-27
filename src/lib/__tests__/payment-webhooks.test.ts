@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Handler = (context: { request: Request; params: { tier: string } }) => Promise<Response>;
@@ -19,6 +20,7 @@ import "@/routes/checkout.$tier";
 const fetchMock = vi.fn<typeof fetch>();
 const identifiers = { fbp: "fb.1.100.browser", fbc: "fb.1.100.click", client_ip: "203.0.113.10", client_user_agent: "Test browser" };
 const buyer = { email: "buyer@example.com", name: "Test Buyer" };
+const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 async function signedRequest(provider: "whop" | "stripe", event: unknown): Promise<Request> {
   const body = JSON.stringify(event);
@@ -40,7 +42,11 @@ async function invoke(provider: "whop" | "stripe", event: unknown): Promise<Resp
 }
 
 function payment(metadata: Record<string, unknown> = { site: "ttp", ...identifiers }, plan = "plan_2VEemYdJWNT2D") {
-  return { id: "pay_test", variant_id: plan, customer_email: buyer.email, user: buyer, metadata, total: { amount: 47, currency: "usd" } };
+  return {
+    id: "pay_test", member_id: "mber_test", variant_id: plan, customer_email: buyer.email,
+    user: { ...buyer, id: "user_test" }, billing_address: { country: "US", city: " St. Louis, MO " },
+    metadata, total: { amount: 47, currency: "usd" },
+  };
 }
 
 function outbound(host: string): Record<string, unknown> {
@@ -49,9 +55,10 @@ function outbound(host: string): Record<string, unknown> {
   return JSON.parse(call[1].body) as Record<string, unknown>;
 }
 
-function metaEvent(): { user_data: Record<string, unknown>; event_name: string; event_id: string } {
-  return (outbound("graph.facebook.com")["data"] as { user_data: Record<string, unknown>; event_name: string; event_id: string }[])[0]
-    ?? (() => { throw new Error("Missing Meta event"); })();
+function metaEvent(): { user_data: Record<string, unknown>; custom_data: Record<string, unknown>; event_name: string; event_id: string } {
+  return (outbound("graph.facebook.com")["data"] as {
+    user_data: Record<string, unknown>; custom_data: Record<string, unknown>; event_name: string; event_id: string;
+  }[])[0] ?? (() => { throw new Error("Missing Meta event"); })();
 }
 
 beforeEach(() => {
@@ -106,7 +113,8 @@ describe.each(["whop", "stripe"] as const)("%s delivery-independent tracking", (
     ? { type: "payment.succeeded", data: { ...payment(), customer_email: email ? buyer.email : null, user: email ? buyer : null } }
     : { type: "checkout.session.completed", data: { object: {
       id: "cs_test", client_reference_id: "t47__FB", payment_status: "paid", amount_total: 4700,
-      customer_details: email ? buyer : null, metadata: identifiers,
+      customer_details: email ? { ...buyer, address: { country: "US", city: " St. Louis, MO " } } : null,
+      metadata: identifiers,
     } } };
 
   it.each(["BREVO_API_KEY", "LOVABLE_API_KEY"])("tracks with missing %s", async (key) => {
@@ -133,6 +141,22 @@ describe.each(["whop", "stripe"] as const)("%s delivery-independent tracking", (
     expect(metaEvent().user_data).toMatchObject({ fbp: identifiers.fbp, fbc: identifiers.fbc, client_ip_address: identifiers.client_ip, client_user_agent: identifiers.client_user_agent });
     for (const field of ["em", "fn", "ln"]) expect(metaEvent().user_data[field]).toEqual([expect.stringMatching(/^[a-f0-9]{64}$/)]);
   });
+  it("adds the Whop plan and product fields without changing value, currency or order ID", async () => {
+    await invoke(provider, event());
+    expect(metaEvent().custom_data).toEqual({
+      value: 47, currency: "USD", order_id: provider === "whop" ? "pay_test" : "cs_test",
+      content_ids: ["plan_2VEemYdJWNT2D"], content_type: "product", num_items: 1,
+    });
+  });
+  it("uses the normalized email for external_id when an email exists", async () => {
+    await invoke(provider, event());
+    expect(metaEvent().user_data["external_id"]).toEqual([hash(buyer.email)]);
+  });
+  it("hashes a valid billing country and normalized billing city", async () => {
+    await invoke(provider, event());
+    expect(metaEvent().user_data["country"]).toEqual([hash("us")]);
+    expect(metaEvent().user_data["ct"]).toEqual([hash("stlouismo")]);
+  });
   it("still attempts CAPI when email is absent", async () => {
     expect((await invoke(provider, event(false))).status).toBe(200);
     expect(metaEvent().user_data["fbp"]).toBe(identifiers.fbp);
@@ -156,7 +180,24 @@ it("sends StartTrial with Meta identifiers even without Brevo", async () => {
   } });
   expect(response.status).toBe(200);
   expect(metaEvent().event_name).toBe("StartTrial");
+  expect(metaEvent().event_id).toBe("purchase_mem_test");
+  expect(metaEvent().custom_data).toMatchObject({ content_ids: ["plan_ByxVjlqPgbj0c"], content_type: "product", num_items: 1 });
   expect(metaEvent().user_data["fbc"]).toBe(identifiers.fbc);
+});
+
+describe.each([
+  ["member", "mber_CaseSensitive"],
+  ["user", "user_CaseSensitive"],
+])("Whop external_id fallback without email", (source, id) => {
+  it(`hashes the exact ${source} ID`, async () => {
+    const data = {
+      ...payment(), customer_email: null, member_id: source === "member" ? id : null,
+      user: source === "user" ? { id, name: "No Mail" } : { name: "No Mail" },
+    };
+    expect((await invoke("whop", { type: "payment.succeeded", data })).status).toBe(200);
+    expect(metaEvent().user_data["em"]).toBeUndefined();
+    expect(metaEvent().user_data["external_id"]).toEqual([hash(id)]);
+  });
 });
 
 describe("configured checkout metadata", () => {

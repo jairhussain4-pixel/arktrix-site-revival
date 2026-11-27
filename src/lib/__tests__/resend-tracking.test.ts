@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Handler = (context: { request: Request }) => Promise<Response>;
@@ -14,8 +15,11 @@ const fetchMock = vi.fn<typeof fetch>();
 const SECRET = "unit-test-only-secret";
 
 function whopPayment(metadata: Record<string, unknown>, plan = "plan_2VEemYdJWNT2D") {
-  return { id: "pay_abc123", created_at: "2026-11-26T02:39:00Z", variant_id: plan, customer_email: "buyer@example.com",
-    user: { email: "buyer@example.com", name: "Test Buyer" }, metadata, total: { amount: 47, currency: "usd" } };
+  return {
+    id: "pay_abc123", created_at: "2026-11-26T02:39:00Z", member_id: "mber_resend", variant_id: plan,
+    customer_email: "buyer@example.com", user: { id: "user_resend", email: "buyer@example.com", name: "Test Buyer" },
+    billing_address: { country: "us", city: " St. Louis, MO " }, metadata, total: { amount: 47, currency: "usd" },
+  };
 }
 
 function setWhop(payment: unknown) {
@@ -58,14 +62,38 @@ describe("resend-tracking", () => {
     const json = await res.json() as Record<string, unknown>;
     expect(json).toMatchObject({ ok: true, site: "ttp", pixel: "1407757031166700", event_id: "purchase_pay_abc123" });
     const capi = fetchMock.mock.calls.find(([u]) => String(u).includes("graph.facebook.com/v21.0/1407757031166700"));
-    const ev = JSON.parse(String(capi?.[1]?.body)) as { data: { event_id: string; event_time: number }[]; partner_agent: string };
+    const ev = JSON.parse(String(capi?.[1]?.body)) as {
+      data: { event_id: string; event_time: number; custom_data: Record<string, unknown>; user_data: Record<string, unknown> }[];
+      partner_agent: string;
+    };
     expect(ev.data[0]?.event_id).toBe("purchase_pay_abc123");
     expect(ev.data[0]?.event_time).toBe(Math.floor(Date.parse("2026-11-26T02:39:00Z") / 1000));
+    expect(ev.data[0]?.custom_data).toMatchObject({
+      value: 47, currency: "USD", order_id: "pay_abc123", content_ids: ["plan_2VEemYdJWNT2D"], content_type: "product", num_items: 1,
+    });
+    expect(ev.data[0]?.user_data).toMatchObject({
+      external_id: [createHash("sha256").update("buyer@example.com").digest("hex")],
+      country: [createHash("sha256").update("us").digest("hex")],
+      ct: [createHash("sha256").update("stlouismo").digest("hex")],
+    });
     expect(ev.partner_agent).toBe("lovable");
     const utm = fetchMock.mock.calls.find(([u]) => String(u).includes("utmify"));
     expect(JSON.parse(String(utm?.[1]?.body))).toMatchObject({ orderId: "pay_abc123", createdAt: "2026-11-26 02:39:00" });
     expect(hosts().some((h) => h.includes("brevo"))).toBe(false);
     expect(JSON.stringify(json)).not.toContain("test-only-key");
+  });
+
+  it("uses the exact Whop member ID for external_id when email is absent", async () => {
+    setWhop({
+      ...whopPayment({ site: "ttp" }), customer_email: null,
+      user: { id: "user_resend", name: "No Mail" }, member_id: "mber_CaseSensitive",
+    });
+    const res = await call({ paymentId: "pay_abc123", skipUtmify: true });
+    expect(res.status).toBe(200);
+    const capi = fetchMock.mock.calls.find(([u]) => String(u).includes("graph.facebook.com"));
+    const ev = JSON.parse(String(capi?.[1]?.body)) as { data: { user_data: Record<string, unknown> }[] };
+    expect(ev.data[0]?.user_data["em"]).toBeUndefined();
+    expect(ev.data[0]?.user_data["external_id"]).toEqual([createHash("sha256").update("mber_CaseSensitive").digest("hex")]);
   });
 
   it.each([

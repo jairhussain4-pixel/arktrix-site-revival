@@ -13,3 +13,6 @@
 - [x] Skip failed-payment recovery when the same buyer already purchased the same product, including successful memberships.
 - [x] Make failed-payment recovery copy neutral, with CVC and insufficient-funds tips only when reported.
 - [x] Run focused recovery/webhook tests without sending email; 174 tests and TypeScript passed. Not deployed.
+- [x] Enrich Purchase/StartTrial CAPI with plan, quantity, external ID and optional billing location.
+- [x] Restrict browser Pixel and browser CAPI relay to the two production hostnames, with no-op tracking elsewhere.
+- [x] Add regression coverage and run the full test suite and TypeScript check; 224 tests passed and the localhost preview sent no Meta requests. Not published.

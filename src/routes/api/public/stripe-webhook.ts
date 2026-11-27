@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount, verifyStripeSignature } from "@/lib/stripe-delivery";
-import { capiMetaIdentifiers } from "@/lib/checkout-tracking";
+import { sendCapiPurchase } from "@/lib/purchase-tracking";
+import { WHOP_PLANS } from "@/lib/whop";
 
 /**
  * Stripe webhook → sends the purchased e-book by email via Brevo.
@@ -12,7 +13,14 @@ const sessionSchema = z.object({
   amount_total: z.number().nullable().optional(),
   payment_status: z.string().optional(),
   customer_details: z
-    .object({ email: z.string().email().nullable().optional(), name: z.string().max(200).nullable().optional() })
+    .object({
+      email: z.string().email().nullable().optional(),
+      name: z.string().max(200).nullable().optional(),
+      address: z.object({
+        country: z.string().max(100).nullable().optional(),
+        city: z.string().max(200).nullable().optional(),
+      }).nullable().optional(),
+    })
     .nullable()
     .optional(),
   customer_email: z.string().email().nullable().optional(),
@@ -22,8 +30,6 @@ const sessionSchema = z.object({
   payment_link: z.string().max(200).nullable().optional(),
   metadata: z.record(z.string(), z.string()).nullable().optional(),
 });
-
-const PIXEL_ID = "1407757031166700";
 
 const UTM_KEYS = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
 
@@ -122,37 +128,19 @@ async function sendUtmifyOrder(s: z.infer<typeof sessionSchema>, email: string, 
   }
 }
 
-async function sha256(v: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.trim().toLowerCase()));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function sendMetaPurchase(p: { sessionId: string; email: string | null | undefined; name: string | null; value: number; currency: string; eventName?: string; metadata?: Record<string, string> | null | undefined }) {
+async function sendMetaPurchase(p: {
+  sessionId: string; email: string | null | undefined; name: string | null; value: number; currency: string;
+  eventName?: "Purchase" | "StartTrial"; metadata?: Record<string, string> | null | undefined;
+  planId: string | null; country: string | null; city: string | null;
+}) {
   const token = process.env["META_CAPI_TOKEN"];
   if (!token) return;
-  const [first, ...rest] = (p.name ?? "").trim().split(/\s+/);
-  const user_data: Record<string, string | string[]> = { ...capiMetaIdentifiers(p.metadata) };
-  if (p.email) user_data["em"] = [await sha256(p.email)];
-  if (first) user_data["fn"] = [await sha256(first)];
-  if (rest.length) user_data["ln"] = [await sha256(rest.join(" "))];
   try {
-    const res = await fetch(`https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        data: [{
-          event_name: p.eventName ?? "Purchase",
-          event_time: Math.floor(Date.now() / 1000),
-          event_id: `purchase_${p.sessionId}`,
-          action_source: "website",
-          event_source_url: `${SITE_URL}/offer`,
-          user_data,
-          custom_data: { value: p.value, currency: p.currency, order_id: p.sessionId },
-        }],
-        partner_agent: "lovable",
-      }),
+    await sendCapiPurchase({
+      token, paymentId: p.sessionId, eventName: p.eventName ?? "Purchase", eventTime: Math.floor(Date.now() / 1000),
+      email: p.email ?? null, name: p.name, metadata: p.metadata, cents: Math.round(p.value * 100), currency: p.currency,
+      planId: p.planId, memberId: null, billingCountry: p.country, billingCity: p.city,
     });
-    if (!res.ok) console.error("Meta Purchase failed", res.status, await res.text());
   } catch (e) {
     console.error("Meta Purchase error", e);
   }
@@ -239,7 +227,10 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             value: (s.amount_total ?? 0) / 100,
             currency: (s.currency ?? "usd").toUpperCase(),
             metadata: s.metadata,
-            ...(ebook.sanctuary ? { eventName: "StartTrial" } : {}),
+            planId: tierCents === null ? null : WHOP_PLANS[String(tierCents / 100)]?.plan ?? null,
+            country: s.customer_details?.address?.country ?? null,
+            city: s.customer_details?.address?.city ?? null,
+            ...(ebook.sanctuary ? { eventName: "StartTrial" as const } : {}),
           }),
           sendEmail(),
         ]);

@@ -55,23 +55,36 @@ export async function sendUtmifyOrder(o: UtmifyOrderInput): Promise<void> {
 export interface CapiPurchaseInput {
   token: string; paymentId: string; eventName: "Purchase" | "StartTrial"; eventTime: number;
   email: string | null; name: string | null; metadata: Record<string, unknown> | null | undefined;
-  cents: number; currency: string;
+  cents: number; currency: string; planId: string | null; memberId: string | null;
+  billingCountry: string | null; billingCity: string | null;
 }
 
 /** CAPI Purchase on the TTP pixel; email optional. Throws on non-2xx. */
 export async function sendCapiPurchase(c: CapiPurchaseInput): Promise<string> {
   const [first, ...rest] = (c.name ?? "").trim().split(/\s+/);
   const user_data: Record<string, string | string[]> = { ...capiMetaIdentifiers(c.metadata) };
-  if (c.email) user_data["em"] = [await sha256Normalized(c.email)];
+  if (c.email?.trim()) {
+    user_data["em"] = [await sha256Normalized(c.email)];
+    user_data["external_id"] = [await sha256Normalized(c.email)];
+  } else if (c.memberId) {
+    user_data["external_id"] = [await sha256Hex(c.memberId)];
+  }
   if (first) user_data["fn"] = [await sha256Normalized(first)];
   if (rest.length) user_data["ln"] = [await sha256Normalized(rest.join(" "))];
+  const country = c.billingCountry?.trim().toLowerCase();
+  if (country && /^[a-z]{2}$/.test(country)) user_data["country"] = [await sha256Hex(country)];
+  const city = c.billingCity?.trim().toLowerCase().replace(/[\s\p{P}]/gu, "");
+  if (city) user_data["ct"] = [await sha256Hex(city)];
   const event_id = `purchase_${c.paymentId}`;
   const r = await fetch(`https://graph.facebook.com/v21.0/${TTP_PIXEL_ID}/events?access_token=${encodeURIComponent(c.token)}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ data: [{
       event_name: c.eventName, event_time: c.eventTime, event_id,
       action_source: "website", event_source_url: `${SITE_URL}/offer`, user_data,
-      custom_data: { value: c.cents / 100, currency: c.currency, order_id: c.paymentId },
+      custom_data: {
+        value: c.cents / 100, currency: c.currency, order_id: c.paymentId,
+        content_ids: c.planId ? [c.planId] : [], content_type: "product", num_items: 1,
+      },
     }], partner_agent: "lovable" }),
   });
   if (!r.ok) { console.error("Meta Purchase failed", r.status, await r.text()); throw new Error(`capi_${r.status}`); }

@@ -42,6 +42,10 @@ export const Route = createFileRoute("/api/public/meta-capi")({
         }
         if (!parsed.success) return new Response("Bad request", { status: 400 });
         const evt = parsed.data;
+        const sourceHostname = new URL(evt.event_source_url).hostname;
+        if (sourceHostname !== "timetoprosperity.com" && sourceHostname !== "www.timetoprosperity.com") {
+          return new Response(null, { status: 204 });
+        }
 
         const cookies = request.headers.get("cookie");
         const ip =

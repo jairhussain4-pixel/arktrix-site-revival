@@ -21,14 +21,19 @@ const paymentSchema = z.object({
   failure_message: z.string().max(1000).nullable().optional(),
   decline_code: z.string().max(200).nullable().optional(),
   substatus: z.string().max(100).nullable().optional(),
+  member_id: z.string().max(200).nullable().optional(),
   variant_id: z.string().nullable().optional(),
   plan: z.object({ id: z.string() }).nullable().optional(),
   line_items: z.array(z.object({ variant_id: z.string().nullable().optional() })).nullable().optional(),
   total: money,
   presentment_total: money,
   usd_total: money,
-  user: z.object({ email: z.string().email().nullable().optional(), name: z.string().max(200).nullable().optional() }).nullable().optional(),
-  billing_address: z.object({ name: z.string().max(200).nullable().optional() }).nullable().optional(),
+  user: z.object({ id: z.string().max(200).nullable().optional(), email: z.string().email().nullable().optional(), name: z.string().max(200).nullable().optional() }).nullable().optional(),
+  billing_address: z.object({
+    name: z.string().max(200).nullable().optional(),
+    country: z.string().max(100).nullable().optional(),
+    city: z.string().max(200).nullable().optional(),
+  }).nullable().optional(),
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 type Payment = z.infer<typeof paymentSchema>;
@@ -163,8 +168,8 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           if (tierFromPlan(m.data.variant_id) !== 1900 || m.data.status !== "trialing") return new Response("ignored", { status: 200 });
           const member = m.data.member_id ? await fetchMember(m.data.member_id) : null;
           data = { id: m.data.id, created_at: m.data.created_at, variant_id: m.data.variant_id, metadata: m.data.metadata ?? null,
-            customer_email: member?.email ?? null, user: { email: member?.email ?? null, name: member?.name ?? null },
-            total: { amount: 0, currency: "usd" } };
+            member_id: m.data.member_id ?? null, customer_email: member?.email ?? null,
+            user: { email: member?.email ?? null, name: member?.name ?? null }, total: { amount: 0, currency: "usd" } };
           isTrialStart = true;
         } else if (event.type !== "payment.succeeded") return new Response("ignored", { status: 200 });
 
@@ -227,7 +232,9 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           }).catch(() => undefined),
           capiToken && sendCapiPurchase({
             token: capiToken, paymentId: p.id, eventName: isTrialStart ? "StartTrial" : "Purchase",
-            eventTime: eventTimeFrom(p.created_at), email, name, metadata: p.metadata, cents, currency,
+            eventTime: eventTimeFrom(p.created_at), email, name, metadata: p.metadata, cents, currency, planId,
+            memberId: p.member_id ?? p.user?.id ?? null,
+            billingCountry: p.billing_address?.country ?? null, billingCity: p.billing_address?.city ?? null,
           }).catch(() => undefined),
           sendEmail(),
         ]);

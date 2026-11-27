@@ -47,11 +47,12 @@ export async function isAuthorized(request: Request): Promise<boolean> {
 }
 
 interface WhopPayment {
-  created_at?: string; currency?: string; customer_email?: string | null;
+  created_at?: string; currency?: string; customer_email?: string | null; member_id?: string | null;
   variant_id?: string | null; plan?: { id?: string } | null; line_items?: { variant_id?: string | null }[] | null;
   total?: { amount?: string | number; currency?: string } | null; presentment_total?: { amount?: string | number; currency?: string } | null;
   usd_total?: { amount?: string | number; currency?: string } | null;
-  user?: { email?: string | null; name?: string | null } | null; billing_address?: { name?: string | null } | null;
+  user?: { id?: string | null; email?: string | null; name?: string | null } | null;
+  billing_address?: { name?: string | null; country?: string | null; city?: string | null } | null;
   metadata?: Record<string, unknown> | null;
 }
 
@@ -114,7 +115,9 @@ export const Route = createFileRoute("/api/admin/resend-tracking")({
           b.skipCapi ? Promise.resolve("skipped" as const)
             : !capiToken ? Promise.reject(new Error("token_missing"))
             : sendCapiPurchase({ token: capiToken, paymentId: b.paymentId, eventName: isTrial ? "StartTrial" : "Purchase",
-                eventTime, email, name, metadata, cents, currency }),
+                eventTime, email, name, metadata, cents, currency, planId,
+                memberId: wp?.member_id ?? wp?.user?.id ?? null,
+                billingCountry: wp?.billing_address?.country ?? null, billingCity: wp?.billing_address?.city ?? null }),
         ]);
         const toDest = (r: PromiseSettledResult<unknown>): Dest => {
           if (r.status === "fulfilled") return r.value === "skipped" ? { ok: true, status: "skipped" } : { ok: true, status: 200 };
