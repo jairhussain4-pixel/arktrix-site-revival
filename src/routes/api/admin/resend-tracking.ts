@@ -82,7 +82,7 @@ export const Route = createFileRoute("/api/admin/resend-tracking")({
         const metadata = wp?.metadata ?? null;
         const planId = wp?.variant_id ?? wp?.plan?.id ?? wp?.line_items?.[0]?.variant_id ?? null;
         const ref = typeof metadata?.["ref"] === "string" ? (metadata["ref"] as string) : null;
-        const bodyTracking = Object.fromEntries(Object.entries(b.trackingParameters ?? {}).filter(([, v]) => typeof v === "string"));
+        const bodyTracking: Record<string, string> = Object.fromEntries(Object.entries(b.trackingParameters ?? {}).filter((e): e is [string, string] => typeof e[1] === "string"));
         // Site isolation: body UTMs count too, so a BMV campaign id in the request is refused.
         if (paymentSite({ ...(metadata ?? {}), ...bodyTracking }, planId, ref) === "showcase") {
           return Response.json({ ok: false, error: "wrong_site" }, { status: 409 });
