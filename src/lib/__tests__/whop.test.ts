@@ -8,10 +8,25 @@ async function sign(secret: string, msg: string) {
 }
 
 describe("whop", () => {
+  it.each([
+    ["27", "plan_HIWtazcxiwhUU", "plan_EQjYYv1uKdn1O", 2700],
+    ["47", "plan_2VEemYdJWNT2D", "plan_uFvBhIkRk7MJs", 4700],
+    ["77", "plan_r0DFc0QSQBHql", "plan_RURzXBK9nkxx5", 7700],
+    ["100", "plan_XDab0BYvzQA99", "plan_5R9K9ExmGUa0S", 10000],
+    ["97", "plan_VIw0NHmlP3Q0E", "plan_IcAAQQBraUc3l", 9700],
+    ["147", "plan_zcmu8ICyEQSDi", "plan_XzgAClYsdSFlr", 14700],
+    ["19", "plan_ByxVjlqPgbj0c", "plan_PDsRnCg5bQAwv", 1900],
+    ["347", "plan_kndddqCTdRMG8", "plan_PrSddiya3Obmr", 34700],
+  ] as const)("decodes alias for %s without replacing checkout plan", (tier, visible, alias, cents) => {
+    expect(WHOP_PLANS[tier]?.plan).toBe(visible);
+    expect(tierFromPlan(visible)).toBe(cents);
+    expect(tierFromPlan(alias)).toBe(cents);
+  });
   it("maps plans to tiers", () => {
     expect(tierFromPlan("plan_HIWtazcxiwhUU")).toBe(2700);
     expect(tierFromPlan("plan_XDab0BYvzQA99")).toBe(10000);
     expect(tierFromPlan("plan_other")).toBeNull();
+    expect(tierFromPlan("toString")).toBeNull();
   });
   it("verifies signatures and rejects tampering/old timestamps", async () => {
     const secret = "ws_abc123", body = '{"type":"payment.succeeded"}', now = 1_800_000_000;

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount, verifyStripeSignature } from "@/lib/stripe-delivery";
+import { capiMetaIdentifiers } from "@/lib/checkout-tracking";
 
 /**
  * Stripe webhook → sends the purchased e-book by email via Brevo.
@@ -126,11 +127,12 @@ async function sha256(v: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function sendMetaPurchase(p: { sessionId: string; email: string; name: string | null; value: number; currency: string; eventName?: string }) {
+async function sendMetaPurchase(p: { sessionId: string; email: string | null | undefined; name: string | null; value: number; currency: string; eventName?: string; metadata?: Record<string, string> | null | undefined }) {
   const token = process.env["META_CAPI_TOKEN"];
   if (!token) return;
   const [first, ...rest] = (p.name ?? "").trim().split(/\s+/);
-  const user_data: Record<string, string[]> = { em: [await sha256(p.email)] };
+  const user_data: Record<string, string | string[]> = { ...capiMetaIdentifiers(p.metadata) };
+  if (p.email) user_data["em"] = [await sha256(p.email)];
   if (first) user_data["fn"] = [await sha256(first)];
   if (rest.length) user_data["ln"] = [await sha256(rest.join(" "))];
   try {
@@ -190,19 +192,20 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         const email = s.customer_details?.email ?? s.customer_email;
         const tierCents = decodeTier(s.client_reference_id) ?? recoveryTier(email);
         const ebook = ebookForAmount(tierCents);
-        if (!email || !ebook) {
+        if (!ebook) {
           console.error("Cannot deliver", { session: s.id, amount: s.amount_total, hasEmail: !!email });
           return new Response("ignored", { status: 200 });
         }
 
         const lovableKey = process.env["LOVABLE_API_KEY"];
         const brevoKey = process.env["BREVO_API_KEY"];
-        if (!lovableKey || !brevoKey) return new Response("Email not configured", { status: 500 });
 
         const url = SITE_URL + ebook.file;
         const subject = ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? `Your 90-Day Activation Plan is ready 🙏` : `Your e-book is ready: ${ebook.title}`;
         const htmlContent = ebook.seals ? sealsEmailHtml(s.customer_details?.name ?? null, url) : ebook.sanctuary ? sanctuaryEmailHtml(s.customer_details?.name ?? null) : deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url, ebook.plan);
-        const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+        const sendEmail = async () => {
+          if (!email || !lovableKey || !brevoKey) return;
+          const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -223,20 +226,25 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         if (!res.ok) {
           const body = await res.text();
           console.error(`Brevo failed [${res.status}]: ${body}`);
-          return new Response("Email failed", { status: 502 }); // Stripe retries
+          throw new Error("Email failed");
         }
+        };
         // Meta CAPI Purchase: event_id = id da sessão Stripe → sem duplicados em reenvios.
-        await Promise.allSettled([
-          sendUtmifyOrder(s, email, ebook.title, tierCents),
+        const results = await Promise.allSettled([
+          email && sendUtmifyOrder(s, email, ebook.title, tierCents),
           sendMetaPurchase({
             sessionId: s.id,
             email,
             name: s.customer_details?.name ?? null,
             value: (s.amount_total ?? 0) / 100,
             currency: (s.currency ?? "usd").toUpperCase(),
+            metadata: s.metadata,
             ...(ebook.sanctuary ? { eventName: "StartTrial" } : {}),
           }),
+          sendEmail(),
         ]);
+        // Stripe may retry delivery; tracking has already run with stable event/order IDs.
+        if (results[2]?.status === "rejected") return new Response("Email failed", { status: 502 });
         return new Response("sent", { status: 200 });
       },
     },

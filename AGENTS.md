@@ -11,3 +11,5 @@
 
 - Keep the static-page Pixel ID and all CAPI webhook destinations synchronized; the browser initialization regression test prevents partial migrations.
 - Inject shared attribution persistence through htmlResponse and whitelist tracking fields through checkout URLs, metadata and payment returns; this keeps every funnel path consistent without relying on vendor link rewriting.
+- Classify shared-company Whop events with paymentSite before side effects, keeping decoding aliases separate from checkout plans; this prevents cross-site delivery and attribution.
+- Preserve string-only Meta identifiers in checkout metadata and pass them unhashed to CAPI; settle tracking independently of delivery so email failures cannot suppress attribution.

@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SLUG_TIERS, WHOP_PLANS } from "@/lib/whop";
-import { trackingValues, withCheckoutTracking } from "@/lib/checkout-tracking";
+import { checkoutMetaIdentifiers, trackingValues, withCheckoutTracking } from "@/lib/checkout-tracking";
 
 const SITE = "https://timetoprosperity.com";
 
 /** Cria um checkout Whop com o ref (tier + UTMs) nos metadados; em falha usa o link direto do plano. */
-async function whopCheckoutUrl(tier: string, ref: string, tracking: Record<string, string>): Promise<string | null> {
+async function whopCheckoutUrl(tier: string, ref: string, tracking: Record<string, string>, identifiers: Record<string, string>): Promise<string | null> {
   const w = WHOP_PLANS[tier];
   if (!w) return null;
   const fallback = withCheckoutTracking(`https://whop.com/checkout/${w.plan}`, tracking);
@@ -15,7 +15,7 @@ async function whopCheckoutUrl(tier: string, ref: string, tracking: Record<strin
     const r = await fetch("https://api.whop.com/api/v1/checkout_configurations", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ variant_id: w.plan, metadata: { ref, tier, ...tracking }, redirect_url: withCheckoutTracking(SITE + w.redirect, tracking) }),
+      body: JSON.stringify({ variant_id: w.plan, metadata: { ref, tier, ...tracking, ...identifiers, site: "ttp" }, redirect_url: withCheckoutTracking(SITE + w.redirect, tracking) }),
     });
     if (!r.ok) { console.error("Whop checkout failed", r.status, await r.text()); return fallback; }
     const j = (await r.json()) as { purchase_url?: string };
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/checkout/$tier")({
         // Só se passar de 200: encurta o valor mais longo (nunca descarta uma UTM).
         while (build().length > 200) { const i = vals.reduce((m, v, j) => (v.length > (vals[m] ?? "").length ? j : m), 0); vals[i] = (vals[i] ?? "").slice(0, -1); }
         const ref = build();
-        let url = await whopCheckoutUrl(whopTierKey, ref, tracking);
+        let url = await whopCheckoutUrl(whopTierKey, ref, tracking, checkoutMetaIdentifiers(request));
         if (!url && base) {
           const target = new URL(base);
           for (const [k, v] of Object.entries(tracking)) target.searchParams.set(k, v);

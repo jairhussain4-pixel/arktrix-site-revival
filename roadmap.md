@@ -7,3 +7,6 @@
 - [x] Verify the replacement loader and preserved UTM propagation (37 tests; browser checks on quiz, offer and all upsells; offer click preserves UTMs).
 - [x] Preserve tracking on every static page, upsell link, Whop checkout URL and post-payment return; exact metadata feeds future Whop attribution, without changing existing orders.
 - [x] Run regression tests and verify checkout navigation with real UTM values (96 tests passed; browser verified quiz → offer → checkout, all static-page links and eight real Whop checkout URLs; no purchase submitted).
+- [x] Isolate showcase payment events before any side effects; retain visible checkout plans and add hidden-plan decoding aliases.
+- [x] Include TTP origin and bounded Meta browser/request identifiers in checkout metadata and unhashed CAPI user data.
+- [x] Ensure email failures cannot block payment tracking in Whop or Stripe; 164 tests passed and the running app returned ignored_other_site for all three signed showcase event types. Not published.

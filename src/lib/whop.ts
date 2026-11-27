@@ -20,11 +20,23 @@ export const WHOP_PLANS: Record<string, { plan: string; redirect: string }> = {
 /** Slug pública do botão → tier interno. */
 export const SLUG_TIERS: Record<string, string> = { sanctuary: "19", seals: "347" };
 
+/** Decoding only: never use these sister-site plans to create this site's checkouts. */
+export const WHOP_PLAN_ALIASES: Readonly<Record<string, number>> = {
+  plan_EQjYYv1uKdn1O: 2700,
+  plan_uFvBhIkRk7MJs: 4700,
+  plan_RURzXBK9nkxx5: 7700,
+  plan_5R9K9ExmGUa0S: 10000,
+  plan_IcAAQQBraUc3l: 9700,
+  plan_XzgAClYsdSFlr: 14700,
+  plan_PDsRnCg5bQAwv: 1900,
+  plan_PrSddiya3Obmr: 34700,
+};
+
 /** plan id → tier in cents (same unit used by ebookForAmount). */
 export function tierFromPlan(planId: string | null | undefined): number | null {
   if (!planId) return null;
   for (const [tier, v] of Object.entries(WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
-  return null;
+  return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 
 function b64(buf: ArrayBuffer): string {

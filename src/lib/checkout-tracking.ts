@@ -28,3 +28,46 @@ export function whopTracking(metadata: Record<string, unknown> | null | undefine
   }
   return result;
 }
+
+function boundedString(value: unknown, max: number): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined;
+}
+
+/** Cookie values take precedence over query identifiers; every metadata value is a string. */
+export function checkoutMetaIdentifiers(request: Request, now: number = Date.now()): Record<string, string> {
+  const params = new URL(request.url).searchParams;
+  const cookies: Record<string, string> = {};
+  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    const key = part.slice(0, separator).trim();
+    if (key !== "_fbp" && key !== "_fbc") continue;
+    const raw = part.slice(separator + 1).trim();
+    try { cookies[key] = decodeURIComponent(raw); } catch { cookies[key] = raw; }
+  }
+  const fbp = boundedString(cookies["_fbp"], 500) ?? boundedString(params.get("fbp"), 500);
+  const fbclid = boundedString(params.get("fbclid"), 450);
+  const fbc = boundedString(cookies["_fbc"], 500) ?? boundedString(params.get("fbc"), 500)
+    ?? (fbclid ? `fb.1.${now}.${fbclid}` : undefined);
+  const clientIp = boundedString(request.headers.get("cf-connecting-ip"), 100)
+    ?? boundedString(request.headers.get("x-forwarded-for")?.split(",")[0], 100);
+  const userAgent = boundedString(request.headers.get("user-agent"), 500);
+  return {
+    site: "ttp",
+    ...(fbp ? { fbp } : {}), ...(fbc ? { fbc } : {}),
+    ...(clientIp ? { client_ip: clientIp } : {}), ...(userAgent ? { client_user_agent: userAgent } : {}),
+  };
+}
+
+/** Meta requires these identifiers as plain strings, unlike hashed em/fn/ln arrays. */
+export function capiMetaIdentifiers(metadata: Record<string, unknown> | null | undefined): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [source, target, max] of [
+    ["fbp", "fbp", 500], ["fbc", "fbc", 500],
+    ["client_ip", "client_ip_address", 100], ["client_user_agent", "client_user_agent", 500],
+  ] as const) {
+    const value = boundedString(metadata?.[source], max);
+    if (value) result[target] = value;
+  }
+  return result;
+}
