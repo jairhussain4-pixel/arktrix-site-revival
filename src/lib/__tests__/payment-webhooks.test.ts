@@ -225,3 +225,21 @@ describe("Whop failed-payment recovery", () => {
     expect(body["htmlContent"]).not.toContain("bank paused");
   });
 });
+
+describe("untracked Whop sales", () => {
+  it("still sends CAPI and UTMify and logs UNTRACKED_SALE when no UTMs exist", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await invoke("whop", { type: "payment.succeeded", data: { ...payment({}), created_at: "2026-11-26T02:39:00Z" } });
+    expect(res.status).toBe(200);
+    expect(metaEvent().event_id).toBe("purchase_pay_test");
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes("utmify"))).toBe(true);
+    expect(err).toHaveBeenCalledWith("UNTRACKED_SALE", expect.objectContaining({ paymentId: "pay_test", site: "ttp" }));
+  });
+
+  it("sends CAPI but skips UTMify when the buyer email is missing", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await invoke("whop", { type: "payment.succeeded", data: { ...payment(), customer_email: null, user: { name: "No Mail" } } });
+    expect(metaEvent().event_id).toBe("purchase_pay_test");
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes("utmify"))).toBe(false);
+  });
+});

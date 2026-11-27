@@ -6,6 +6,7 @@ import { tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
 import { capiMetaIdentifiers, whopTracking } from "@/lib/checkout-tracking";
 import { paymentSite } from "@/lib/payment-origin";
+import { eventTimeFrom, hasTracking, sendCapiPurchase, sendUtmifyOrder } from "@/lib/purchase-tracking";
 
 /**
  * Whop webhook → same pipeline as Stripe: Brevo e-book, UTMify order, Meta CAPI Purchase.
@@ -31,8 +32,6 @@ const paymentSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 type Payment = z.infer<typeof paymentSchema>;
-
-const PIXEL_ID = "1407757031166700";
 
 const membershipSchema = z.object({
   id: z.string(), created_at: z.string().optional(), status: z.string(), variant_id: z.string(),
@@ -64,11 +63,6 @@ function amountOf(p: Payment): { cents: number; currency: string } {
 }
 
 const fmt = (d: Date) => d.toISOString().replace("T", " ").slice(0, 19);
-
-async function sha256(v: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.trim().toLowerCase()));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 /** Histórico do mesmo comprador neste produto: anti-duplicação e compra já concluída. */
 async function priorFailures(email: string, planId: string | null): Promise<{ id: string; createdAt: number; failed: boolean; successful: boolean }[]> {
@@ -223,38 +217,18 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const created = p.created_at ? new Date(p.created_at) : new Date();
         const utmToken = process.env["UTMIFY_API_TOKEN"];
         const capiToken = process.env["META_CAPI_TOKEN"];
+        const tracking = whopTracking(p.metadata, decodeTracking(ref, null));
+        if (!hasTracking(tracking)) console.error("UNTRACKED_SALE", { paymentId: p.id, planId, site: "ttp" });
+        if (!email) console.error("UTMify skipped: missing email", { paymentId: p.id });
         const results = await Promise.allSettled([
-          utmToken && email && fetch("https://api.utmify.com.br/api-credentials/orders", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-api-token": utmToken },
-            body: JSON.stringify({
-              orderId: p.id, platform: "Whop", paymentMethod: "credit_card", status: "paid",
-              createdAt: fmt(created), approvedDate: fmt(new Date()), refundedAt: null,
-              customer: { name: name ?? email, email, phone: null, document: null },
-              products: [{ id: `seed_${tierCents}`, name: ebook.title, planId: null, planName: null, quantity: 1, priceInCents: cents }],
-              trackingParameters: whopTracking(p.metadata, decodeTracking(ref, null)),
-              commission: { totalPriceInCents: cents, gatewayFeeInCents: 0, userCommissionInCents: cents, currency },
-              isTest: false,
-            }),
-          }).then(async (r) => { if (!r.ok) console.error("UTMify failed", r.status, await r.text()); }),
-          capiToken && (async () => {
-            const [first, ...rest] = (name ?? "").trim().split(/\s+/);
-            const user_data: Record<string, string | string[]> = { ...capiMetaIdentifiers(p.metadata) };
-            if (email) user_data["em"] = [await sha256(email)];
-            if (first) user_data["fn"] = [await sha256(first)];
-            if (rest.length) user_data["ln"] = [await sha256(rest.join(" "))];
-            const r = await fetch(`https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(capiToken)}`, {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ data: [{
-                event_name: isTrialStart ? "StartTrial" : "Purchase",
-                event_time: Math.floor(Date.now() / 1000),
-                event_id: `purchase_${p.id}`, // único por pagamento → sem duplicados em reenvios
-                action_source: "website", event_source_url: `${SITE_URL}/offer`, user_data,
-                custom_data: { value: cents / 100, currency, order_id: p.id },
-              }], partner_agent: "lovable" }),
-            });
-            if (!r.ok) console.error("Meta Purchase failed", r.status, await r.text());
-          })(),
+          utmToken && email && sendUtmifyOrder({
+            token: utmToken, orderId: p.id, createdAt: fmt(created), email, name,
+            productId: `seed_${tierCents}`, productName: ebook.title, cents, currency, trackingParameters: tracking,
+          }).catch(() => undefined),
+          capiToken && sendCapiPurchase({
+            token: capiToken, paymentId: p.id, eventName: isTrialStart ? "StartTrial" : "Purchase",
+            eventTime: eventTimeFrom(p.created_at), email, name, metadata: p.metadata, cents, currency,
+          }).catch(() => undefined),
           sendEmail(),
         ]);
         // Preserve delivery retries, but only after both tracking destinations have settled.

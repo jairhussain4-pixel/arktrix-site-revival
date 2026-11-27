@@ -23,6 +23,7 @@ import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as Upsell2RouteImport } from './routes/upsell-2'
 import { Route as Upsell3RouteImport } from './routes/upsell-3'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
+import { Route as ApiAdminResendTrackingRouteImport } from './routes/api/admin/resend-tracking'
 import { Route as ApiPublicCheckoutLeadRouteImport } from './routes/api/public/checkout-lead'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
 import { Route as ApiPublicMemberLoginRouteImport } from './routes/api/public/member-login'
@@ -105,6 +106,11 @@ const CheckoutTierRoute = CheckoutTierRouteImport.update({
   path: '/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminResendTrackingRoute = ApiAdminResendTrackingRouteImport.update({
+  id: '/api/admin/resend-tracking',
+  path: '/api/admin/resend-tracking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCheckoutLeadRoute = ApiPublicCheckoutLeadRouteImport.update({
   id: '/api/public/checkout-lead',
   path: '/api/public/checkout-lead',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/member-login': typeof ApiPublicMemberLoginRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/member-login': typeof ApiPublicMemberLoginRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
   '/api/public/member-login': typeof ApiPublicMemberLoginRoute
@@ -261,6 +270,7 @@ export interface FileRouteTypes {
     | '/upsell-2'
     | '/upsell-3'
     | '/checkout/$tier'
+    | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
     | '/api/public/member-login'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/upsell-2'
     | '/upsell-3'
     | '/checkout/$tier'
+    | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
     | '/api/public/member-login'
@@ -315,6 +326,7 @@ export interface FileRouteTypes {
     | '/upsell-2'
     | '/upsell-3'
     | '/checkout/$tier'
+    | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
     | '/api/public/member-login'
@@ -343,6 +355,7 @@ export interface RootRouteChildren {
   Upsell2Route: typeof Upsell2Route
   Upsell3Route: typeof Upsell3Route
   CheckoutTierRoute: typeof CheckoutTierRoute
+  ApiAdminResendTrackingRoute: typeof ApiAdminResendTrackingRoute
   ApiPublicCheckoutLeadRoute: typeof ApiPublicCheckoutLeadRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
   ApiPublicMemberLoginRoute: typeof ApiPublicMemberLoginRoute
@@ -456,6 +469,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/resend-tracking': {
+      id: '/api/admin/resend-tracking'
+      path: '/api/admin/resend-tracking'
+      fullPath: '/api/admin/resend-tracking'
+      preLoaderRoute: typeof ApiAdminResendTrackingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/checkout-lead': {
       id: '/api/public/checkout-lead'
       path: '/api/public/checkout-lead'
@@ -551,6 +571,7 @@ const rootRouteChildren: RootRouteChildren = {
   Upsell2Route: Upsell2Route,
   Upsell3Route: Upsell3Route,
   CheckoutTierRoute: CheckoutTierRoute,
+  ApiAdminResendTrackingRoute: ApiAdminResendTrackingRoute,
   ApiPublicCheckoutLeadRoute: ApiPublicCheckoutLeadRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
   ApiPublicMemberLoginRoute: ApiPublicMemberLoginRoute,
