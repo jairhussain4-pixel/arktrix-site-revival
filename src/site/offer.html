@@ -111,17 +111,35 @@ window.__metaTrack('PageView');
 <script>
 (function () {
   var KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
-              'fbclid','gclid','ttclid','xcod','sck'];
+              'fbclid','gclid','ttclid','xcod','sck','fbp','fbc'];
   var STORE = 'pf_tracking';
-  function read(){ try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ return {}; } }
+  function readLocal(){ try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch(e){ return {}; } }
+  function readCookie(){
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)pf_tracking=([^;]*)/);
+      return m ? (JSON.parse(decodeURIComponent(m[1])) || {}) : {};
+    } catch(e){ return {}; }
+  }
+  // Merge order: query string (wins), then cookie, then localStorage.
+  function read(){
+    var q = new URLSearchParams(location.search), c = readCookie(), l = readLocal(), out = {};
+    KEYS.forEach(function (k) {
+      var v = q.get(k) || c[k] || l[k];
+      if (typeof v === 'string' && v && v.length <= 2048) out[k] = v;
+    });
+    return out;
+  }
+  function writeCookie(saved){
+    try {
+      document.cookie = STORE + '=' + encodeURIComponent(JSON.stringify(saved)) +
+        '; path=/; max-age=604800; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    } catch(e){}
+  }
   // capture on landing; merge so a later page view never wipes the original source
   try {
-    var q = new URLSearchParams(location.search), saved = read(), dirty = false;
-    KEYS.forEach(function (k) {
-      var v = q.get(k);
-      if (v && saved[k] !== v) { saved[k] = v; dirty = true; }
-    });
-    if (dirty) localStorage.setItem(STORE, JSON.stringify(saved));
+    var saved = read();
+    localStorage.setItem(STORE, JSON.stringify(saved));
+    writeCookie(saved);
   } catch (e) {}
   window.pfTrackingParams = function () {
     var saved = read(), parts = [];

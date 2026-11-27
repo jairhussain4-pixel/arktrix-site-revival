@@ -10,6 +10,36 @@ export function trackingValues(params: URLSearchParams): Record<string, string> 
   return values;
 }
 
+/** Keys the offer/index snippet persists in the first-party pf_tracking cookie. */
+export const PF_COOKIE_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "sck", "fbp", "fbc"] as const;
+
+/** Reads the pf_tracking cookie (URL-encoded JSON); returns only bounded string values for known keys. */
+export function pfTrackingCookie(cookieHeader: string | null | undefined): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const part of (cookieHeader ?? "").split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0 || part.slice(0, separator).trim() !== "pf_tracking") continue;
+    let parsed: unknown;
+    try { parsed = JSON.parse(decodeURIComponent(part.slice(separator + 1).trim())); } catch { return result; }
+    if (!parsed || typeof parsed !== "object") return result;
+    for (const key of PF_COOKIE_KEYS) {
+      const value = (parsed as Record<string, unknown>)[key];
+      if (typeof value === "string" && value && value.length <= 2048) result[key] = value;
+    }
+    return result;
+  }
+  return result;
+}
+
+/** Query string wins; missing keys fall back to the pf_tracking cookie. */
+export function requestTrackingParams(request: Request): URLSearchParams {
+  const params = new URLSearchParams(new URL(request.url).searchParams);
+  for (const [key, value] of Object.entries(pfTrackingCookie(request.headers.get("cookie")))) {
+    if (!params.get(key)) params.set(key, value);
+  }
+  return params;
+}
+
 export function withCheckoutTracking(url: string, tracking: Record<string, string>): string {
   const target = new URL(url);
   for (const key of TRACKING_KEYS) {
@@ -35,7 +65,7 @@ function boundedString(value: unknown, max: number): string | undefined {
 
 /** Cookie values take precedence over query identifiers; every metadata value is a string. */
 export function checkoutMetaIdentifiers(request: Request, now: number = Date.now()): Record<string, string> {
-  const params = new URL(request.url).searchParams;
+  const params = requestTrackingParams(request);
   const cookies: Record<string, string> = {};
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
     const separator = part.indexOf("=");
