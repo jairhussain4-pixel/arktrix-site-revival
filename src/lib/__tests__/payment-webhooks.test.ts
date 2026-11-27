@@ -218,7 +218,10 @@ describe("Whop failed-payment recovery", () => {
     expect(emailCall).toBeDefined();
     expect(new Headers(emailCall?.[1]?.headers).get("Idempotency-Key")).toBe("failed_pay_test");
     const body = outbound("brevo");
-    expect(body["htmlContent"]).toContain("your payment didn't go through");
+    expect(body["subject"]).toBe("A gentle message was waiting for you 🕊️");
+    expect(body["htmlContent"]).toContain("Your payment didn't go through");
+    expect(body["htmlContent"]).toContain("100 Prayers &amp; Bible Verses");
+    expect(body["htmlContent"]).toContain("Receive My Blessing");
     expect(body["htmlContent"]).not.toContain("bank paused");
   });
 });

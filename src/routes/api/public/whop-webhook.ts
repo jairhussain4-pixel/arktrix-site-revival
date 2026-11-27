@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount } from "@/lib/stripe-delivery";
-import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml } from "@/lib/payment-recovery";
+import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml, RECOVERY_SUBJECT } from "@/lib/payment-recovery";
 import { tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
 import { capiMetaIdentifiers, whopTracking } from "@/lib/checkout-tracking";
@@ -148,7 +148,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
               replyTo: { email: "support@timetoprosperity.com", name: "JARIK.CO Support" },
               to: [{ email: femail, ...(fname ? { name: fname } : {}) }],
               bcc: [{ email: "jairhussain4@gmail.com" }],
-              subject: "Your blessing is reserved — important note about your order",
+              subject: RECOVERY_SUBJECT,
               htmlContent: recoveryEmailHtml(fname, prod.title, prod.price, recoveryUrl(SITE_URL, prod.slug), {
                 failure_message: fp.data.failure_message,
                 decline_code: fp.data.decline_code,

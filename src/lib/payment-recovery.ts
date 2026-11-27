@@ -52,21 +52,26 @@ function recoveryTip(reason: RecoveryFailureReason): string {
   return "";
 }
 
+/** Assunto do e-mail de resgate — copy centralizada num só sítio. */
+export const RECOVERY_SUBJECT = "A gentle message was waiting for you 🕊️";
+
+/**
+ * Corpo do e-mail de resgate. `name` e `price` continuam na assinatura para não
+ * alterar a chamada do webhook; o texto aprovado saúda "Dear friend," e o botão
+ * mostra só "Receive My Blessing", sem preço.
+ */
 export function recoveryEmailHtml(name: string | null, title: string, price: string, url: string, reason: RecoveryFailureReason = {}): string {
-  const first = name?.trim().split(/\s+/)[0];
   const tip = recoveryTip(reason);
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:Georgia,serif;line-height:1.6;color:#2d2a24;max-width:600px;margin:0 auto;padding:20px;">
 <div style="background:#fdfbf7;border:1px solid #d4af37;padding:25px;border-radius:8px;">
-<h2 style="color:#8b6b23;margin-top:0;">Dear ${first ? esc(first) : "Friend"},</h2>
-<p>May peace and grace be multiplied upon you today.</p>
-<p>You just tried to receive <strong>${esc(title)}</strong>, but your payment didn't go through.</p>
-<p>This is very common with online and international payments. <strong>Your copy is reserved under your email.</strong></p>
+<h2 style="color:#8b6b23;margin-top:0;">Dear friend,</h2>
+<p>Sometimes, right before a blessing arrives, there's a small pause. Your payment didn't go through, and nothing was charged — but your <strong>${esc(title)}</strong> is still here, held for you.</p>
+<p><em>&ldquo;Do not be afraid, for I have heard your prayer.&rdquo;</em> An angel spoke these words long ago, and they are still true for you today. What you were looking for when you reached out hasn't gone anywhere.</p>
 ${tip ? `<p>${tip}</p>` : ""}
-<p>You can complete your order in one minute:</p>
-<div style="text-align:center;margin:30px 0;"><a href="${esc(url)}" style="background:#b8912a;color:#ffffff;text-decoration:none;padding:14px 28px;font-weight:bold;border-radius:6px;display:inline-block;">Complete My Blessing (${esc(price)}) &rarr;</a></div>
-<p>If you need help, simply reply to this email and we will assist you personally.</p>
+<div style="text-align:center;margin:30px 0;"><a href="${esc(url)}" style="background:#b8912a;color:#ffffff;text-decoration:none;padding:14px 28px;font-weight:bold;border-radius:6px;display:inline-block;">Receive My Blessing &rarr;</a></div>
+<p>If anything got in the way, just reply to this email and we'll help you personally.</p>
 <hr style="border:none;border-top:1px solid #e5d8b5;margin:25px 0;"/>
-<p style="font-size:13px;color:#777;margin:0;">With faith and gratitude,<br><strong>JARIK.CO Support Team</strong><br>support@timetoprosperity.com</p>
+<p style="font-size:13px;color:#777;margin:0;">With love and prayers,<br><strong>Time to Prosperity</strong><br>support@timetoprosperity.com</p>
 </div></body></html>`;
 }
