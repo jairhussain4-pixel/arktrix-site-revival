@@ -185,3 +185,40 @@ describe("configured checkout metadata", () => {
     expect(await response.text()).toContain("utm_campaign=Test%7C120251372354620633");
   });
 });
+
+describe("Whop failed-payment recovery", () => {
+  function mockPurchaseHistory(payments: Record<string, unknown>[] = [], memberships: Record<string, unknown>[] = []) {
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("api.whop.com/api/v1/payments?")) return Response.json({ data: payments });
+      if (url.includes("api.whop.com/api/v1/memberships?")) return Response.json({ data: memberships });
+      return Response.json({ OK: true });
+    });
+  }
+
+  it("skips the email when a prior succeeded payment exists for the same plan", async () => {
+    mockPurchaseHistory([{ id: "pay_already_paid", created_at: "2026-11-26T00:00:00Z", substatus: "succeeded", status: "succeeded" }]);
+    const response = await invoke("whop", { type: "payment.failed", data: payment() });
+    expect(await response.json()).toEqual({ status: "recovery_skipped_already_purchased" });
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("brevo"))).toBe(false);
+  });
+
+  it.each(["active", "completed", "trialing"])("skips the email for a %s membership on the same plan", async (status) => {
+    mockPurchaseHistory([], [{ status, variant_id: "plan_2VEemYdJWNT2D" }]);
+    const response = await invoke("whop", { type: "payment.failed", data: payment() });
+    expect(await response.json()).toEqual({ status: "recovery_skipped_already_purchased" });
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("brevo"))).toBe(false);
+  });
+
+  it("still sends the first failure when there is no successful purchase", async () => {
+    mockPurchaseHistory();
+    const response = await invoke("whop", { type: "payment.failed", data: payment() });
+    expect(await response.json()).toEqual({ status: "recovery_sent" });
+    const emailCall = fetchMock.mock.calls.find(([url]) => String(url).includes("brevo"));
+    expect(emailCall).toBeDefined();
+    expect(new Headers(emailCall?.[1]?.headers).get("Idempotency-Key")).toBe("failed_pay_test");
+    const body = outbound("brevo");
+    expect(body["htmlContent"]).toContain("your payment didn't go through");
+    expect(body["htmlContent"]).not.toContain("bank paused");
+  });
+});

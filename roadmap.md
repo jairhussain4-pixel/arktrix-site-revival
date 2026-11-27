@@ -10,3 +10,6 @@
 - [x] Isolate showcase payment events before any side effects; retain visible checkout plans and add hidden-plan decoding aliases.
 - [x] Include TTP origin and bounded Meta browser/request identifiers in checkout metadata and unhashed CAPI user data.
 - [x] Ensure email failures cannot block payment tracking in Whop or Stripe; 164 tests passed and the running app returned ignored_other_site for all three signed showcase event types. Not published.
+- [x] Skip failed-payment recovery when the same buyer already purchased the same product, including successful memberships.
+- [x] Make failed-payment recovery copy neutral, with CVC and insufficient-funds tips only when reported.
+- [x] Run focused recovery/webhook tests without sending email; 174 tests and TypeScript passed. Not deployed.

@@ -35,16 +35,35 @@ export function isFirstFailure(
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
-export function recoveryEmailHtml(name: string | null, title: string, price: string, url: string): string {
+export type RecoveryFailureReason = {
+  failure_message?: string | null | undefined;
+  decline_code?: string | null | undefined;
+  substatus?: string | null | undefined;
+};
+
+function recoveryTip(reason: RecoveryFailureReason): string {
+  const detail = `${reason.failure_message ?? ""} ${reason.decline_code ?? ""} ${reason.substatus ?? ""}`.toLowerCase();
+  if (/(?:incorrect|invalid)[_ -]cvc\b|\bcvc[_ -](?:incorrect|invalid)\b|security code.*(?:incorrect|invalid)|(?:incorrect|invalid).*security code/.test(detail)) {
+    return "Check the 3-digit security code on the back of your card and try again.";
+  }
+  if (/insufficient[_ -]funds|insufficient funds/.test(detail)) {
+    return "Try another card or ensure the account has sufficient funds.";
+  }
+  return "";
+}
+
+export function recoveryEmailHtml(name: string | null, title: string, price: string, url: string, reason: RecoveryFailureReason = {}): string {
   const first = name?.trim().split(/\s+/)[0];
+  const tip = recoveryTip(reason);
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="font-family:Georgia,serif;line-height:1.6;color:#2d2a24;max-width:600px;margin:0 auto;padding:20px;">
 <div style="background:#fdfbf7;border:1px solid #d4af37;padding:25px;border-radius:8px;">
 <h2 style="color:#8b6b23;margin-top:0;">Dear ${first ? esc(first) : "Friend"},</h2>
 <p>May peace and grace be multiplied upon you today.</p>
-<p>You just tried to receive <strong>${esc(title)}</strong>, but your bank paused the transaction with an automatic security check.</p>
+<p>You just tried to receive <strong>${esc(title)}</strong>, but your payment didn't go through.</p>
 <p>This is very common with online and international payments. <strong>Your copy is reserved under your email.</strong></p>
-<p>You can complete it in one minute with another card, or after approving the bank's alert:</p>
+${tip ? `<p>${tip}</p>` : ""}
+<p>You can complete your order in one minute:</p>
 <div style="text-align:center;margin:30px 0;"><a href="${esc(url)}" style="background:#b8912a;color:#ffffff;text-decoration:none;padding:14px 28px;font-weight:bold;border-radius:6px;display:inline-block;">Complete My Blessing (${esc(price)}) &rarr;</a></div>
 <p>If you need help, simply reply to this email and we will assist you personally.</p>
 <hr style="border:none;border-top:1px solid #e5d8b5;margin:25px 0;"/>

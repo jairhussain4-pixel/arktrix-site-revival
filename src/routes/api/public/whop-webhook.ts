@@ -17,6 +17,9 @@ const paymentSchema = z.object({
   created_at: z.string().optional(),
   currency: z.string().optional(),
   customer_email: z.string().email().nullable().optional(),
+  failure_message: z.string().max(1000).nullable().optional(),
+  decline_code: z.string().max(200).nullable().optional(),
+  substatus: z.string().max(100).nullable().optional(),
   variant_id: z.string().nullable().optional(),
   plan: z.object({ id: z.string() }).nullable().optional(),
   line_items: z.array(z.object({ variant_id: z.string().nullable().optional() })).nullable().optional(),
@@ -67,8 +70,8 @@ async function sha256(v: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Falhas anteriores do mesmo comprador neste produto (para enviar só 1 e-mail). */
-async function priorFailures(email: string, planId: string | null): Promise<{ id: string; createdAt: number; failed: boolean }[]> {
+/** Histórico do mesmo comprador neste produto: anti-duplicação e compra já concluída. */
+async function priorFailures(email: string, planId: string | null): Promise<{ id: string; createdAt: number; failed: boolean; successful: boolean }[]> {
   const key = process.env["WHOP_API_KEY"];
   if (!key || !planId) return [];
   try {
@@ -76,8 +79,27 @@ async function priorFailures(email: string, planId: string | null): Promise<{ id
     const r = await fetch(`https://api.whop.com/api/v1/payments?${q}`, { headers: { Authorization: `Bearer ${key}` } });
     if (!r.ok) { console.error("Whop payments lookup failed", r.status); return []; }
     const j = (await r.json()) as { data?: { id: string; created_at?: string; substatus?: string; status?: string }[] };
-    return (j.data ?? []).map((x) => ({ id: x.id, createdAt: Date.parse(x.created_at ?? "") || 0, failed: x.substatus === "failed" }));
+    return (j.data ?? []).map((x) => ({
+      id: x.id,
+      createdAt: Date.parse(x.created_at ?? "") || 0,
+      failed: x.substatus === "failed",
+      successful: x.substatus === "succeeded" || ["succeeded", "paid", "successful"].includes(x.status ?? ""),
+    }));
   } catch (e) { console.error("Whop payments lookup error", e); return []; }
+}
+
+/** Uma assinatura ativa/concluída/em trial no mesmo plano também comprova a compra. */
+async function hasSuccessfulMembership(email: string, planId: string | null): Promise<boolean> {
+  const key = process.env["WHOP_API_KEY"];
+  if (!key || !planId) return false;
+  try {
+    const q = new URLSearchParams({ query: email, first: "20", variant_id: planId });
+    const r = await fetch(`https://api.whop.com/api/v1/memberships?${q}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) { console.error("Whop memberships lookup failed", r.status); return false; }
+    const j = (await r.json()) as { data?: { status?: string; variant_id?: string; plan?: { id?: string } }[] };
+    return (j.data ?? []).some((m) =>
+      (m.variant_id ?? m.plan?.id) === planId && ["active", "completed", "trialing"].includes(m.status ?? ""));
+  } catch (e) { console.error("Whop memberships lookup error", e); return false; }
 }
 
 export const Route = createFileRoute("/api/public/whop-webhook")({
@@ -110,7 +132,11 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           const femail = fp.data.customer_email ?? fp.data.user?.email ?? null;
           if (!femail) return new Response("ignored", { status: 200 });
           const createdAt = Date.parse(fp.data.created_at ?? "") || Date.now();
-          if (!isFirstFailure({ id: fp.data.id, createdAt }, await priorFailures(femail, planId))) return Response.json({ status: "recovery_already_sent" });
+          const history = await priorFailures(femail, planId);
+          if (history.some((p) => p.id !== fp.data.id && p.successful) || await hasSuccessfulMembership(femail, planId)) {
+            return Response.json({ status: "recovery_skipped_already_purchased" });
+          }
+          if (!isFirstFailure({ id: fp.data.id, createdAt }, history)) return Response.json({ status: "recovery_already_sent" });
           const lk = process.env["LOVABLE_API_KEY"], bk = process.env["BREVO_API_KEY"];
           if (!lk || !bk) return new Response("Email not configured", { status: 500 });
           const fname = fp.data.user?.name ?? fp.data.billing_address?.name ?? null;
@@ -123,7 +149,11 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
               to: [{ email: femail, ...(fname ? { name: fname } : {}) }],
               bcc: [{ email: "jairhussain4@gmail.com" }],
               subject: "Your blessing is reserved — important note about your order",
-              htmlContent: recoveryEmailHtml(fname, prod.title, prod.price, recoveryUrl(SITE_URL, prod.slug)),
+              htmlContent: recoveryEmailHtml(fname, prod.title, prod.price, recoveryUrl(SITE_URL, prod.slug), {
+                failure_message: fp.data.failure_message,
+                decline_code: fp.data.decline_code,
+                substatus: fp.data.substatus,
+              }),
               tags: ["failed-payment-recovery"],
             }),
           });
