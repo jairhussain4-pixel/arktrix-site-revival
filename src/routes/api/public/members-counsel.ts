@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { parseCounselReply } from "@/lib/members-counsel";
+import { toSafeChatInput } from "@/lib/chat-input";
+import { verifyMember } from "@/lib/member-session.server";
 
 /** Stateless AI faith guide for the members area. The browser sends the (capped) conversation. */
 const bodySchema = z.object({
+  token: z.string().max(600),
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) })).min(1).max(30),
 });
 
@@ -25,12 +28,14 @@ export const Route = createFileRoute("/api/public/members-counsel")({
         let parsed;
         try { parsed = bodySchema.safeParse(await request.json()); } catch { return Response.json({ error: "invalid_json" }, { status: 400 }); }
         if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
+        // Members only: the session proves the member confirmed their email.
+        if (!(await verifyMember(parsed.data.token))) return Response.json({ error: "unauthorized", reply: "Please sign in again to talk with the guide." }, { status: 401 });
         try {
           const { generateResponse } = await import("@lovable.dev/ai-gateway");
           const res = await generateResponse({
             model: "openai/gpt-6-astra",
             instructions: INSTRUCTIONS,
-            input: parsed.data.messages.map((m) => ({ role: m.role, content: m.content })),
+            input: toSafeChatInput(parsed.data.messages),
           });
           let text = "";
           for (const item of res.output ?? []) {

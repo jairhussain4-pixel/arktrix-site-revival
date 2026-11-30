@@ -36,12 +36,15 @@ export const Route = createFileRoute("/api/public/checkout-lead")({
           body: JSON.stringify({
             email: email.toLowerCase(),
             listIds: [BREVO_LIST_ID],
-            updateEnabled: true,
+            // Never overwrite an existing contact from this public form.
+            updateEnabled: false,
             attributes: { ...(name ? { NOME: name } : {}), OFFER: `$${amount}` },
           }),
         });
         if (!r.ok) {
           const body = await r.text();
+          // Contact already exists: leave it untouched.
+          if (r.status === 400 && body.includes("duplicate_parameter")) return Response.json({ status: "ok" });
           console.error(`Brevo lead failed [${r.status}]: ${body}`);
           return Response.json({ error: "brevo_failed", status: r.status }, { status: 502 });
         }

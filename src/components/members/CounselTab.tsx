@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AUDIO_PRAYERS } from "@/lib/members-content";
 import type { CounselAudioId } from "@/lib/members-counsel";
+import { MEMBER_SESSION_KEY } from "@/lib/member-sync-keys";
+
+function readMemberToken(): string {
+  try { return (JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) ?? "null") as { token?: string } | null)?.token ?? ""; } catch { return ""; }
+}
 import { AUDIO_SRC } from "./audio-sources";
 
 interface Msg { id: string; role: "user" | "assistant"; content: string; audio?: CounselAudioId | null }
@@ -56,7 +61,7 @@ export function CounselTab() {
     try {
       const res = await fetch("/api/public/members-counsel", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-30).map(({ role, content: c }) => ({ role, content: c.slice(0, 2000) })) }),
+        body: JSON.stringify({ token: readMemberToken(), messages: next.slice(-30).map(({ role, content: c }) => ({ role, content: c.slice(0, 2000) })) }),
       });
       const data = (await res.json()) as { reply?: string; audio?: CounselAudioId | null };
       setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: data.reply ?? "Please try again.", audio: data.audio ?? null }]);

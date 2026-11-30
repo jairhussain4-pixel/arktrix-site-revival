@@ -27,7 +27,15 @@ export function useMemberSession() {
     try {
       const raw = localStorage.getItem(MEMBER_SESSION_KEY);
       const s = raw ? (JSON.parse(raw) as MemberSession) : null;
-      setState(s?.token ? { status: "in", session: s } : { status: "out" });
+      if (!s?.token) { setState({ status: "out" }); return; }
+      setState({ status: "in", session: s });
+      // Sessions issued before email confirmation are no longer valid: check once and ask to sign in again.
+      void fetch("/api/public/member-sync", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: s.token, data: collectLocal() }),
+      }).then((r) => {
+        if (r.status === 401) { localStorage.removeItem(MEMBER_SESSION_KEY); setState({ status: "out" }); }
+      }).catch(() => undefined);
     } catch { setState({ status: "out" }); }
   }, []);
 
@@ -41,9 +49,20 @@ export function useMemberSession() {
     return () => { window.removeEventListener("ttp-local", onChange); clearTimeout(t); };
   }, [state]);
 
-  const login = useCallback(async (email: string): Promise<string | null> => {
+  /** Step 1: emails a sign-in code. Returns the challenge, or an error message. */
+  const requestCode = useCallback(async (email: string): Promise<{ challenge?: string; error?: string }> => {
     const res = await fetch("/api/public/member-login", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }),
+    }).catch(() => null);
+    const json = (await res?.json().catch(() => null)) as { challenge?: string; error?: string } | null;
+    if (!res?.ok || !json?.challenge) return { error: json?.error ?? "Could not send your code. Please try again." };
+    return { challenge: json.challenge };
+  }, []);
+
+  /** Step 2: confirms the emailed code and signs in. Returns an error message or null. */
+  const login = useCallback(async (email: string, code: string, challenge: string): Promise<string | null> => {
+    const res = await fetch("/api/public/member-login", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, code, challenge }),
     }).catch(() => null);
     const json = (await res?.json().catch(() => null)) as { email?: string; token?: string; data?: Record<string, unknown>; error?: string } | null;
     if (!res?.ok || !json?.token || !json.email) return json?.error ?? "Could not sign in. Please try again.";
@@ -69,5 +88,5 @@ export function useMemberSession() {
     setState({ status: "out" });
   }, []);
 
-  return { state, login, logout };
+  return { state, requestCode, login, logout };
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { toSafeChatInput } from "@/lib/chat-input";
 
 /**
  * Public AI support chat for the offer page.
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/api/public/support-chat")({
           const res = await generateResponse({
             model: "openai/gpt-6-astra",
             instructions: INSTRUCTIONS,
-            input: parsed.data.messages.map((m) => ({ role: m.role, content: m.content })),
+            input: toSafeChatInput(parsed.data.messages),
           });
           let text = "";
           for (const item of res.output ?? []) {
