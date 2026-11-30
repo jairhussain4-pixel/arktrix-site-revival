@@ -6,8 +6,15 @@ import { TRACKING_ENABLED, TTP_PIXEL_ID, sendCapiPurchase, sendUtmifyOrder } fro
 describe("tracking and checkout reset", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("has no old checkout plans", () => {
-    expect(Object.keys(WHOP_PLANS)).toEqual([]);
+  it("uses only the new checkout plans", () => {
+    expect(Object.fromEntries(Object.entries(WHOP_PLANS).map(([t, v]) => [t, v.plan]))).toEqual({
+      "27": "plan_x83Q8LN4Y75xc", "47": "plan_CJZVd9Ig6KuKC", "77": "plan_UUrKDwJGB27W7", "100": "plan_ii5pyyspH5Q9U",
+      "97": "plan_WXcf2OYijLKtU", "147": "plan_8ApC5jnLO3ju0", "19": "plan_yhvNQ1cocidie", "347": "plan_1ArwmiwXk9uAo",
+    });
+    expect(WHOP_PLANS["27"]?.redirect).toBe("/upsell");
+    expect(WHOP_PLANS["147"]?.redirect).toBe("/upsell-2");
+    expect(WHOP_PLANS["19"]?.redirect).toBe("/upsell-3");
+    expect(WHOP_PLANS["347"]?.redirect).toBe("/members");
     expect(Object.keys(WHOP_PLAN_ALIASES)).toEqual([]);
   });
 

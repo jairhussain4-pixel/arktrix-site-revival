@@ -4,7 +4,18 @@
  * (Whop charges in the buyer's local currency).
  */
 export const WHOP_PLANS: Record<string, { plan: string; redirect: string }> = {
-  // Vazio: checkouts antigos removidos. Adicionar aqui os novos planos Whop.
+  // Checkouts novos (Nov 2026) — empresa Whop "Time to Prosperity".
+  "27": { plan: "plan_x83Q8LN4Y75xc", redirect: "/upsell" },
+  "47": { plan: "plan_CJZVd9Ig6KuKC", redirect: "/upsell" },
+  "77": { plan: "plan_UUrKDwJGB27W7", redirect: "/upsell" },
+  "100": { plan: "plan_ii5pyyspH5Q9U", redirect: "/upsell" },
+  // Upsell 1 — 90-Day Plan ($97) e downsell 50% ($47, tag 147 para não colidir com a oferta de $47)
+  "97": { plan: "plan_WXcf2OYijLKtU", redirect: "/upsell-2" },
+  "147": { plan: "plan_8ApC5jnLO3ju0", redirect: "/upsell-2" },
+  // Upsell 2 — Sanctuary (7 dias grátis, depois $19/mês), tag 19
+  "19": { plan: "plan_yhvNQ1cocidie", redirect: "/upsell-3" },
+  // Upsell 3 — 7 Holy Seals ($47), tag 347
+  "347": { plan: "plan_1ArwmiwXk9uAo", redirect: "/members" },
 };
 
 /** Slug pública do botão → tier interno. */
