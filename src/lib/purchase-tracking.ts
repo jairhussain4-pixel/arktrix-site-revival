@@ -2,7 +2,9 @@ import { SITE_URL } from "@/lib/stripe-delivery";
 import { capiMetaIdentifiers } from "@/lib/checkout-tracking";
 
 /** Only Meta pixel this funnel may ever receive purchases on. */
-export const TTP_PIXEL_ID = "1407757031166700";
+/** Rastreio desligado até nova configuração: vazio = nenhum envio a Meta/UTMify. */
+export const TTP_PIXEL_ID = "";
+export const TRACKING_ENABLED = false;
 
 export const fmtUtc = (d: Date) => d.toISOString().replace("T", " ").slice(0, 19);
 
@@ -36,6 +38,7 @@ export interface UtmifyOrderInput {
 
 /** Same orderId updates the existing UTMify order. Throws on non-2xx. */
 export async function sendUtmifyOrder(o: UtmifyOrderInput): Promise<void> {
+  if (!TRACKING_ENABLED) return;
   const r = await fetch("https://api.utmify.com.br/api-credentials/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-token": o.token },
@@ -61,6 +64,7 @@ export interface CapiPurchaseInput {
 
 /** CAPI Purchase on the TTP pixel; email optional. Throws on non-2xx. */
 export async function sendCapiPurchase(c: CapiPurchaseInput): Promise<string> {
+  if (!TRACKING_ENABLED || !TTP_PIXEL_ID) return "";
   const [first, ...rest] = (c.name ?? "").trim().split(/\s+/);
   const user_data: Record<string, string | string[]> = { ...capiMetaIdentifiers(c.metadata) };
   if (c.email?.trim()) {

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount, verifyStripeSignature } from "@/lib/stripe-delivery";
-import { sendCapiPurchase } from "@/lib/purchase-tracking";
+import { TRACKING_ENABLED, sendCapiPurchase } from "@/lib/purchase-tracking";
 import { WHOP_PLANS } from "@/lib/whop";
 
 /**
@@ -100,7 +100,7 @@ const fmt = (sec: number) => new Date(sec * 1000).toISOString().replace("T", " "
 
 async function sendUtmifyOrder(s: z.infer<typeof sessionSchema>, email: string, title: string, tierCents: number | null) {
   const token = process.env["UTMIFY_API_TOKEN"];
-  if (!token) return;
+  if (!TRACKING_ENABLED || !token) return;
   const cents = s.amount_total ?? 0;
   const now = Math.floor(Date.now() / 1000);
   try {

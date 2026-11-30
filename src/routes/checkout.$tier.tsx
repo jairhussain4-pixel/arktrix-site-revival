@@ -13,12 +13,7 @@ import { checkoutRetryResponse, whopCheckoutUrl } from "@/lib/whop-checkout";
 const TAGS: Record<string, string> = { sanctuary: "19", seals: "347" };
 
 const STRIPE_LINKS: Record<string, string> = {
-  "27": "https://buy.stripe.com/6oU8wP6ta6i6bLV9dr5gc0k",
-  "47": "https://buy.stripe.com/fZu9AT3gY9uibLVblz5gc0l",
-  "77": "https://buy.stripe.com/4gM6oHbNu0XM8zJ0GV5gc0m",
-  "100": "https://buy.stripe.com/3cI9AT8Bi49Y03dgFT5gc0n",
-  // Upsell 1 ($97 / $47) passou para a Whop (ver WHOP_PLANS).
-  // Upsells 2 (sanctuary) e 3 (seals) passaram para a Whop (ver WHOP_PLANS / SLUG_TIERS).
+  // Vazio: links antigos removidos até haver novos checkouts.
 };
 
 export const Route = createFileRoute("/checkout/$tier")({
@@ -28,7 +23,7 @@ export const Route = createFileRoute("/checkout/$tier")({
       GET: async ({ request, params }) => {
         const base = STRIPE_LINKS[params.tier];
         const whopTierKey = SLUG_TIERS[params.tier] ?? params.tier;
-        if (!base && !WHOP_PLANS[whopTierKey]) return new Response("Not found", { status: 404 });
+        if (!base && !WHOP_PLANS[whopTierKey]) return new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout coming soon</title></head><body style="font-family:Georgia,serif;text-align:center;padding:48px 16px"><h1>Checkout coming soon</h1><p>This offer will be available again shortly.</p></body></html>`, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
         // client_reference_id compacto (padrão UTMify): t<tier>__source__medium__campaign__content__term
         // Stripe só aceita [A-Za-z0-9_-] e no máximo 200 caracteres — as 5 UTMs cabem sempre.
         const q = requestTrackingParams(request);

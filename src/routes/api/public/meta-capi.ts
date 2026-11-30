@@ -7,7 +7,8 @@ import { z } from "zod";
  * so Meta deduplicates them into a single event.
  * Public route: only whitelisted standard events are accepted; no data is returned.
  */
-const PIXEL_ID = "1407757031166700";
+/** Vazio: relay desligado até ser configurado um novo Pixel. */
+const PIXEL_ID: string = "";
 
 const bodySchema = z.object({
   event_name: z.enum(["PageView", "InitiateCheckout"]),
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/api/public/meta-capi")({
     handlers: {
       POST: async ({ request }) => {
         const token = process.env["META_CAPI_TOKEN"];
-        if (!token) return new Response(null, { status: 204 });
+        if (!token || !PIXEL_ID) return new Response(null, { status: 204 });
 
         let parsed;
         try {
