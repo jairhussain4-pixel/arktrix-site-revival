@@ -16,3 +16,5 @@
 - [x] Enrich Purchase/StartTrial CAPI with plan, quantity, external ID and optional billing location.
 - [x] Restrict browser Pixel and browser CAPI relay to the two production hostnames, with no-op tracking elsewhere.
 - [x] Add regression coverage and run the full test suite and TypeScript check; 224 tests passed and the localhost preview sent no Meta requests. Not published.
+- [x] Replace Brevo email transport with direct provider authentication; preserve email content, recipients, idempotency and tracking.
+- [x] Verify direct Brevo transport with simulated deliveries and regression tests; all 102 tests passed and preview build is OK. No live emails or publishing; real delivery awaits publication and a subsequent test.

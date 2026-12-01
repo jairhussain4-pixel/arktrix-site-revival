@@ -185,20 +185,18 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
           return new Response("ignored", { status: 200 });
         }
 
-        const lovableKey = process.env["LOVABLE_API_KEY"];
         const brevoKey = process.env["BREVO_API_KEY"];
 
         const url = SITE_URL + ebook.file;
         const subject = ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? `Your 90-Day Activation Plan is ready 🙏` : `Your e-book is ready: ${ebook.title}`;
         const htmlContent = ebook.seals ? sealsEmailHtml(s.customer_details?.name ?? null, url) : ebook.sanctuary ? sanctuaryEmailHtml(s.customer_details?.name ?? null) : deliveryEmailHtml(s.customer_details?.name ?? null, ebook.title, url, ebook.plan);
         const sendEmail = async () => {
-          if (!email || !lovableKey || !brevoKey) return;
-          const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+          if (!email || !brevoKey) return;
+          const res = await fetch("https://api.brevo.com/v3/smtp/email", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${lovableKey}`,
-            "X-Connection-Api-Key": brevoKey,
+            "api-key": brevoKey,
             // Idempotency: Stripe may resend the same event.
             "Idempotency-Key": s.id,
           },

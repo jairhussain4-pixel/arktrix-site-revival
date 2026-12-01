@@ -13,3 +13,4 @@
 - Inject shared attribution persistence through htmlResponse and whitelist tracking fields through checkout URLs, metadata and payment returns; this keeps every funnel path consistent without relying on vendor link rewriting.
 - Classify shared-company Whop events with paymentSite before side effects, keeping decoding aliases separate from checkout plans; this prevents cross-site delivery and attribution.
 - Preserve string-only Meta identifiers in checkout metadata and pass them unhashed to CAPI; settle tracking independently of delivery so email failures cannot suppress attribution.
+- Send transactional Brevo email directly to the provider using the manually configured BREVO_API_KEY; it is not a connector connection key, so gateway authentication is invalid. Preserve payloads and idempotency keys when changing transport.

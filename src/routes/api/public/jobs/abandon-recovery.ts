@@ -10,8 +10,8 @@ export const Route = createFileRoute("/api/public/jobs/abandon-recovery")({
       POST: async ({ request }) => {
         const authFailure = await authenticateCronRequest(request);
         if (authFailure) return authFailure;
-        const lk = process.env["LOVABLE_API_KEY"], bk = process.env["BREVO_API_KEY"];
-        if (!lk || !bk) return Response.json({ error: "not_configured" }, { status: 500 });
+        const bk = process.env["BREVO_API_KEY"];
+        if (!bk) return Response.json({ error: "not_configured" }, { status: 500 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const since = new Date(Date.now() - 3 * 24 * 3600_000).toISOString();
         const { data: leads, error } = await supabaseAdmin.from("checkout_leads")
@@ -27,9 +27,9 @@ export const Route = createFileRoute("/api/public/jobs/abandon-recovery")({
           if (count) { await supabaseAdmin.from("checkout_leads").update({ step_sent: 3 }).eq("id", l.id); continue; }
           const url = `${SITE_URL}/checkout/${l.amount}?utm_source=recovery&utm_medium=email&utm_campaign=abandon_${step}`;
           const { subject, html } = abandonEmail(step, l.name, url);
-          const r = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+          const r = await fetch("https://api.brevo.com/v3/smtp/email", {
             method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${lk}`, "X-Connection-Api-Key": bk, "Idempotency-Key": `abandon_${l.id}_${step}` },
+            headers: { "Content-Type": "application/json", "api-key": bk, "Idempotency-Key": `abandon_${l.id}_${step}` },
             body: JSON.stringify({
               sender: { name: "Time to Prosperity", email: "support@timetoprosperity.com" },
               replyTo: { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" },

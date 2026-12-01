@@ -136,12 +136,12 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
             return Response.json({ status: "recovery_skipped_already_purchased" });
           }
           if (!isFirstFailure({ id: fp.data.id, createdAt }, history)) return Response.json({ status: "recovery_already_sent" });
-          const lk = process.env["LOVABLE_API_KEY"], bk = process.env["BREVO_API_KEY"];
-          if (!lk || !bk) return new Response("Email not configured", { status: 500 });
+          const bk = process.env["BREVO_API_KEY"];
+          if (!bk) return new Response("Email not configured", { status: 500 });
           const fname = fp.data.user?.name ?? fp.data.billing_address?.name ?? null;
-          const r = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+          const r = await fetch("https://api.brevo.com/v3/smtp/email", {
             method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${lk}`, "X-Connection-Api-Key": bk, "Idempotency-Key": `failed_${fp.data.id}` },
+            headers: { "Content-Type": "application/json", "api-key": bk, "Idempotency-Key": `failed_${fp.data.id}` },
             body: JSON.stringify({
               sender: { name: "Time to Prosperity", email: "support@timetoprosperity.com" },
               replyTo: { email: "support@timetoprosperity.com", name: "JARIK.CO Support" },
@@ -194,7 +194,6 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           await supabaseAdmin.from("checkout_leads").update({ purchased_at: new Date().toISOString() }).eq("email", email.toLowerCase()).is("purchased_at", null);
         } catch (e) { console.error("checkout_leads purchase mark failed", e); }
 
-        const lovableKey = process.env["LOVABLE_API_KEY"];
         const brevoKey = process.env["BREVO_API_KEY"];
 
         const url = SITE_URL + ebook.file;
@@ -203,10 +202,10 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         // Renovações pagas do Sanctuary ($19/mês): o e-mail de boas-vindas já saiu no início do trial.
         const skipEmail = Boolean(ebook.sanctuary) && !isTrialStart;
         const sendEmail = async () => {
-          if (skipEmail || !email || !lovableKey || !brevoKey) return;
-          const res = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+          if (skipEmail || !email || !brevoKey) return;
+          const res = await fetch("https://api.brevo.com/v3/smtp/email", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey, "Idempotency-Key": p.id },
+          headers: { "Content-Type": "application/json", "api-key": brevoKey, "Idempotency-Key": p.id },
           body: JSON.stringify({
             sender: { name: "Time to Prosperity", email: "jairhussain4@gmail.com" },
             replyTo: { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" },
