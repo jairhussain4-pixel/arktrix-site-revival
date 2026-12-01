@@ -42,3 +42,32 @@ export function checkoutRetryResponse(currentUrl: string): Response {
   return new Response(html, { status: 502, headers: { "content-type": "text/html; charset=utf-8", "referrer-policy": "no-referrer", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
 }
 
+
+/** Upsell tiers: the buyer has just paid on this site, so their email can be prefilled. */
+export const UPSELL_TIERS: ReadonlySet<string> = new Set(["97", "147", "19", "347"]);
+
+/**
+ * Finds the email of the buyer whose recent paid order carries this visitor's random `sck` token.
+ * Returns null on any doubt; checkout then simply opens with an empty email field.
+ */
+export async function buyerEmailForSession(sck: string | undefined, fetchImpl: typeof fetch = fetch, now = Date.now()): Promise<string | null> {
+  const key = process.env["WHOP_API_KEY"];
+  if (!key || !sck || !/^pf_[A-Za-z0-9_-]{6,120}$/.test(sck)) return null;
+  try {
+    const q = new URLSearchParams({ first: "50", status: "paid", created_after: new Date(now - 6 * 3600e3).toISOString() });
+    const r = await fetchImpl(`https://api.whop.com/api/v1/payments?${q}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) { console.error("Whop buyer email lookup failed", r.status); return null; }
+    const j = (await r.json()) as { data?: { customer_email?: string | null; user?: { email?: string | null } | null; metadata?: Record<string, unknown> | null }[] };
+    const hit = (j.data ?? []).find((p) => p.metadata?.["sck"] === sck && p.metadata?.["site"] === "ttp");
+    const email = hit?.customer_email ?? hit?.user?.email ?? null;
+    return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+  } catch (e) { console.error("Whop buyer email lookup error", e); return null; }
+}
+
+/** Adds Whop's documented `email` prefill parameter (field stays editable). */
+export function withPrefilledEmail(url: string, email: string | null): string {
+  if (!email) return url;
+  const u = new URL(url);
+  u.searchParams.set("email", email);
+  return u.toString();
+}
