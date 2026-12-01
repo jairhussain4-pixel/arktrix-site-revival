@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Server-side Meta/UTMify sends stay behind TRACKING_ENABLED and an empty Pixel ID until a new setup is provided; the tracking-reset test guards against old data returning.
+- TTP_PIXEL_ID in purchase-tracking.ts is the single Pixel source for server sends and the CAPI relay; TRACKING_ENABLED is the kill switch, and the tracking-reset test guards against old Pixel IDs returning.
 - Inject shared attribution persistence through htmlResponse and whitelist tracking fields through checkout URLs, metadata and payment returns; this keeps every funnel path consistent without relying on vendor link rewriting.
 - Classify shared-company Whop events with paymentSite before side effects, keeping decoding aliases separate from checkout plans; this prevents cross-site delivery and attribution.
 - Preserve string-only Meta identifiers in checkout metadata and pass them unhashed to CAPI; settle tracking independently of delivery so email failures cannot suppress attribution.

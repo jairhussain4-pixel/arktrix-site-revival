@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { TTP_PIXEL_ID } from "@/lib/purchase-tracking";
 
 /**
  * Meta Conversions API relay.
@@ -7,8 +8,7 @@ import { z } from "zod";
  * so Meta deduplicates them into a single event.
  * Public route: only whitelisted standard events are accepted; no data is returned.
  */
-/** Vazio: relay desligado até ser configurado um novo Pixel. */
-const PIXEL_ID: string = "";
+const PIXEL_ID: string = TTP_PIXEL_ID;
 
 const bodySchema = z.object({
   event_name: z.enum(["PageView", "InitiateCheckout"]),

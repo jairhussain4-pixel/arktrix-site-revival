@@ -2,9 +2,8 @@ import { SITE_URL } from "@/lib/stripe-delivery";
 import { capiMetaIdentifiers } from "@/lib/checkout-tracking";
 
 /** Only Meta pixel this funnel may ever receive purchases on. */
-/** Rastreio desligado até nova configuração: vazio = nenhum envio a Meta/UTMify. */
-export const TTP_PIXEL_ID = "";
-export const TRACKING_ENABLED = false;
+export const TTP_PIXEL_ID = "1212348984451105";
+export const TRACKING_ENABLED = true;
 
 export const fmtUtc = (d: Date) => d.toISOString().replace("T", " ").slice(0, 19);
 
