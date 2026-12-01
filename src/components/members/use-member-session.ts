@@ -49,20 +49,10 @@ export function useMemberSession() {
     return () => { window.removeEventListener("ttp-local", onChange); clearTimeout(t); };
   }, [state]);
 
-  /** Step 1: emails a sign-in code. Returns the challenge, or an error message. */
-  const requestCode = useCallback(async (email: string): Promise<{ challenge?: string; error?: string }> => {
+  /** Signs in with the email only. Returns an error message or null. */
+  const login = useCallback(async (email: string): Promise<string | null> => {
     const res = await fetch("/api/public/member-login", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }),
-    }).catch(() => null);
-    const json = (await res?.json().catch(() => null)) as { challenge?: string; error?: string } | null;
-    if (!res?.ok || !json?.challenge) return { error: json?.error ?? "Could not send your code. Please try again." };
-    return { challenge: json.challenge };
-  }, []);
-
-  /** Step 2: confirms the emailed code and signs in. Returns an error message or null. */
-  const login = useCallback(async (email: string, code: string, challenge: string): Promise<string | null> => {
-    const res = await fetch("/api/public/member-login", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, code, challenge }),
     }).catch(() => null);
     const json = (await res?.json().catch(() => null)) as { email?: string; token?: string; data?: Record<string, unknown>; error?: string } | null;
     if (!res?.ok || !json?.token || !json.email) return json?.error ?? "Could not sign in. Please try again.";
@@ -88,5 +78,5 @@ export function useMemberSession() {
     setState({ status: "out" });
   }, []);
 
-  return { state, requestCode, login, logout };
+  return { state, login, logout };
 }

@@ -43,12 +43,12 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 function MembersPage() {
-  const { state, requestCode, login, logout } = useMemberSession();
+  const { state, login, logout } = useMemberSession();
   if (state.status === "loading") return <div className="members-theme dark min-h-screen bg-background" />;
   if (state.status === "out") {
     return (
       <div className="members-theme dark min-h-screen bg-background text-foreground">
-        <MemberLogin onRequestCode={requestCode} onLogin={login} />
+        <MemberLogin onLogin={login} />
         <Toaster />
       </div>
     );
