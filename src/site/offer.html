@@ -15,6 +15,7 @@ window.__metaTrack('PageView');
 <!-- End Meta Pixel Code -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/offer-theme.css">
 <title>Your Divine Manifestation Script — Plan Faith</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -84,15 +85,25 @@ window.__metaTrack('PageView');
 
   /* seeds */
   .seeds { display:flex; flex-direction:column; gap:34px; max-width:600px; margin:24px auto 0; }
-  .seed-block { width:100%; max-width:420px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
-  .seed-card { background:none; box-shadow:none; padding:0; border:3px solid #f3c34e; border-radius:16px;
+  .seed-block { width:100%; max-width:420px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:12px;
+    background:var(--offer-card); color:var(--offer-foreground); border:2px solid var(--offer-gold); border-radius:8px; }
+  .seed-card { background:none; box-shadow:none; padding:0; border:0; border-radius:6px;
     overflow:hidden; aspect-ratio:1/1; width:100%; line-height:0; cursor:pointer; }
   .seed-card img { width:100%; height:100%; object-fit:cover; display:block; }
-  .seed-card:hover { filter:brightness(1.06); box-shadow:0 0 22px rgba(243,195,78,.45); }
-  .seed-cta { font-family:inherit; font-weight:bold; font-size:23px; padding:18px; width:100%; border:none;
-    border-radius:16px; background:linear-gradient(180deg,#f7d873,#e0a91d); color:#1a1206; cursor:pointer;
-    box-shadow:0 6px 0 #b8911f; }
-  .seed-cta:active { transform:translateY(2px); box-shadow:0 2px 0 #b8911f; }
+  .seed-card:hover { filter:brightness(1.06); }
+  .seed-title { margin:4px 0 0; font-size:23px; line-height:1.25; color:var(--offer-gold); }
+  .seed-price { font-size:15px; line-height:1.4; }
+  .seed-includes { list-style:none; display:flex; flex-direction:column; gap:8px; text-align:left; font-size:15px; line-height:1.45; }
+  .seed-includes li { display:flex; align-items:baseline; gap:8px; }
+  .seed-includes span { flex-shrink:0; }
+  .seed-cta { font-family:inherit; font-weight:bold; font-size:22px; line-height:1.3; padding:14px 10px; width:100%; border:none;
+    border-radius:6px; background:var(--offer-button-background); color:var(--offer-button-foreground); cursor:pointer; }
+  .seed-cta:active { transform:translateY(2px); }
+  .seed-card:focus-visible, .seed-cta:focus-visible { outline:3px solid var(--offer-gold); outline-offset:4px; }
+  .seed-guarantee { color:var(--offer-muted); font-size:12px; line-height:1.4; }
+  .offer-inclusions { margin:26px auto 8px; max-width:540px; font-size:18px; line-height:1.5; }
+  .offer-delivery { margin:8px auto; font-size:14px; line-height:1.5; color:var(--offer-muted); }
+  .offer-delivery a { color:var(--offer-gold); }
 
   /* footer */
   .site-footer { max-width:860px; margin:50px auto 0; padding:26px 18px 10px; border-top:1px solid #3a3018;
@@ -104,7 +115,7 @@ window.__metaTrack('PageView');
 
   @media (max-width:600px){
     h1 { font-size:29px; } .sub { font-size:19px; } h2 { font-size:25px; }
-    .info { font-size:18px; } .seed-cta { font-size:19px; padding:15px; } .portal { font-size:17px; }
+    .info { font-size:18px; } .seed-cta { font-size:19px; padding:14px 8px; } .portal { font-size:17px; }
     .site-footer { font-size:13px; } .foot-links { gap:12px 16px; }
   }
 </style>
@@ -298,6 +309,8 @@ window.__metaTrack('PageView');
       If you feel you are <b>NOT ready</b> to have the next <b>6 months of your life completely changed</b> — by an abundance so unusual it will seem strange to those who know you — we recommend that you <b>ignore this message of choice</b>.
     </div>
 
+    <div class="offer-inclusions">Every seed includes your Sacred Prayers guide, <b>3 free bonus guides</b> and the <b>members app</b>.</div>
+    <div class="offer-delivery">Sent by email right after payment · <span id="offer-guarantee"></span> (<a href="/refund">Refund Policy</a>)</div>
     <h2 id="chooseHead">Make your choice now</h2>
     <div class="seeds" id="seeds"></div>
 
@@ -328,14 +341,33 @@ window.__metaTrack('PageView');
     "100": "/checkout/100",
   };
   const seedImgs = { "27":"sedd-of-fath-27.jpg", "47":"seed-of-faith47.jpg", "77":"seed-of-fath-77.jpg", "100":"seed-of-faith-100.jpg" };
-  $('seeds').innerHTML = ["27","47","77","100"].map(a =>
-    '<div class="seed-block">'+
+  // Presentation only: checkout destinations and tracking stay in their existing handlers.
+  const offerGuaranteeDays = 7;
+  const seedOffers = [
+    { amount: "27", title: "Essential Blessing Kit", prayers: 50, bonusGuides: 3 },
+    { amount: "47", title: "Family & Provision Kit", prayers: 100, bonusGuides: 3 },
+    { amount: "77", title: "Restoration Kit", prayers: 150, bonusGuides: 3 },
+    { amount: "100", title: "Complete Kingdom Kit", prayers: 200, bonusGuides: 3 },
+  ];
+  $('offer-guarantee').textContent = offerGuaranteeDays + '-day money-back guarantee';
+  $('seeds').innerHTML = seedOffers.map(offer => {
+    const a = offer.amount;
+    return '<article class="seed-block">'+
       /* "checkout-btn" existe só para a UTMify: o campo "CSS" dela compara com
          classList.contains(), ou seja, espera um NOME DE CLASSE (seletor não
          funciona). É essa classe que dispara o InitiateCheckout. Não estilizar. */
-      '<button class="seed-card checkout-btn" data-amt="'+a+'"><img src="'+seedImgs[a]+'" alt="Seed of Faith $'+a+'"></button>'+
-      '<button class="seed-cta checkout-btn" data-amt="'+a+'">This is the life I choose – $'+a+'</button>'+
-    '</div>').join('');
+      '<button type="button" class="seed-card checkout-btn" data-amt="'+a+'" aria-label="Choose '+offer.title+' for $'+a+'"><img src="'+seedImgs[a]+'" alt="'+offer.title+'" loading="lazy" width="400" height="400"></button>'+
+      '<h3 class="seed-title">'+offer.title+'</h3>'+
+      '<p class="seed-price">$'+a+' · one-time payment</p>'+
+      '<ul class="seed-includes">'+
+        '<li><span aria-hidden="true">📖</span><div><b>'+offer.prayers+' Sacred Prayers</b> guide</div></li>'+
+        '<li><span aria-hidden="true">🎁</span><div>+ '+offer.bonusGuides+' free bonus guides</div></li>'+
+        '<li><span aria-hidden="true">📱</span><div>+ Members app with guided prayer audios</div></li>'+
+      '</ul>'+
+      '<button type="button" class="seed-cta checkout-btn" data-amt="'+a+'">This is the life I choose — $'+a+'</button>'+
+      '<p class="seed-guarantee">'+offerGuaranteeDays+'-day money-back guarantee</p>'+
+    '</article>';
+  }).join('');
   document.querySelectorAll('[data-amt]').forEach(b=>{
     b.onclick = ()=>{ const a=b.getAttribute('data-amt'); const link = seedLinks[a]; if(!link) return; if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'USD'}); } window.location.href = pfWithTracking(link); };
   });
