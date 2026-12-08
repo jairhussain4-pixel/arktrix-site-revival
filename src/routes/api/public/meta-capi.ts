@@ -34,6 +34,11 @@ export const Route = createFileRoute("/api/public/meta-capi")({
     handlers: {
       POST: async ({ request }) => {
         // This relay only measures browser visits/checkouts, never Whop purchases.
+        // Browsers mark beacon/fetch origin; anything not sent from our own pages is ignored.
+        const fetchSite = request.headers.get("sec-fetch-site");
+        if (fetchSite && fetchSite !== "same-origin") {
+          return new Response(null, { status: 204 });
+        }
         if (isAutomatedMetaVisitor(request.headers.get("user-agent"))) {
           return new Response(null, { status: 204 });
         }

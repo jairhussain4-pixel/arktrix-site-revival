@@ -22,3 +22,4 @@
 - [x] Verify actual prayer counts, bonus counts and seven-day guarantee; 19 focused tests passed, desktop/mobile cards and all four checkout navigations verified with UTMs and no provider calls.
 - [x] Suppress known automation in browser Meta measurement and its relay without changing purchases, pages, UTMs or campaigns.
 - [x] Verify automation suppression and normal visitor sends with mocked providers; 66 tests passed, browser verified zero automated events and normal PageView/InitiateCheckout with checkout UTMs preserved. Build OK; not published.
+- [x] Require a genuine tap/click for InitiateCheckout, defer PageView until visible, broaden bot signatures and drop non-same-origin relay calls; 150 tests and browser check passed. Not published.
