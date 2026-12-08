@@ -20,3 +20,5 @@
 - [x] Verify direct Brevo transport with simulated deliveries and regression tests; all 102 tests passed and preview build is OK. No live emails or publishing; real delivery awaits publication and a subsequent test.
 - [x] Match the offer selection cards to the supplied reference while retaining existing checkout/tracking behavior.
 - [x] Verify actual prayer counts, bonus counts and seven-day guarantee; 19 focused tests passed, desktop/mobile cards and all four checkout navigations verified with UTMs and no provider calls.
+- [x] Suppress known automation in browser Meta measurement and its relay without changing purchases, pages, UTMs or campaigns.
+- [x] Verify automation suppression and normal visitor sends with mocked providers; 66 tests passed, browser verified zero automated events and normal PageView/InitiateCheckout with checkout UTMs preserved. Build OK; not published.

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { TTP_PIXEL_ID } from "@/lib/purchase-tracking";
+import { isAutomatedMetaVisitor } from "@/lib/meta-automation";
 
 /**
  * Meta Conversions API relay.
@@ -32,6 +33,10 @@ export const Route = createFileRoute("/api/public/meta-capi")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        // This relay only measures browser visits/checkouts, never Whop purchases.
+        if (isAutomatedMetaVisitor(request.headers.get("user-agent"))) {
+          return new Response(null, { status: 204 });
+        }
         const token = process.env["META_CAPI_TOKEN"];
         if (!token || !PIXEL_ID) return new Response(null, { status: 204 });
 

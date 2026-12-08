@@ -15,3 +15,4 @@
 - Preserve string-only Meta identifiers in checkout metadata and pass them unhashed to CAPI; settle tracking independently of delivery so email failures cannot suppress attribution.
 - Send transactional Brevo email directly to the provider using the manually configured BREVO_API_KEY; it is not a connector connection key, so gateway authentication is invalid. Preserve payloads and idempotency keys when changing transport.
 - Keep offer-card contents in a presentation-only catalog in the recovered offer page, with semantic colors in its public theme stylesheet; preserve the existing checkout handlers to avoid changing payment or attribution behavior.
+- Apply shared automation detection only to browser Meta measurement and its relay, never page visibility, navigation or payment webhooks; precise signatures reduce false positives without suppressing confirmed purchases.
