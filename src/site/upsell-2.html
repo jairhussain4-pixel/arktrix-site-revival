@@ -113,7 +113,7 @@ Support: <a href="mailto:support@timetoprosperity.com">support@timetoprosperity.
 </footer>
 <script>
 /* Conteúdo aparece no pitch da VSL 2 — estilo VTurb, sem barra de avanço */
-var REVEAL_SECONDS=403;
+var REVEAL_SECONDS=85;
 var v=document.getElementById('vsl'),play=document.getElementById('play'),next=document.getElementById('next');
 function reveal(){next.style.display='block';document.getElementById('keep').style.display='none';try{localStorage.setItem('ttp_up2_seen','1')}catch(e){}}
 try{if(localStorage.getItem('ttp_up2_seen'))reveal()}catch(e){}
@@ -123,6 +123,8 @@ v.onclick=function(){if(v.paused){v.play()}else{v.pause();play.style.display='fl
 function revealLive(){if(next.style.display==='block')return;reveal();setTimeout(function(){var r=next.getBoundingClientRect();window.scrollBy({top:Math.max(0,Math.min(r.top-window.innerHeight*0.45,r.height+120)),behavior:'smooth'})},150)}
 v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS)revealLive()});
 v.addEventListener('ended',revealLive);
+/* Salvaguarda invisível: se o vídeo não avançar, a oferta aparece pelo tempo de permanência */
+setTimeout(revealLive,(REVEAL_SECONDS+10)*1000);
 document.querySelectorAll('.up-no').forEach(function(a){a.href=a.getAttribute('href')+location.search});
 document.querySelectorAll('.up-yes').forEach(function(a){a.href=a.getAttribute('href')+location.search;a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:'sanctuary_trial'})})});
 </script>
