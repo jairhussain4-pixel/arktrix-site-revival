@@ -11,13 +11,21 @@ export async function whopCheckoutUrl(tier: string, ref: string, tracking: Recor
   if (!w) return null;
   const key = process.env["WHOP_API_KEY"];
   if (!key) { console.error("Whop checkout: WHOP_API_KEY missing"); return { failed: true }; }
+  // Whop limits return URLs to 512 characters. Full attribution stays in metadata
+  // and the existing first-party persistence; only the bounded session token
+  // crosses upsell returns to preserve buyer prefill on the next offer.
+  const session = tracking["sck"];
+  const returnTracking = UPSELL_TIERS.has(tier)
+    ? (session && /^pf_[A-Za-z0-9_-]{6,120}$/.test(session) ? { sck: session } : {})
+    : tracking;
+  const redirectUrl = withCheckoutTracking(SITE + w.redirect, returnTracking);
   for (let attempt = 1; attempt <= 3; attempt++) {
     let retryable = false;
     try {
       const r = await fetchImpl("https://api.whop.com/api/v1/checkout_configurations", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ variant_id: w.plan, metadata: { ref, tier, ...tracking, ...identifiers, site: "ttp" }, redirect_url: withCheckoutTracking(SITE + w.redirect, tracking) }),
+        body: JSON.stringify({ variant_id: w.plan, metadata: { ref, tier, ...tracking, ...identifiers, site: "ttp" }, redirect_url: redirectUrl }),
       });
       if (r.ok) {
         const j = (await r.json()) as { purchase_url?: string };

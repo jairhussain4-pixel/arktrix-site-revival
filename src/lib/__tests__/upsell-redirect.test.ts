@@ -1,0 +1,43 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { whopCheckoutUrl } from "../whop-checkout";
+import { withCheckoutTracking } from "../checkout-tracking";
+
+const tracking = {
+  utm_source: "FB",
+  utm_campaign: "Campaign|52606021765757",
+  utm_content: `Creative|52606022634757::${"x".repeat(500)}::`,
+  fbclid: "x".repeat(500),
+  sck: "pf_regression123",
+};
+
+async function checkoutPayload(tier: string, values = tracking) {
+  vi.stubEnv("WHOP_API_KEY", "test-key");
+  const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ purchase_url: "https://whop.com/checkout/ch_test/" })));
+  await whopCheckoutUrl(tier, `t${tier}__FB`, values, { fbp: "fb.1.test", fbc: "fb.1.click" }, fetchMock);
+  const options = fetchMock.mock.calls[0]?.[1];
+  if (typeof options?.body !== "string") throw new Error("Missing checkout payload");
+  return JSON.parse(options.body) as { redirect_url: string; metadata: Record<string, string> };
+}
+
+describe("upsell return URL limits", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it.each([
+    ["97", "/upsell-2"], ["147", "/upsell-2"],
+    ["19", "/upsell-3"], ["347", "/members"],
+  ])("keeps tier %s return under Whop's 512-character limit and preserves attribution", async (tier, path) => {
+    const payload = await checkoutPayload(tier);
+    expect(payload.redirect_url.length).toBeLessThanOrEqual(512);
+    expect(payload.redirect_url).toBe(`https://timetoprosperity.com${path}?sck=pf_regression123`);
+    expect(payload.metadata).toMatchObject({ ...tracking, tier, site: "ttp", fbp: "fb.1.test", fbc: "fb.1.click" });
+  });
+  it.each(["27", "47", "77", "100"])("does not change front checkout %s", async (tier) => {
+    const payload = await checkoutPayload(tier);
+    expect(payload.redirect_url).toBe(withCheckoutTracking("https://timetoprosperity.com/upsell", tracking));
+  });
+  it("omits an invalid oversized session token from the upsell return without losing metadata", async () => {
+    const values = { ...tracking, sck: "x".repeat(1000) };
+    const payload = await checkoutPayload("97", values);
+    expect(payload.redirect_url).toBe("https://timetoprosperity.com/upsell-2");
+    expect(payload.metadata["sck"]).toBe(values.sck);
+  });
+});

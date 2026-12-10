@@ -17,6 +17,7 @@
 - [x] Restrict browser Pixel and browser CAPI relay to the two production hostnames, with no-op tracking elsewhere.
 - [x] Add regression coverage and run the full test suite and TypeScript check; 224 tests passed and the localhost preview sent no Meta requests. Not published.
 - [x] Replace Brevo email transport with direct provider authentication; preserve email content, recipients, idempotency and tracking.
+- [x] Shorten all four upsell checkout returns without changing front checkouts; 31 regression tests passed and all four real Whop payment forms opened without purchases.
 - [x] Verify direct Brevo transport with simulated deliveries and regression tests; all 102 tests passed and preview build is OK. No live emails or publishing; real delivery awaits publication and a subsequent test.
 - [x] Match the offer selection cards to the supplied reference while retaining existing checkout/tracking behavior.
 - [x] Verify actual prayer counts, bonus counts and seven-day guarantee; 19 focused tests passed, desktop/mobile cards and all four checkout navigations verified with UTMs and no provider calls.
