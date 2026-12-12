@@ -153,6 +153,7 @@ describe("VIP Blessing deliverables & checkout flow", () => {
     expect(served).toContain("data-funnel-tracking");
 
     // Verify in real DOM that #next, #back-members and #foot-members stay hidden until 55s pitch
+    localStorage.clear();
     document.documentElement.innerHTML = raw;
     const video = document.getElementById("vsl-video") as HTMLVideoElement & { play: () => Promise<void> };
     video.play = vi.fn().mockResolvedValue(undefined);
@@ -171,5 +172,16 @@ describe("VIP Blessing deliverables & checkout flow", () => {
     expect(next.style.display).toBe("block");
     expect(backTop.style.display).toBe("inline-flex");
     expect(backFoot.style.display).toBe("inline");
+    expect(localStorage.getItem("ttp_vip_blessing_seen")).toBe("1");
+
+    // Verify returning after seeing the video reveals checkouts immediately
+    document.documentElement.innerHTML = raw;
+    const video2 = document.getElementById("vsl-video") as HTMLVideoElement & { play: () => Promise<void> };
+    video2.play = vi.fn().mockResolvedValue(undefined);
+    for (const s of document.querySelectorAll("body script")) window.eval(s.textContent ?? "");
+    expect(document.getElementById("next")!.style.display).toBe("block");
+    expect(document.getElementById("back-members")!.style.display).toBe("inline-flex");
+    expect(document.getElementById("foot-members")!.style.display).toBe("inline");
+    localStorage.clear();
   });
 });

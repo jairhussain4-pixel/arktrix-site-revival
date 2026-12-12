@@ -280,12 +280,15 @@ window.__metaTrack('PageView');
 
   <script>
     (function(){
-      var REVEAL_SECONDS=55;
+      var REVEAL_SECONDS=55, SEEN_KEY='ttp_vip_blessing_seen';
       var v=document.getElementById('vsl-video'),btn=document.getElementById('vsl-unmute'),
           pz=document.getElementById('vsl-paused'),fill=document.getElementById('vsl-fill'),
           next=document.getElementById('next'),keep=document.getElementById('keep'),
           backTop=document.getElementById('back-members'),backFoot=document.getElementById('foot-members'),
           topbar=document.getElementById('topbar'),started=false;
+      function markSeen(){
+        try{localStorage.setItem(SEEN_KEY,'1')}catch(e){}
+      }
       function reveal(scroll){
         if(!next || next.style.display==='block') return;
         next.style.display='block';
@@ -293,6 +296,7 @@ window.__metaTrack('PageView');
         if(backTop) backTop.style.display='inline-flex';
         if(backFoot) backFoot.style.display='inline';
         if(topbar) topbar.classList.add('revealed');
+        markSeen();
         if(scroll){
           setTimeout(function(){
             var r=next.getBoundingClientRect();
@@ -300,6 +304,7 @@ window.__metaTrack('PageView');
           },150);
         }
       }
+      try{if(localStorage.getItem(SEEN_KEY)==='1')reveal(false);}catch(e){}
       try{v.play().catch(function(){});}catch(e){}
       btn.onclick=function(){
         started=true; btn.style.display='none';
@@ -322,15 +327,16 @@ window.__metaTrack('PageView');
       setInterval(function(){ if(!v.seeking) last=v.currentTime; },500);
       v.addEventListener('seeking',function(){ if(started && Math.abs(v.currentTime-last)>1.5 && v.currentTime!==0) v.currentTime=last; });
       v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
-    })();
-    document.querySelectorAll('[data-vip-tier]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var tier = btn.getAttribute('data-vip-tier');
-        var amt = Number(btn.getAttribute('data-amt'));
-        if (!tier) return;
-        if (window.__metaTrack && amt) window.__metaTrack('InitiateCheckout', { value: amt, currency: 'USD' });
-        window.location.href = window.pfWithTracking('/checkout/' + tier);
+      document.querySelectorAll('[data-vip-tier]').forEach(function (cta) {
+        cta.addEventListener('click', function () {
+          var tier = cta.getAttribute('data-vip-tier');
+          var amt = Number(cta.getAttribute('data-amt'));
+          if (!tier) return;
+          markSeen();
+          if (window.__metaTrack && amt) window.__metaTrack('InitiateCheckout', { value: amt, currency: 'USD' });
+          window.location.href = window.pfWithTracking('/checkout/' + tier);
+        });
       });
-    });
+    })();
   </script>
 </body></html>
