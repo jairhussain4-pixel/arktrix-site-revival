@@ -76,4 +76,18 @@ describe("direct Brevo email transport", () => {
     expect(sendCapiPurchase).toHaveBeenCalledTimes(1);
     expect(sendUtmifyOrder).toHaveBeenCalledTimes(1);
   });
+
+  it("sends no recovery email when a Whop payment fails (external automation owns it)", async () => {
+    const plan = WHOP_PLANS["27"];
+    if (!plan) throw new Error("Missing Starter plan");
+    const res = await post({ request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+      method: "POST",
+      body: JSON.stringify({ type: "payment.failed", data: { id: "pay_test_failure", variant_id: plan.plan,
+        customer_email: "buyer@example.test", presentment_total: { amount: 0.27, currency: "usd" },
+        substatus: "failed", decline_code: "insufficient_funds", metadata: { utm_source: "FB" } } }),
+    }) });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "recovery_disabled_external" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
