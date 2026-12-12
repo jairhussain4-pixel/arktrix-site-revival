@@ -57,8 +57,12 @@ window.__metaTrack('PageView');
   .seeds{display:grid;grid-template-columns:1fr;gap:22px;text-align:left}
   .seed-block{position:relative;background:var(--offer-card,rgba(28,23,20,.94));border:1px solid rgba(243,195,78,.28);border-radius:18px;padding:24px 22px 22px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
   .seed-block.featured{border:2px solid #f3c34e;box-shadow:0 0 36px rgba(243,195,78,.18),0 18px 44px rgba(0,0,0,.55)}
-  .seed-ribbon{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:999px;background:var(--offer-button-background,linear-gradient(180deg,#f6cf67,#e0a91d));color:var(--offer-button-foreground,#1a1206);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .seed-ribbon{display:inline-block;margin-bottom:12px;padding:4px 12px;border-radius:999px;background:var(--offer-button-background,linear-gradient(180deg,#f6cf67,#e0a91d));color:var(--offer-button-foreground,#1a1206);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
   .seed-ribbon.vip{background:linear-gradient(135deg,#fff0b8,#f3c34e,#d49820)}
+  .seed-card{display:block;width:100%;max-width:360px;margin:0 auto 16px;padding:0;border:2px solid rgba(243,195,78,.35);border-radius:16px;overflow:hidden;background:#0d0905;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:transform .18s ease,border-color .18s ease}
+  .seed-block.featured .seed-card{border-color:#f3c34e}
+  .seed-card:hover{transform:translateY(-2px);border-color:#f3c34e}
+  .seed-card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
   .seed-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
   .seed-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(24px,4vw,30px);font-weight:700;color:#fff;line-height:1.15}
   .seed-price{font-size:15px;font-weight:700;color:var(--offer-gold,#f3c34e);margin-bottom:16px}
@@ -182,6 +186,9 @@ window.__metaTrack('PageView');
     <div class="seeds">
       <!-- Plan $147 -->
       <article class="seed-block">
+        <button type="button" class="seed-card checkout-btn" data-vip-tier="vip-147" data-amt="147" aria-label="Choose The 40-Day Breakthrough Audio Sanctuary for $147">
+          <img src="/media/vip-147.jpg" alt="The 40-Day Breakthrough Audio Sanctuary" loading="lazy" width="400" height="400">
+        </button>
         <div class="seed-head">
           <h3 class="seed-title">The 40-Day Breakthrough Audio Sanctuary</h3>
         </div>
@@ -203,6 +210,9 @@ window.__metaTrack('PageView');
       <!-- Plan $197 — Most Complete -->
       <article class="seed-block featured">
         <span class="seed-ribbon">⭐ Most Complete · Best Choice</span>
+        <button type="button" class="seed-card checkout-btn" data-vip-tier="vip-197" data-amt="197" aria-label="Choose The 365-Day Royal Covenant & Family Vault for $197">
+          <img src="/media/vip-197.jpg" alt="The 365-Day Royal Covenant &amp; Family Vault" loading="lazy" width="400" height="400">
+        </button>
         <div class="seed-head">
           <h3 class="seed-title">The 365-Day Royal Covenant &amp; Family Vault</h3>
         </div>
@@ -226,6 +236,9 @@ window.__metaTrack('PageView');
       <!-- Plan $297 — VIP -->
       <article class="seed-block">
         <span class="seed-ribbon vip">👑 VIP · Inner Circle</span>
+        <button type="button" class="seed-card checkout-btn" data-vip-tier="vip-297" data-amt="297" aria-label="Choose The Inner Circle (1-Year VIP Blessing) for $297">
+          <img src="/media/vip-297.jpg" alt="The Inner Circle (1-Year VIP Blessing)" loading="lazy" width="400" height="400">
+        </button>
         <div class="seed-head">
           <h3 class="seed-title">The Inner Circle (1-Year VIP Blessing)</h3>
         </div>

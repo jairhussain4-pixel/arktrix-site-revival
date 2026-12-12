@@ -51,6 +51,10 @@ describe("VIP Blessing deliverables & checkout flow", () => {
   it("hosts the mini VSL and every PDF/MP3 under public/ within Cloudflare's 25 MiB limit", () => {
     expect(existsSync("public/media/vip-vsl.mp4")).toBe(true);
     expect(statSync("public/media/vip-vsl.mp4").size).toBeLessThan(MAX_STATIC_BYTES);
+    for (const img of ["vip-147.jpg", "vip-197.jpg", "vip-297.jpg"]) {
+      expect(existsSync(`public/media/${img}`)).toBe(true);
+      expect(statSync(`public/media/${img}`).size).toBeLessThan(MAX_STATIC_BYTES);
+    }
 
     const paths = new Set<string>();
     for (const pkg of Object.values(VIP_PACKAGES)) {
@@ -135,6 +139,9 @@ describe("VIP Blessing deliverables & checkout flow", () => {
     expect(raw).toContain("vip-147");
     expect(raw).toContain("vip-197");
     expect(raw).toContain("vip-297");
+    expect(raw).toContain("/media/vip-147.jpg");
+    expect(raw).toContain("/media/vip-197.jpg");
+    expect(raw).toContain("/media/vip-297.jpg");
     expect(raw).toContain("checkout-btn");
     expect(raw).toContain("REVEAL_SECONDS=55");
     expect(raw).toContain("Most Complete");
