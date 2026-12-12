@@ -22,6 +22,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as Upsell2RouteImport } from './routes/upsell-2'
 import { Route as Upsell3RouteImport } from './routes/upsell-3'
+import { Route as VipBlessingRouteImport } from './routes/vip-blessing'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiAdminResendTrackingRouteImport } from './routes/api/admin/resend-tracking'
 import { Route as ApiPublicCheckoutLeadRouteImport } from './routes/api/public/checkout-lead'
@@ -99,6 +100,11 @@ const Upsell2Route = Upsell2RouteImport.update({
 const Upsell3Route = Upsell3RouteImport.update({
   id: '/upsell-3',
   path: '/upsell-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VipBlessingRoute = VipBlessingRouteImport.update({
+  id: '/vip-blessing',
+  path: '/vip-blessing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutTierRoute = CheckoutTierRouteImport.update({
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
+  '/vip-blessing': typeof VipBlessingRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
+  '/vip-blessing': typeof VipBlessingRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
   '/upsell-3': typeof Upsell3Route
+  '/vip-blessing': typeof VipBlessingRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/upsell'
     | '/upsell-2'
     | '/upsell-3'
+    | '/vip-blessing'
     | '/checkout/$tier'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/upsell'
     | '/upsell-2'
     | '/upsell-3'
+    | '/vip-blessing'
     | '/checkout/$tier'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/upsell'
     | '/upsell-2'
     | '/upsell-3'
+    | '/vip-blessing'
     | '/checkout/$tier'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
@@ -354,6 +366,7 @@ export interface RootRouteChildren {
   UpsellRoute: typeof UpsellRoute
   Upsell2Route: typeof Upsell2Route
   Upsell3Route: typeof Upsell3Route
+  VipBlessingRoute: typeof VipBlessingRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiAdminResendTrackingRoute: typeof ApiAdminResendTrackingRoute
   ApiPublicCheckoutLeadRoute: typeof ApiPublicCheckoutLeadRoute
@@ -460,6 +473,13 @@ declare module '@tanstack/react-router' {
       path: '/upsell-3'
       fullPath: '/upsell-3'
       preLoaderRoute: typeof Upsell3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vip-blessing': {
+      id: '/vip-blessing'
+      path: '/vip-blessing'
+      fullPath: '/vip-blessing'
+      preLoaderRoute: typeof VipBlessingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/$tier': {
@@ -570,6 +590,7 @@ const rootRouteChildren: RootRouteChildren = {
   UpsellRoute: UpsellRoute,
   Upsell2Route: Upsell2Route,
   Upsell3Route: Upsell3Route,
+  VipBlessingRoute: VipBlessingRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiAdminResendTrackingRoute: ApiAdminResendTrackingRoute,
   ApiPublicCheckoutLeadRoute: ApiPublicCheckoutLeadRoute,

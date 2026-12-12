@@ -1,4 +1,4 @@
-import { WHOP_PLANS } from "./whop";
+import { VIP_WHOP_PLANS, whopPlanForTier } from "./whop";
 import { withCheckoutTracking } from "./checkout-tracking";
 
 const SITE = "https://timetoprosperity.com";
@@ -7,15 +7,15 @@ export type CheckoutResult = { url: string } | { failed: true } | null;
 
 /** Cria um checkout Whop com metadados; nunca recorre a um link de plano sem metadados. */
 export async function whopCheckoutUrl(tier: string, ref: string, tracking: Record<string, string>, identifiers: Record<string, string>, fetchImpl: typeof fetch = fetch, delayMs = 300): Promise<CheckoutResult> {
-  const w = WHOP_PLANS[tier];
+  const w = whopPlanForTier(tier);
   if (!w) return null;
   const key = process.env["WHOP_API_KEY"];
   if (!key) { console.error("Whop checkout: WHOP_API_KEY missing"); return { failed: true }; }
   // Whop limits return URLs to 512 characters. Full attribution stays in metadata
   // and the existing first-party persistence; only the bounded session token
-  // crosses upsell returns to preserve buyer prefill on the next offer.
+  // crosses upsell/VIP returns to keep redirect_url safely under Whop's cap.
   const session = tracking["sck"];
-  const returnTracking = UPSELL_TIERS.has(tier)
+  const returnTracking = UPSELL_TIERS.has(tier) || Object.hasOwn(VIP_WHOP_PLANS, tier)
     ? (session && /^pf_[A-Za-z0-9_-]{6,120}$/.test(session) ? { sck: session } : {})
     : tracking;
   const redirectUrl = withCheckoutTracking(SITE + w.redirect, returnTracking);

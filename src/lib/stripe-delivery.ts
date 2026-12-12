@@ -1,9 +1,11 @@
+import { VIP_EBOOKS } from "./vip-delivery";
+
 /** Pure helpers for the Stripe → e-book delivery webhook (testable, no I/O). */
 
 export const SITE_URL = "https://timetoprosperity.com";
 
 /** Amount paid (in cents) → e-book delivered. */
-export const EBOOKS: Record<number, { title: string; file: string; plan?: boolean; sanctuary?: boolean; seals?: boolean }> = {
+export const EBOOKS: Record<number, { title: string; file: string; plan?: boolean; sanctuary?: boolean; seals?: boolean; vip?: boolean }> = {
   2700: { title: "Seed of Faith — 50 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_50_Prayers_f9e871d1a599.pdf" },
   4700: { title: "Seed of Faith — 100 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_100_Prayers_7c806620bf71.pdf" },
   7700: { title: "Seed of Faith — 150 Prayers & Bible Verses", file: "/downloads/Seed_of_Faith_150_Prayers_e08e95d800db.pdf" },
@@ -15,6 +17,7 @@ export const EBOOKS: Record<number, { title: string; file: string; plan?: boolea
   // Upsell 3 — Heavenly Shield (t347): 7 Holy Seals, $47.
   34700: { title: "Heavenly Shield — The 7 Holy Seals of Divine Protection", file: "/downloads/The_7_Holy_Seals_c3f1a8e5d920.pdf", seals: true },
   14700: { title: "The 90-Day Sacred Activation Plan", file: "/downloads/The_90_Day_Sacred_Activation_Plan_a91c4e7d2b60.pdf", plan: true },
+  ...VIP_EBOOKS,
 };
 
 export function ebookForAmount(amountCents: number | null | undefined) {

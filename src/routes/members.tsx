@@ -64,10 +64,16 @@ function MembersApp({ email, onLogout }: MembersAppProps) {
   return (
     <div className="members-theme dark min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4 py-3">
           <p className="font-display text-xl font-bold text-primary">Seed of Faith</p>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="max-w-[140px] truncate">{email}</span>
+            <a
+              href="/vip-blessing"
+              className="inline-flex items-center gap-1 rounded-full bg-gold px-3 py-1 font-bold text-primary-foreground shadow-glow transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              ✨ VIP Blessing
+            </a>
+            <span className="max-w-[96px] truncate">{email}</span>
             <button type="button" onClick={onLogout} className="rounded border border-border px-2 py-1 hover:text-foreground">Sign out</button>
           </span>
         </div>
@@ -83,6 +89,16 @@ function MembersApp({ email, onLogout }: MembersAppProps) {
         )}
       </header>
       <main className="mx-auto max-w-md px-4 pb-28 pt-5">
+        <a
+          href="/vip-blessing"
+          className="mb-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-primary bg-gold px-4 py-3.5 text-primary-foreground shadow-glow transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-widest opacity-80">Private Member Access</p>
+            <p className="font-display text-xl font-bold leading-tight">✨ VIP Blessing</p>
+          </div>
+          <span className="rounded-full bg-primary-foreground/15 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider">Open &rarr;</span>
+        </a>
         <div hidden={tab !== "home"}><HomeTab onOpenCounsel={() => setTab("counsel")} /></div>
         <div hidden={tab !== "counsel"}><CounselTab /></div>
         <div hidden={tab !== "audio"}><AudioTab /></div>

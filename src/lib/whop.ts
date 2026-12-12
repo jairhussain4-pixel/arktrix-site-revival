@@ -18,8 +18,25 @@ export const WHOP_PLANS: Record<string, { plan: string; redirect: string }> = {
   "347": { plan: "plan_1ArwmiwXk9uAo", redirect: "/members" },
 };
 
+/** VIP Blessing plans offered inside /members (non-colliding tier keys 1147/1197/1297). */
+export const VIP_WHOP_PLANS: Record<string, { plan: string; redirect: string }> = {
+  "1147": { plan: "plan_9k9neLyKigznZ", redirect: "/members" },
+  "1197": { plan: "plan_H22jsHm2Lym3z", redirect: "/members" },
+  "1297": { plan: "plan_1F3JsnhP74RYA", redirect: "/members" },
+};
+
+export function whopPlanForTier(tier: string): { plan: string; redirect: string } | undefined {
+  return WHOP_PLANS[tier] ?? VIP_WHOP_PLANS[tier];
+}
+
 /** Slug pública do botão → tier interno. */
-export const SLUG_TIERS: Record<string, string> = { sanctuary: "19", seals: "347" };
+export const SLUG_TIERS: Record<string, string> = {
+  sanctuary: "19",
+  seals: "347",
+  "vip-147": "1147",
+  "vip-197": "1197",
+  "vip-297": "1297",
+};
 
 /** Decoding only: never use these sister-site plans to create this site's checkouts. */
 export const WHOP_PLAN_ALIASES: Readonly<Record<string, number>> = {};
@@ -28,6 +45,7 @@ export const WHOP_PLAN_ALIASES: Readonly<Record<string, number>> = {};
 export function tierFromPlan(planId: string | null | undefined): number | null {
   if (!planId) return null;
   for (const [tier, v] of Object.entries(WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
+  for (const [tier, v] of Object.entries(VIP_WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 

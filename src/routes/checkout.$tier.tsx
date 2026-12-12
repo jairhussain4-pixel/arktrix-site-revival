@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SLUG_TIERS, WHOP_PLANS } from "@/lib/whop";
+import { SLUG_TIERS, whopPlanForTier } from "@/lib/whop";
 import { checkoutMetaIdentifiers, requestTrackingParams, trackingValues } from "@/lib/checkout-tracking";
 import { buyerEmailForSession, checkoutRetryResponse, UPSELL_TIERS, whopCheckoutUrl, withPrefilledEmail } from "@/lib/whop-checkout";
 
@@ -10,7 +10,13 @@ import { buyerEmailForSession, checkoutRetryResponse, UPSELL_TIERS, whopCheckout
  * sem enviar o endereço da oferta (Referrer-Policy: no-referrer).
  */
 /** Slug → etiqueta numérica no client_reference_id (o webhook só lê números). */
-const TAGS: Record<string, string> = { sanctuary: "19", seals: "347" };
+const TAGS: Record<string, string> = {
+  sanctuary: "19",
+  seals: "347",
+  "vip-147": "1147",
+  "vip-197": "1197",
+  "vip-297": "1297",
+};
 
 const STRIPE_LINKS: Record<string, string> = {
   // Vazio: links antigos removidos até haver novos checkouts.
@@ -23,7 +29,7 @@ export const Route = createFileRoute("/checkout/$tier")({
       GET: async ({ request, params }) => {
         const base = STRIPE_LINKS[params.tier];
         const whopTierKey = SLUG_TIERS[params.tier] ?? params.tier;
-        if (!base && !WHOP_PLANS[whopTierKey]) return new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout coming soon</title></head><body style="font-family:Georgia,serif;text-align:center;padding:48px 16px"><h1>Checkout coming soon</h1><p>This offer will be available again shortly.</p></body></html>`, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+        if (!base && !whopPlanForTier(whopTierKey)) return new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout coming soon</title></head><body style="font-family:Georgia,serif;text-align:center;padding:48px 16px"><h1>Checkout coming soon</h1><p>This offer will be available again shortly.</p></body></html>`, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
         // client_reference_id compacto (padrão UTMify): t<tier>__source__medium__campaign__content__term
         // Stripe só aceita [A-Za-z0-9_-] e no máximo 200 caracteres — as 5 UTMs cabem sempre.
         const q = requestTrackingParams(request);
