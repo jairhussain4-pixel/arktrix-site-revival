@@ -166,55 +166,6 @@ window.__metaTrack('PageView');
       </div>
     </div>
 
-    <script>
-    (function(){
-      var REVEAL_SECONDS=55;
-      var v=document.getElementById('vsl-video'),btn=document.getElementById('vsl-unmute'),
-          pz=document.getElementById('vsl-paused'),fill=document.getElementById('vsl-fill'),
-          next=document.getElementById('next'),keep=document.getElementById('keep'),
-          backTop=document.getElementById('back-members'),backFoot=document.getElementById('foot-members'),
-          topbar=document.getElementById('topbar'),started=false;
-      function reveal(scroll){
-        if(next && next.style.display==='block') return;
-        if(next) next.style.display='block';
-        if(keep) keep.style.display='none';
-        if(backTop) backTop.style.display='inline-flex';
-        if(backFoot) backFoot.style.display='inline';
-        if(topbar) topbar.classList.add('revealed');
-        try{localStorage.setItem('ttp_vip_seen','1')}catch(e){}
-        if(scroll && next){
-          setTimeout(function(){
-            var r=next.getBoundingClientRect();
-            window.scrollBy({top:Math.max(0,Math.min(r.top-window.innerHeight*0.35,r.height+120)),behavior:'smooth'});
-          },150);
-        }
-      }
-      try{if(localStorage.getItem('ttp_vip_seen'))reveal(false);}catch(e){}
-      v.play().catch(function(){});
-      btn.onclick=function(){
-        started=true; btn.style.display='none';
-        v.muted=false; v.currentTime=0; v.play().catch(function(){});
-        if(window.__metaTrack) window.__metaTrack('ViewContent',{content_name:'VIP Blessing Mini VSL'});
-      };
-      v.onclick=function(){
-        if(!started){ btn.click(); return; }
-        if(v.paused){ v.play(); } else { v.pause(); }
-      };
-      v.onplay=function(){ pz.style.display='none'; };
-      v.onpause=function(){ if(started && !v.ended) pz.style.display='flex'; };
-      v.ontimeupdate=function(){
-        if(v.duration) fill.style.width=(Math.pow(v.currentTime/v.duration,0.5)*100)+'%';
-        if(v.currentTime>=REVEAL_SECONDS) reveal(true);
-      };
-      v.addEventListener('ended',function(){ reveal(true); });
-      setTimeout(function(){ reveal(true); },(REVEAL_SECONDS+10)*1000);
-      var last=0;
-      setInterval(function(){ if(!v.seeking) last=v.currentTime; },500);
-      v.addEventListener('seeking',function(){ if(started && Math.abs(v.currentTime-last)>1.5 && v.currentTime!==0) v.currentTime=last; });
-      v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
-    })();
-    </script>
-
     <p class="keep-note" id="keep">Keep watching — your 3 private paths will appear below in a moment.</p>
 
     <div id="next">
@@ -315,6 +266,50 @@ window.__metaTrack('PageView');
   </div>
 
   <script>
+    (function(){
+      var REVEAL_SECONDS=55;
+      var v=document.getElementById('vsl-video'),btn=document.getElementById('vsl-unmute'),
+          pz=document.getElementById('vsl-paused'),fill=document.getElementById('vsl-fill'),
+          next=document.getElementById('next'),keep=document.getElementById('keep'),
+          backTop=document.getElementById('back-members'),backFoot=document.getElementById('foot-members'),
+          topbar=document.getElementById('topbar'),started=false;
+      function reveal(scroll){
+        if(!next || next.style.display==='block') return;
+        next.style.display='block';
+        if(keep) keep.style.display='none';
+        if(backTop) backTop.style.display='inline-flex';
+        if(backFoot) backFoot.style.display='inline';
+        if(topbar) topbar.classList.add('revealed');
+        if(scroll){
+          setTimeout(function(){
+            var r=next.getBoundingClientRect();
+            window.scrollBy({top:Math.max(0,Math.min(r.top-window.innerHeight*0.35,r.height+120)),behavior:'smooth'});
+          },150);
+        }
+      }
+      try{v.play().catch(function(){});}catch(e){}
+      btn.onclick=function(){
+        started=true; btn.style.display='none';
+        v.muted=false; v.currentTime=0; try{v.play().catch(function(){});}catch(e){}
+        if(window.__metaTrack) window.__metaTrack('ViewContent',{content_name:'VIP Blessing Mini VSL'});
+      };
+      v.onclick=function(){
+        if(!started){ btn.click(); return; }
+        if(v.paused){ v.play(); } else { v.pause(); }
+      };
+      v.onplay=function(){ pz.style.display='none'; };
+      v.onpause=function(){ if(started && !v.ended) pz.style.display='flex'; };
+      v.addEventListener('timeupdate',function(){
+        if(v.duration) fill.style.width=(Math.pow(v.currentTime/v.duration,0.5)*100)+'%';
+        if(v.currentTime>=REVEAL_SECONDS) reveal(true);
+      });
+      v.addEventListener('ended',function(){ reveal(true); });
+      setTimeout(function(){ reveal(true); },(REVEAL_SECONDS+10)*1000);
+      var last=0;
+      setInterval(function(){ if(!v.seeking) last=v.currentTime; },500);
+      v.addEventListener('seeking',function(){ if(started && Math.abs(v.currentTime-last)>1.5 && v.currentTime!==0) v.currentTime=last; });
+      v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    })();
     document.querySelectorAll('[data-vip-tier]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var tier = btn.getAttribute('data-vip-tier');

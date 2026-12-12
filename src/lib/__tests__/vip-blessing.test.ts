@@ -144,5 +144,25 @@ describe("VIP Blessing deliverables & checkout flow", () => {
     const served = await htmlResponse(raw).text();
     expect(served).toContain("data-meta-automation");
     expect(served).toContain("data-funnel-tracking");
+
+    // Verify in real DOM that #next, #back-members and #foot-members stay hidden until 55s pitch
+    document.documentElement.innerHTML = raw;
+    const video = document.getElementById("vsl-video") as HTMLVideoElement & { play: () => Promise<void> };
+    video.play = vi.fn().mockResolvedValue(undefined);
+    const scripts = [...document.querySelectorAll("body script")];
+    for (const s of scripts) window.eval(s.textContent ?? "");
+
+    const next = document.getElementById("next")!;
+    const backTop = document.getElementById("back-members")!;
+    const backFoot = document.getElementById("foot-members")!;
+    expect(next.style.display).not.toBe("block");
+    expect(backTop.style.display).toBe("none");
+    expect(backFoot.style.display).toBe("none");
+
+    Object.defineProperty(video, "currentTime", { value: 55, configurable: true });
+    video.dispatchEvent(new Event("timeupdate"));
+    expect(next.style.display).toBe("block");
+    expect(backTop.style.display).toBe("inline-flex");
+    expect(backFoot.style.display).toBe("inline");
   });
 });
