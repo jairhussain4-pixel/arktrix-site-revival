@@ -26,7 +26,8 @@ window.__metaTrack('PageView');
   body{min-height:100vh;color:var(--offer-foreground,#f7efe1);background:#130c06 url('/background.jpg') center/cover fixed no-repeat;font-family:Manrope,system-ui,-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
   body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at top,rgba(35,23,11,.84),rgba(14,10,6,.96));z-index:-1}
   .wrap{max-width:760px;margin:0 auto;padding:24px 18px 64px;text-align:center}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .topbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+  .topbar.revealed{justify-content:space-between}
   .back-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(243,195,78,.35);background:rgba(28,20,11,.78);color:var(--offer-gold,#f3c34e);font-size:13px;font-weight:700;text-decoration:none}
   .back-link:hover{border-color:#f3c34e}
   .vip-tag{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(243,195,78,.14);border:1px solid rgba(243,195,78,.45);color:var(--offer-gold,#f3c34e);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
@@ -143,8 +144,8 @@ window.__metaTrack('PageView');
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <a href="/members" class="back-link">&larr; Back to Members Area</a>
+    <div class="topbar" id="topbar">
+      <a href="/members" id="back-members" class="back-link" style="display:none">&larr; Back to Members Area</a>
       <span class="vip-tag">✨ Private Member Blessing</span>
     </div>
 
@@ -170,11 +171,16 @@ window.__metaTrack('PageView');
       var REVEAL_SECONDS=55;
       var v=document.getElementById('vsl-video'),btn=document.getElementById('vsl-unmute'),
           pz=document.getElementById('vsl-paused'),fill=document.getElementById('vsl-fill'),
-          next=document.getElementById('next'),keep=document.getElementById('keep'),started=false;
+          next=document.getElementById('next'),keep=document.getElementById('keep'),
+          backTop=document.getElementById('back-members'),backFoot=document.getElementById('foot-members'),
+          topbar=document.getElementById('topbar'),started=false;
       function reveal(scroll){
         if(next && next.style.display==='block') return;
         if(next) next.style.display='block';
         if(keep) keep.style.display='none';
+        if(backTop) backTop.style.display='inline-flex';
+        if(backFoot) backFoot.style.display='inline';
+        if(topbar) topbar.classList.add('revealed');
         try{localStorage.setItem('ttp_vip_seen','1')}catch(e){}
         if(scroll && next){
           setTimeout(function(){
@@ -197,12 +203,11 @@ window.__metaTrack('PageView');
       v.onplay=function(){ pz.style.display='none'; };
       v.onpause=function(){ if(started && !v.ended) pz.style.display='flex'; };
       v.ontimeupdate=function(){
-        if(!v.duration) return;
-        fill.style.width=(Math.pow(v.currentTime/v.duration,0.5)*100)+'%';
-        if(started && v.currentTime>=REVEAL_SECONDS) reveal(true);
+        if(v.duration) fill.style.width=(Math.pow(v.currentTime/v.duration,0.5)*100)+'%';
+        if(v.currentTime>=REVEAL_SECONDS) reveal(true);
       };
       v.addEventListener('ended',function(){ reveal(true); });
-      setTimeout(function(){ reveal(false); },(REVEAL_SECONDS+25)*1000);
+      setTimeout(function(){ reveal(true); },(REVEAL_SECONDS+10)*1000);
       var last=0;
       setInterval(function(){ if(!v.seeking) last=v.currentTime; },500);
       v.addEventListener('seeking',function(){ if(started && Math.abs(v.currentTime-last)>1.5 && v.currentTime!==0) v.currentTime=last; });
@@ -295,7 +300,7 @@ window.__metaTrack('PageView');
 
     <footer class="site-footer">
       <div class="foot-links">
-        <a href="/members">Members Area</a>
+        <a href="/members" id="foot-members" style="display:none">Members Area</a>
         <a href="/terms">Terms of Use</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="/refund">Refund Policy</a>

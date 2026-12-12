@@ -138,6 +138,8 @@ describe("VIP Blessing deliverables & checkout flow", () => {
     expect(raw).toContain("checkout-btn");
     expect(raw).toContain("REVEAL_SECONDS=55");
     expect(raw).toContain("Most Complete");
+    expect(raw).toContain('id="back-members" class="back-link" style="display:none"');
+    expect(raw).toContain("if(v.currentTime>=REVEAL_SECONDS) reveal(true);");
 
     const served = await htmlResponse(raw).text();
     expect(served).toContain("data-meta-automation");
