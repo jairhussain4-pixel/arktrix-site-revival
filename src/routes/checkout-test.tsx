@@ -4,6 +4,13 @@ import { loadWhop } from "@whop/elements";
 import { WhopElements, Checkout, CheckoutElement, type CheckoutPaymentCompletion, type CheckoutSetupCompletion, type CheckoutWaitlistCompletion } from "@whop/elements-react";
 import { Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { TTP_PIXEL_ID } from "@/lib/purchase-tracking";
+import { getCheckoutCurrency } from "@/lib/currency-fx.functions";
+import {
+  formatBumpPrice,
+  inferCurrencyFromIntl,
+  resolveDisplayCurrency,
+  type SupportedCurrency,
+} from "@/lib/currency-fx";
 import {
   FRONT_TIERS,
   ORDER_BUMPS,
@@ -24,6 +31,7 @@ export const Route = createFileRoute("/checkout-test")({
     tier: normalizeTier(search["tier"]),
     status: typeof search["status"] === "string" ? search["status"] : undefined,
   }),
+  loader: () => getCheckoutCurrency(),
   head: () => ({
     meta: [
       { title: "Secure Checkout — Time to Prosperity" },
@@ -92,17 +100,27 @@ function CheckoutSkeleton() {
 
 function CheckoutTestPage() {
   const { tier: selectedTier, status: redirectStatus } = Route.useSearch();
+  const loaderData = Route.useLoaderData();
 
   const [bump1, setBump1] = useState(false);
   const [bump2, setBump2] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(true);
+  const [displayCurrency, setDisplayCurrency] = useState<{ currency: SupportedCurrency; rate: number }>({
+    currency: loaderData?.currency ?? "USD",
+    rate: loaderData?.rate ?? 1,
+  });
   const firedPaymentsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     setHydrated(true);
     ensureMetaPixel();
-  }, []);
+    if (!loaderData?.fromHeader) {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const inferred = inferCurrencyFromIntl(navigator.language, tz);
+      setDisplayCurrency(resolveDisplayCurrency(inferred, loaderData?.rates ?? { USD: 1 }));
+    }
+  }, [loaderData]);
 
   const trackingParams = useMemo(() => {
     if (typeof window === "undefined") return {};
@@ -175,47 +193,13 @@ function CheckoutTestPage() {
           </div>
         )}
 
-        {/* Order Summary Header */}
-        <section
-          aria-label="Order summary"
-          className="mb-5 rounded-2xl border border-amber-400/35 bg-[#172038] p-4 shadow-glow sm:p-5"
-        >
-          <div className="flex items-center justify-between border-b border-amber-400/20 pb-3">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-amber-300/80">Order Summary</p>
-              <p className="font-display text-xl font-bold text-white">{frontSpec.title}</p>
-            </div>
-            <p className="text-lg font-extrabold tabular-nums text-amber-300">${frontSpec.price}.00</p>
-          </div>
-
-          {(bump1 || bump2) && (
-            <ul className="space-y-2 border-b border-amber-400/20 py-3 text-sm">
-              {bump1 && (
-                <li className="flex items-center justify-between text-amber-100">
-                  <span>+ Chains Broken &amp; Still Waters</span>
-                  <span className="font-bold tabular-nums text-amber-300">$17.00</span>
-                </li>
-              )}
-              {bump2 && (
-                <li className="flex items-center justify-between text-amber-100">
-                  <span>+ Restored Hearts</span>
-                  <span className="font-bold tabular-nums text-amber-300">$14.00</span>
-                </li>
-              )}
-            </ul>
-          )}
-
-          <div className="flex items-center justify-between pt-3">
-            <span className="text-sm font-bold uppercase tracking-wider text-amber-100/90">Total Due Today</span>
-            <span className="font-display text-3xl font-bold tabular-nums text-amber-300">${totalUsd}.00</span>
-          </div>
-        </section>
-
         {/* Order Bumps */}
         <section aria-label="One-time order bumps" className="mb-5 space-y-3.5">
           {ORDER_BUMPS.map((bump, idx) => {
             const checked = idx === 0 ? bump1 : bump2;
             const onToggle = idx === 0 ? toggleBump1 : toggleBump2;
+            const formattedPrice = formatBumpPrice(bump.price, displayCurrency.currency, displayCurrency.rate);
+            const formattedOriginal = formatBumpPrice(bump.originalPrice, displayCurrency.currency, displayCurrency.rate);
             return (
               <label
                 key={bump.id}
@@ -230,8 +214,8 @@ function CheckoutTestPage() {
                     {bump.badge}
                   </span>
                   <span className="text-xs font-semibold text-stone-500">
-                    Reg. <s className="text-stone-400">${bump.originalPrice}</s>{" "}
-                    <strong className="text-sm font-extrabold text-amber-800">${bump.price}</strong>
+                    Reg. <s className="text-stone-400">{formattedOriginal}</s>{" "}
+                    <strong className="text-sm font-extrabold text-amber-800">+{formattedPrice}</strong>
                   </span>
                 </div>
 
@@ -254,13 +238,20 @@ function CheckoutTestPage() {
                     {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                   </span>
                   <div>
-                    <p className="text-sm font-extrabold leading-snug text-[#1a1206] sm:text-base">{bump.title}</p>
+                    <p className="text-sm font-extrabold leading-snug text-[#1a1206] sm:text-base">
+                      Yes! Add {bump.name} — Only {formattedPrice}
+                    </p>
                     <p className="mt-1 text-xs leading-relaxed text-stone-700 sm:text-sm">{bump.copy}</p>
                   </div>
                 </div>
               </label>
             );
           })}
+          {displayCurrency.currency !== "USD" && (
+            <p className="text-center text-xs text-amber-100/65">
+              Prices shown in your local currency — exact total confirmed in checkout below.
+            </p>
+          )}
         </section>
 
         {/* Whop Embedded Checkout Element */}

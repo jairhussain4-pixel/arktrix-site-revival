@@ -43,14 +43,29 @@ vi.mock("@whop/elements-react", () => ({
   CheckoutElement: () => <div data-testid="whop-checkout-element" />,
 }));
 
+const mockLoaderData: {
+  country: string | null;
+  currency: "USD" | "EUR" | "GBP" | "CAD" | "AUD" | "BRL";
+  rate: number;
+  rates: Record<string, number>;
+  fromHeader: boolean;
+} = {
+  country: "US",
+  currency: "USD",
+  rate: 1,
+  rates: { USD: 1, EUR: 0.92, GBP: 0.79, BRL: 5.8 },
+  fromHeader: true,
+};
+
 vi.mock("@tanstack/react-router", async () => {
   const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
-    createFileRoute: () => (opts: { component?: unknown; validateSearch?: unknown; head?: unknown; server?: unknown }) => ({
+    createFileRoute: () => (opts: { component?: unknown; validateSearch?: unknown; loader?: unknown; head?: unknown; server?: unknown }) => ({
       ...opts,
       options: opts,
       useSearch: () => ({ tier: "core", status: undefined }),
+      useLoaderData: () => mockLoaderData,
     }),
     useNavigate: () => vi.fn(),
   };
@@ -141,7 +156,12 @@ describe("/checkout-test UI interaction and Meta Purchase pixel", () => {
     vi.restoreAllMocks();
   });
 
-  it("toggles bumps cleanly, updates live total, remounts Checkout, and tracks Purchase on payment completion", async () => {
+  it("toggles bumps cleanly, omits Order Summary, and tracks USD Purchase on completion", async () => {
+    mockLoaderData.country = "US";
+    mockLoaderData.currency = "USD";
+    mockLoaderData.rate = 1;
+    mockLoaderData.fromHeader = true;
+
     const fbq = vi.fn();
     window.fbq = fbq;
     const { Route } = await import("@/routes/checkout-test");
@@ -150,23 +170,23 @@ describe("/checkout-test UI interaction and Meta Purchase pixel", () => {
 
     expect(screen.queryByText(/Test Mode/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: /Select front-end tier/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /Order summary/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Prices shown in your local currency/i)).not.toBeInTheDocument();
 
     const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
     fireEvent.click(screen.getByRole("button", { name: /Back/i }));
     expect(backSpy).toHaveBeenCalledTimes(1);
 
-    expect(screen.getByText("$47.00", { selector: ".text-3xl" })).toBeInTheDocument();
+    expect(screen.getByText(/Yes! Add Chains Broken & Still Waters — Only \$17/)).toBeInTheDocument();
     expect(checkoutMounts.at(-1)?.items).toEqual([{ plan: "plan_CJZVd9Ig6KuKC", quantity: 1 }]);
 
     fireEvent.click(screen.getByLabelText("Yes! Add Chains Broken & Still Waters — Only $17"));
-    expect(screen.getByText("$64.00")).toBeInTheDocument();
     expect(checkoutMounts.at(-1)?.items).toEqual([
       { plan: "plan_CJZVd9Ig6KuKC", quantity: 1 },
       { plan: "plan_20cuxZeECnzSu", quantity: 1 },
     ]);
 
     fireEvent.click(screen.getByLabelText("Yes! Add Restored Hearts — Only $14"));
-    expect(screen.getByText("$78.00")).toBeInTheDocument();
     expect(checkoutMounts.at(-1)?.items).toEqual([
       { plan: "plan_CJZVd9Ig6KuKC", quantity: 1 },
       { plan: "plan_20cuxZeECnzSu", quantity: 1 },
@@ -179,5 +199,27 @@ describe("/checkout-test UI interaction and Meta Purchase pixel", () => {
 
     onComplete?.({ result: "payment", sessionId: "chs_1", paymentId: "pay_combo_1" });
     expect(fbq).toHaveBeenCalledWith("track", "Purchase", { value: 78, currency: "USD" }, { eventID: "purchase_pay_combo_1" });
+  });
+
+  it("displays localized bump currency and disclaimer for non-US visitors while still tracking USD", async () => {
+    mockLoaderData.country = "PT";
+    mockLoaderData.currency = "EUR";
+    mockLoaderData.rate = 0.92;
+    mockLoaderData.fromHeader = true;
+
+    const fbq = vi.fn();
+    window.fbq = fbq;
+    const { Route } = await import("@/routes/checkout-test");
+    const Comp = (Route as unknown as { component: () => ReactNode }).component;
+    render(<Comp />);
+
+    expect(screen.getByText(/Only €15\.64/)).toBeInTheDocument();
+    expect(screen.getByText(/Only €12\.88/)).toBeInTheDocument();
+    expect(screen.getByText("Prices shown in your local currency — exact total confirmed in checkout below.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Yes! Add Chains Broken & Still Waters — Only $17"));
+    const onComplete = checkoutMounts.at(-1)?.onComplete;
+    onComplete?.({ result: "payment", sessionId: "chs_eu", paymentId: "pay_eu_1" });
+    expect(fbq).toHaveBeenCalledWith("track", "Purchase", { value: 64, currency: "USD" }, { eventID: "purchase_pay_eu_1" });
   });
 });

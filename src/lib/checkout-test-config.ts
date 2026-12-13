@@ -13,6 +13,7 @@ export interface FrontTierSpec {
 
 export interface OrderBumpSpec {
   id: "chains_broken" | "restored_hearts";
+  name: string;
   badge: string;
   title: string;
   originalPrice: number;
@@ -60,6 +61,7 @@ export const FRONT_TIERS: Record<FrontTierKey, FrontTierSpec> = {
 export const ORDER_BUMPS: readonly [OrderBumpSpec, OrderBumpSpec] = [
   {
     id: "chains_broken",
+    name: "Chains Broken & Still Waters",
     badge: "MOST POPULAR · ONE-TIME ADD-ON",
     title: "Yes! Add Chains Broken & Still Waters — Only $17",
     originalPrice: 47,
@@ -70,6 +72,7 @@ export const ORDER_BUMPS: readonly [OrderBumpSpec, OrderBumpSpec] = [
   },
   {
     id: "restored_hearts",
+    name: "Restored Hearts",
     badge: "FAMILY BLESSING · ONE-TIME ADD-ON",
     title: "Yes! Add Restored Hearts — Only $14",
     originalPrice: 37,
