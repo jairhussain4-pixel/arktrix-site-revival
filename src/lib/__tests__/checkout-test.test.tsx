@@ -148,6 +148,13 @@ describe("/checkout-test UI interaction and Meta Purchase pixel", () => {
     const Comp = (Route as unknown as { component: () => ReactNode }).component;
     render(<Comp />);
 
+    expect(screen.queryByText(/Test Mode/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: /Select front-end tier/i })).not.toBeInTheDocument();
+
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    fireEvent.click(screen.getByRole("button", { name: /Back/i }));
+    expect(backSpy).toHaveBeenCalledTimes(1);
+
     expect(screen.getByText("$47.00", { selector: ".text-3xl" })).toBeInTheDocument();
     expect(checkoutMounts.at(-1)?.items).toEqual([{ plan: "plan_CJZVd9Ig6KuKC", quantity: 1 }]);
 
