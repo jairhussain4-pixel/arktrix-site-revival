@@ -19,6 +19,8 @@ export interface OrderBumpSpec {
   originalPrice: number;
   price: number;
   planId: string;
+  imageUrl: string;
+  imageAlt: string;
   copy: string;
   metadataKey: "bump_chains_broken" | "bump_restored_hearts";
 }
@@ -67,6 +69,8 @@ export const ORDER_BUMPS: readonly [OrderBumpSpec, OrderBumpSpec] = [
     originalPrice: 47,
     price: 17,
     planId: "plan_20cuxZeECnzSu",
+    imageUrl: "/images/order-bump-chains-broken.jpg",
+    imageAlt: "Jesus breaking golden chains over still waters",
     copy: "Release financial pressure and anxious nights with 5 guided healing & deliverance audio prayers (including 528Hz & 888Hz restorative tracks) + the 14-Day Prayer Guide PDF. Instant access.",
     metadataKey: "bump_chains_broken",
   },
@@ -78,6 +82,8 @@ export const ORDER_BUMPS: readonly [OrderBumpSpec, OrderBumpSpec] = [
     originalPrice: 37,
     price: 14,
     planId: "plan_4yf0C7IemOyfS",
+    imageUrl: "/images/order-bump-restored-hearts.jpg",
+    imageAlt: "Jesus with golden bridge and reconciled family",
     copy: "Invite peace, forgiveness, and reconciliation back into your home with 4 guided family & marriage restoration audio prayers + 21 Prayers for Family Reconciliation PDF. Instant access.",
     metadataKey: "bump_restored_hearts",
   },

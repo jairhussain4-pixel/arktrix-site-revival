@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadWhop } from "@whop/elements";
 import { WhopElements, Checkout, CheckoutElement, type CheckoutPaymentCompletion, type CheckoutSetupCompletion, type CheckoutWaitlistCompletion } from "@whop/elements-react";
-import { Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { OrderBumpCard } from "@/components/OrderBumpCard";
 import { TTP_PIXEL_ID } from "@/lib/purchase-tracking";
 import { getCheckoutCurrency } from "@/lib/currency-fx.functions";
 import {
@@ -201,50 +202,14 @@ function CheckoutTestPage() {
             const formattedPrice = formatBumpPrice(bump.price, displayCurrency.currency, displayCurrency.rate);
             const formattedOriginal = formatBumpPrice(bump.originalPrice, displayCurrency.currency, displayCurrency.rate);
             return (
-              <label
+              <OrderBumpCard
                 key={bump.id}
-                className={
-                  checked
-                    ? "block cursor-pointer rounded-2xl border-2 border-dashed border-[#f3c34e] bg-[#fbf7ee] p-4 text-[#1d140a] shadow-[0_0_24px_rgba(243,195,78,0.28)] transition-all"
-                    : "block cursor-pointer rounded-2xl border-2 border-dashed border-amber-400/50 bg-[#fdfaf2] p-4 text-[#1d140a] transition-all hover:border-[#f3c34e]"
-                }
-              >
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="inline-block rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-amber-900">
-                    {bump.badge}
-                  </span>
-                  <span className="text-xs font-semibold text-stone-500">
-                    Reg. <s className="text-stone-400">{formattedOriginal}</s>{" "}
-                    <strong className="text-sm font-extrabold text-amber-800">+{formattedPrice}</strong>
-                  </span>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={onToggle}
-                    className="sr-only"
-                    aria-label={bump.title}
-                  />
-                  <span
-                    aria-hidden
-                    className={
-                      checked
-                        ? "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-amber-700 bg-amber-600 text-white"
-                        : "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-amber-700/60 bg-white"
-                    }
-                  >
-                    {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                  </span>
-                  <div>
-                    <p className="text-sm font-extrabold leading-snug text-[#1a1206] sm:text-base">
-                      Yes! Add {bump.name} — Only {formattedPrice}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-stone-700 sm:text-sm">{bump.copy}</p>
-                  </div>
-                </div>
-              </label>
+                bump={bump}
+                checked={checked}
+                formattedPrice={formattedPrice}
+                formattedOriginal={formattedOriginal}
+                onToggle={onToggle}
+              />
             );
           })}
           {displayCurrency.currency !== "USD" && (

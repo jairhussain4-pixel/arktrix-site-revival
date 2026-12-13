@@ -177,7 +177,18 @@ describe("/checkout-test UI interaction and Meta Purchase pixel", () => {
     fireEvent.click(screen.getByRole("button", { name: /Back/i }));
     expect(backSpy).toHaveBeenCalledTimes(1);
 
-    expect(screen.getByText(/Yes! Add Chains Broken & Still Waters — Only \$17/)).toBeInTheDocument();
+    expect(screen.getByText(/Yes! Add Chains Broken & Still Waters/)).toBeInTheDocument();
+    expect(screen.getByText("Only $17")).toBeInTheDocument();
+    const chainsImg = screen.getByRole("img", { name: /Chains Broken|breaking golden chains/i });
+    expect(chainsImg).toHaveAttribute("src", "/images/order-bump-chains-broken.jpg");
+    expect(chainsImg.className).toContain("h-14 w-14");
+    expect(chainsImg.className).toContain("sm:h-16 sm:w-16");
+
+    const heartsImg = screen.getByRole("img", { name: /reconciled family/i });
+    expect(heartsImg).toHaveAttribute("src", "/images/order-bump-restored-hearts.jpg");
+    expect(heartsImg.className).toContain("h-14 w-14");
+    expect(heartsImg.className).toContain("sm:h-16 sm:w-16");
+
     expect(checkoutMounts.at(-1)?.items).toEqual([{ plan: "plan_CJZVd9Ig6KuKC", quantity: 1 }]);
 
     fireEvent.click(screen.getByLabelText("Yes! Add Chains Broken & Still Waters — Only $17"));
