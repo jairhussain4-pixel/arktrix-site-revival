@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount, withOrderBumpsEmailHtml, type OrderBumpDelivery } from "@/lib/stripe-delivery";
 import { vipEmailForTier } from "@/lib/vip-delivery";
+import { orderBumpFiles } from "@/lib/order-bump-delivery";
 import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml, RECOVERY_SUBJECT } from "@/lib/payment-recovery";
 import { tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { FRONT_TIERS, ORDER_BUMPS, normalizeTier } from "@/lib/checkout-test-config";
@@ -197,7 +198,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const url = SITE_URL + ebook.file;
         const vipEmail = ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL) : null;
         const bumps = paymentOrderBumps(p);
-        const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy }));
+        const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy, files: orderBumpFiles(b.id) }));
         const subject = vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
         const baseHtml = vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
         const htmlContent = vipEmail ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);

@@ -1,4 +1,5 @@
 import { VIP_EBOOKS } from "./vip-delivery";
+import type { OrderBumpFile } from "./order-bump-delivery";
 
 /** Pure helpers for the Stripe → e-book delivery webhook (testable, no I/O). */
 
@@ -64,6 +65,7 @@ export const WHOP_BONUS_LIBRARY_URL = "https://whop.com/joined/jarik-co/";
 export interface OrderBumpDelivery {
   title: string;
   description: string;
+  files?: readonly OrderBumpFile[];
 }
 
 /** Appends a bonus library section for purchased order bumps without altering single-item delivery emails. */
@@ -72,12 +74,12 @@ export function withOrderBumpsEmailHtml(baseHtml: string, bumps: OrderBumpDelive
   const rows = bumps
     .map(
       (b) =>
-        `<li style="margin:0 0 10px"><strong>${esc(b.title)}</strong> — <span style="color:#5a492b">${esc(b.description)}</span></li>`,
+        `<li style="margin:0 0 18px"><strong>${esc(b.title)}</strong> — <span style="color:#5a492b">${esc(b.description)}</span>${b.files?.length ? `<ul style="margin:12px 0;padding-left:18px">${b.files.map((file) => `<li style="margin:0 0 12px"><a style="color:#8a6a1f;font-weight:bold" href="${esc(new URL(file.url, SITE_URL).href)}">${file.kind === "PDF" ? "Download PDF" : "Listen / Download MP3"}: ${esc(file.label)}</a></li>`).join("")}</ul>` : ""}</li>`,
     )
     .join("");
   const section = `<div style="margin:24px 0;padding:18px 20px;background:#fef7e6;border:2px dashed #c9a24a;border-radius:10px">
 <p style="margin:0 0 8px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#8a6a1f;text-transform:uppercase">Included Order Bump Bonuses</p>
-<p style="margin:0 0 12px;font-size:14px">Your bonus audio prayers and companion PDFs are automatically unlocked inside your Whop member library:</p>
+<p style="margin:0 0 12px;font-size:14px">Your purchased bonus audio prayers and companion PDFs are ready below:</p>
 <ul style="margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.5">${rows}</ul>
 <p style="text-align:center;margin:16px 0 6px"><a href="${WHOP_BONUS_LIBRARY_URL}" style="background:#b8902f;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-weight:bold;display:inline-block">Access Your Bonus Vault on Whop &rarr;</a></p>
 <p style="margin:8px 0 0;font-size:12px;color:#6b5a3a;text-align:center">Log in with the same email used at checkout at <a href="${WHOP_BONUS_LIBRARY_URL}" style="color:#8a6a1f">${WHOP_BONUS_LIBRARY_URL}</a>.</p>

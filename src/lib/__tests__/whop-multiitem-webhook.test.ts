@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route as whopRoute } from "@/routes/api/public/whop-webhook";
-import { WHOP_BONUS_LIBRARY_URL } from "../stripe-delivery";
+import { WHOP_BONUS_LIBRARY_URL, SITE_URL, deliveryEmailHtml } from "../stripe-delivery";
+import { orderBumpFiles } from "../order-bump-delivery";
 
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
 vi.mock("../whop", async (importOriginal) => ({
@@ -98,6 +99,9 @@ describe("multi-item Whop webhook fulfillment & tracking", () => {
     expect(brevoPayload.htmlContent).toContain("Chains Broken &amp; Still Waters");
     expect(brevoPayload.htmlContent).toContain("Restored Hearts");
     expect(brevoPayload.htmlContent).toContain(WHOP_BONUS_LIBRARY_URL);
+    for (const file of [...orderBumpFiles("chains_broken"), ...orderBumpFiles("restored_hearts")]) {
+      expect(brevoPayload.htmlContent).toContain(new URL(file.url, SITE_URL).href);
+    }
   });
 
   it("keeps single-item production email untouched when no order bumps are present", async () => {
@@ -120,5 +124,44 @@ describe("multi-item Whop webhook fulfillment & tracking", () => {
     const brevoPayload = JSON.parse(String(brevoCall?.[1]?.body)) as { htmlContent: string };
     expect(brevoPayload.htmlContent).not.toContain(WHOP_BONUS_LIBRARY_URL);
     expect(brevoPayload.htmlContent).not.toContain("Included Order Bump Bonuses");
+    expect(brevoPayload.htmlContent).toBe(deliveryEmailHtml(null, "Seed of Faith — 100 Prayers & Bible Verses", SITE_URL + "/downloads/Seed_of_Faith_100_Prayers_7c806620bf71.pdf"));
+  });
+
+  it.each([
+    { id: "chains_broken", planId: "plan_20cuxZeECnzSu", other: "restored_hearts", count: 6, currency: "eur", amount: 59.14 },
+    { id: "restored_hearts", planId: "plan_4yf0C7IemOyfS", other: "chains_broken", count: 5, currency: "aud", amount: 95.72 },
+  ])("delivers only $id files with converted currency and fees", async ({ id, planId, other, count, currency, amount }) => {
+    const res = await postWebhook({ request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+      method: "POST",
+      body: JSON.stringify({ type: "payment.succeeded", data: {
+        id: `pay_${id}`, variant_id: "plan_CJZVd9Ig6KuKC",
+        line_items: [{ variant_id: "plan_CJZVd9Ig6KuKC" }, { variant_id: planId }],
+        customer_email: "buyer@example.test", presentment_total: { amount, currency },
+        metadata: { site: "ttp", utm_source: "FB" },
+      } }),
+    }) });
+    expect(res.status).toBe(200);
+    const brevoCall = fetchMock.mock.calls.find(([url]) => String(url).includes("api.brevo.com"));
+    const payload = JSON.parse(String(brevoCall?.[1]?.body)) as { htmlContent: string };
+    expect(orderBumpFiles(id)).toHaveLength(count);
+    for (const file of orderBumpFiles(id)) expect(payload.htmlContent).toContain(new URL(file.url, SITE_URL).href);
+    for (const file of orderBumpFiles(other)) expect(payload.htmlContent).not.toContain(file.url);
+    expect(payload.htmlContent).toContain("/downloads/Seed_of_Faith_100_Prayers_7c806620bf71.pdf");
+  });
+
+  it("preserves both selected packages through signed checkout metadata when item details are absent", async () => {
+    const res = await postWebhook({ request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+      method: "POST", body: JSON.stringify({ type: "payment.succeeded", data: {
+        id: "pay_metadata_combo", variant_id: "plan_CJZVd9Ig6KuKC", customer_email: "buyer@example.test",
+        presentment_total: { amount: 2.13, currency: "gbp" },
+        metadata: { site: "ttp", bump_chains_broken: "true", bump_restored_hearts: "true", utm_source: "FB" },
+      } }),
+    }) });
+    expect(res.status).toBe(200);
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes("api.brevo.com"));
+    const payload = JSON.parse(String(call?.[1]?.body)) as { htmlContent: string };
+    for (const file of [...orderBumpFiles("chains_broken"), ...orderBumpFiles("restored_hearts")]) {
+      expect(payload.htmlContent).toContain(new URL(file.url, SITE_URL).href);
+    }
   });
 });

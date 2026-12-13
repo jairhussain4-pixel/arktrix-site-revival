@@ -24,3 +24,6 @@
 - [x] Suppress known automation in browser Meta measurement and its relay without changing purchases, pages, UTMs or campaigns.
 - [x] Verify automation suppression and normal visitor sends with mocked providers; 66 tests passed, browser verified zero automated events and normal PageView/InitiateCheckout with checkout UTMs preserved. Build OK; not published.
 - [x] Require a genuine tap/click for InitiateCheckout, defer PageView until visible, broaden bot signatures and drop non-same-origin relay calls; 150 tests and browser check passed. Not published.
+
+- [x] Link both uploaded order-bump packages to selective Brevo delivery; preserve VIP, front, tracking and all other emails.
+- [x] Verify zero/one/two-bump delivery and asset availability without live customer emails or publishing.

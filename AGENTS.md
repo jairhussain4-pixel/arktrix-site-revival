@@ -17,3 +17,4 @@
 - Keep offer-card contents in a presentation-only catalog in the recovered offer page, with semantic colors in its public theme stylesheet; preserve the existing checkout handlers to avoid changing payment or attribution behavior.
 - Apply shared automation detection, the trusted-interaction gate for InitiateCheckout and visible-only PageView only to browser Meta measurement and its relay, never page visibility, navigation or payment webhooks; this cuts non-human signals without suppressing confirmed purchases.
 - Keep Whop upsell return URLs limited to the validated session token while retaining full attribution in metadata and first-party persistence; this avoids the provider's return URL limit without changing front checkouts.
+- Keep order-bump file catalogs keyed by stable bump IDs and backed by CDN asset pointers; this delivers only selected packages without coupling files to currency or charge totals.
