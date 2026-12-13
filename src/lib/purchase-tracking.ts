@@ -29,15 +29,32 @@ export function eventTimeFrom(createdAt: string | null | undefined): number {
   return Math.floor((Number.isFinite(t) ? t : Date.now()) / 1000);
 }
 
+export interface UtmifyProduct {
+  id: string;
+  name: string;
+  planId?: string | null;
+  quantity?: number;
+  cents: number;
+}
+
 export interface UtmifyOrderInput {
   token: string; orderId: string; createdAt: string; email: string; name: string | null;
   productId: string; productName: string; cents: number; currency: string;
   trackingParameters: Record<string, string | null>;
+  products?: UtmifyProduct[];
 }
 
 /** Same orderId updates the existing UTMify order. Throws on non-2xx. */
 export async function sendUtmifyOrder(o: UtmifyOrderInput): Promise<void> {
   if (!TRACKING_ENABLED) return;
+  const products = (o.products?.length ? o.products : [{ id: o.productId, name: o.productName, planId: null, quantity: 1, cents: o.cents }]).map((item) => ({
+    id: item.id,
+    name: item.name,
+    planId: item.planId ?? null,
+    planName: null,
+    quantity: item.quantity ?? 1,
+    priceInCents: item.cents,
+  }));
   const r = await fetch("https://api.utmify.com.br/api-credentials/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-token": o.token },
@@ -45,7 +62,7 @@ export async function sendUtmifyOrder(o: UtmifyOrderInput): Promise<void> {
       orderId: o.orderId, platform: "Whop", paymentMethod: "credit_card", status: "paid",
       createdAt: o.createdAt, approvedDate: fmtUtc(new Date()), refundedAt: null,
       customer: { name: o.name ?? o.email, email: o.email, phone: null, document: null },
-      products: [{ id: o.productId, name: o.productName, planId: null, planName: null, quantity: 1, priceInCents: o.cents }],
+      products,
       trackingParameters: o.trackingParameters,
       commission: { totalPriceInCents: o.cents, gatewayFeeInCents: 0, userCommissionInCents: o.cents, currency: o.currency },
       isTest: false,
@@ -59,6 +76,8 @@ export interface CapiPurchaseInput {
   email: string | null; name: string | null; metadata: Record<string, unknown> | null | undefined;
   cents: number; currency: string; planId: string | null; memberId: string | null;
   billingCountry: string | null; billingCity: string | null;
+  planIds?: string[];
+  numItems?: number;
 }
 
 /** CAPI Purchase on the TTP pixel; email optional. Throws on non-2xx. */
@@ -78,6 +97,8 @@ export async function sendCapiPurchase(c: CapiPurchaseInput): Promise<string> {
   if (country && /^[a-z]{2}$/.test(country)) user_data["country"] = [await sha256Hex(country)];
   const city = c.billingCity?.trim().toLowerCase().replace(/[\s\p{P}]/gu, "");
   if (city) user_data["ct"] = [await sha256Hex(city)];
+  const contentIds = c.planIds?.length ? c.planIds : (c.planId ? [c.planId] : []);
+  const numItems = c.numItems ?? Math.max(1, contentIds.length);
   const event_id = `purchase_${c.paymentId}`;
   const r = await fetch(`https://graph.facebook.com/v21.0/${TTP_PIXEL_ID}/events?access_token=${encodeURIComponent(c.token)}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -86,7 +107,7 @@ export async function sendCapiPurchase(c: CapiPurchaseInput): Promise<string> {
       action_source: "website", event_source_url: `${SITE_URL}/offer`, user_data,
       custom_data: {
         value: c.cents / 100, currency: c.currency, order_id: c.paymentId,
-        content_ids: c.planId ? [c.planId] : [], content_type: "product", num_items: 1,
+        content_ids: contentIds, content_type: "product", num_items: numItems,
       },
     }], partner_agent: "lovable" }),
   });

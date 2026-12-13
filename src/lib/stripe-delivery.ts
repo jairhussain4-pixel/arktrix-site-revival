@@ -59,6 +59,33 @@ export async function verifyStripeSignature(
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+export const WHOP_BONUS_LIBRARY_URL = "https://whop.com/joined/jarik-co/";
+
+export interface OrderBumpDelivery {
+  title: string;
+  description: string;
+}
+
+/** Appends a bonus library section for purchased order bumps without altering single-item delivery emails. */
+export function withOrderBumpsEmailHtml(baseHtml: string, bumps: OrderBumpDelivery[]): string {
+  if (!bumps.length) return baseHtml;
+  const rows = bumps
+    .map(
+      (b) =>
+        `<li style="margin:0 0 10px"><strong>${esc(b.title)}</strong> — <span style="color:#5a492b">${esc(b.description)}</span></li>`,
+    )
+    .join("");
+  const section = `<div style="margin:24px 0;padding:18px 20px;background:#fef7e6;border:2px dashed #c9a24a;border-radius:10px">
+<p style="margin:0 0 8px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#8a6a1f;text-transform:uppercase">Included Order Bump Bonuses</p>
+<p style="margin:0 0 12px;font-size:14px">Your bonus audio prayers and companion PDFs are automatically unlocked inside your Whop member library:</p>
+<ul style="margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.5">${rows}</ul>
+<p style="text-align:center;margin:16px 0 6px"><a href="${WHOP_BONUS_LIBRARY_URL}" style="background:#b8902f;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-weight:bold;display:inline-block">Access Your Bonus Vault on Whop &rarr;</a></p>
+<p style="margin:8px 0 0;font-size:12px;color:#6b5a3a;text-align:center">Log in with the same email used at checkout at <a href="${WHOP_BONUS_LIBRARY_URL}" style="color:#8a6a1f">${WHOP_BONUS_LIBRARY_URL}</a>.</p>
+</div>`;
+  const anchor = `<p style="font-size:13px">If the button doesn't work`;
+  return baseHtml.includes(anchor) ? baseHtml.replace(anchor, `${section}\n${anchor}`) : baseHtml.replace("</div></body>", `${section}</div></body>`);
+}
+
 export function deliveryEmailHtml(name: string | null, title: string, url: string, plan = false): string {
   if (plan) return planEmailHtml(name, title, url);
   const hi = name ? `Hi ${esc(name.split(" ")[0] ?? name)},` : "Hi,";

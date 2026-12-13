@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount } from "@/lib/stripe-delivery";
+import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookForAmount, withOrderBumpsEmailHtml, type OrderBumpDelivery } from "@/lib/stripe-delivery";
 import { vipEmailForTier } from "@/lib/vip-delivery";
 import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml, RECOVERY_SUBJECT } from "@/lib/payment-recovery";
 import { tierFromPlan, verifyWhopSignature } from "@/lib/whop";
+import { FRONT_TIERS, ORDER_BUMPS, normalizeTier } from "@/lib/checkout-test-config";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
 import { capiMetaIdentifiers, whopTracking } from "@/lib/checkout-tracking";
 import { paymentSite } from "@/lib/payment-origin";
-import { eventTimeFrom, hasTracking, sendCapiPurchase, sendUtmifyOrder } from "@/lib/purchase-tracking";
+import { eventTimeFrom, hasTracking, sendCapiPurchase, sendUtmifyOrder, type UtmifyProduct } from "@/lib/purchase-tracking";
 
 /**
  * Whop webhook → same pipeline as Stripe: Brevo e-book, UTMify order, Meta CAPI Purchase.
@@ -25,7 +26,11 @@ const paymentSchema = z.object({
   member_id: z.string().max(200).nullable().optional(),
   variant_id: z.string().nullable().optional(),
   plan: z.object({ id: z.string() }).nullable().optional(),
-  line_items: z.array(z.object({ variant_id: z.string().nullable().optional() })).nullable().optional(),
+  line_items: z.array(z.object({
+    variant_id: z.string().nullable().optional(),
+    plan_id: z.string().nullable().optional(),
+    plan: z.object({ id: z.string().nullable().optional() }).nullable().optional(),
+  })).nullable().optional(),
   total: money,
   presentment_total: money,
   usd_total: money,
@@ -56,10 +61,36 @@ async function fetchMember(memberId: string): Promise<{ email: string | null; na
   } catch (e) { console.error("Whop member fetch error", e); return null; }
 }
 
+function collectPaymentPlanIds(p: Pick<Payment, "variant_id" | "plan" | "line_items">): string[] {
+  const seen = new Set<string>();
+  const add = (id: string | null | undefined) => { if (typeof id === "string" && id) seen.add(id); };
+  add(p.variant_id);
+  add(p.plan?.id);
+  for (const li of p.line_items ?? []) {
+    add(li.variant_id);
+    add(li.plan_id);
+    add(li.plan?.id);
+  }
+  return [...seen];
+}
+
+function paymentOrderBumps(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">) {
+  const planIds = collectPaymentPlanIds(p);
+  return ORDER_BUMPS.filter((b) => planIds.includes(b.planId) || p.metadata?.[b.metadataKey] === "true");
+}
+
 export function whopTier(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">): number | null {
-  const plan = p.variant_id ?? p.plan?.id ?? p.line_items?.[0]?.variant_id ?? null;
+  for (const id of collectPaymentPlanIds(p)) {
+    const resolved = tierFromPlan(id);
+    if (resolved !== null) return resolved;
+  }
   const ref = typeof p.metadata?.["ref"] === "string" ? (p.metadata["ref"] as string) : null;
-  return tierFromPlan(plan) ?? decodeTier(ref);
+  const fromRef = decodeTier(ref);
+  if (fromRef !== null) return fromRef;
+  if (p.metadata?.["funnel"] === "ttp-v2" && typeof p.metadata["tier"] === "string") {
+    return FRONT_TIERS[normalizeTier(p.metadata["tier"])].price * 100;
+  }
+  return null;
 }
 
 function amountOf(p: Payment): { cents: number; currency: string } {
@@ -165,8 +196,11 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
 
         const url = SITE_URL + ebook.file;
         const vipEmail = ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL) : null;
+        const bumps = paymentOrderBumps(p);
+        const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy }));
         const subject = vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
-        const htmlContent = vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
+        const baseHtml = vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
+        const htmlContent = vipEmail ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
         // Renovações pagas do Sanctuary ($19/mês): o e-mail de boas-vindas já saiu no início do trial.
         const skipEmail = Boolean(ebook.sanctuary) && !isTrialStart;
         const sendEmail = async () => {
@@ -192,16 +226,33 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const tracking = whopTracking(p.metadata, decodeTracking(ref, null));
         if (!hasTracking(tracking)) console.error("UNTRACKED_SALE", { paymentId: p.id, planId, site: "ttp" });
         if (!email) console.error("UTMify skipped: missing email", { paymentId: p.id });
+
+        const bumpProducts: UtmifyProduct[] = bumps.map((b) => ({
+          id: `bump_${b.id}`,
+          name: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""),
+          planId: b.planId,
+          cents: b.price * 100,
+        }));
+        const bumpCentsTotal = bumpProducts.reduce((sum, b) => sum + b.cents, 0);
+        const utmifyProducts: UtmifyProduct[] | undefined = bumpProducts.length
+          ? [{ id: `seed_${tierCents}`, name: ebook.title, planId: planId, cents: Math.max(0, cents - bumpCentsTotal) }, ...bumpProducts]
+          : undefined;
+        const allPlanIds = bumps.length
+          ? [...new Set([...collectPaymentPlanIds(p), ...bumps.map((b) => b.planId)])]
+          : undefined;
+
         const results = await Promise.allSettled([
           utmToken && email && sendUtmifyOrder({
             token: utmToken, orderId: p.id, createdAt: fmt(created), email, name,
             productId: `seed_${tierCents}`, productName: ebook.title, cents, currency, trackingParameters: tracking,
+            ...(utmifyProducts ? { products: utmifyProducts } : {}),
           }).catch(() => undefined),
           capiToken && sendCapiPurchase({
             token: capiToken, paymentId: p.id, eventName: isTrialStart ? "StartTrial" : "Purchase",
             eventTime: eventTimeFrom(p.created_at), email, name, metadata: p.metadata, cents, currency, planId,
             memberId: p.member_id ?? p.user?.id ?? null,
             billingCountry: p.billing_address?.country ?? null, billingCity: p.billing_address?.city ?? null,
+            ...(allPlanIds ? { planIds: allPlanIds, numItems: 1 + bumps.length } : {}),
           }).catch(() => undefined),
           sendEmail(),
         ]);

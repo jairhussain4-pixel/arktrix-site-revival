@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CheckoutTestRouteImport } from './routes/checkout-test'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -45,6 +46,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutTestRoute = CheckoutTestRouteImport.update({
+  id: '/checkout-test',
+  path: '/checkout-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembersRoute = MembersRouteImport.update({
@@ -177,6 +183,7 @@ const ApiPublicJobsAbandonRecoveryRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
@@ -236,6 +244,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/checkout-test'
     | '/members'
     | '/offer'
     | '/privacy'
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/checkout-test'
     | '/members'
     | '/offer'
     | '/privacy'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/checkout-test'
     | '/members'
     | '/offer'
     | '/privacy'
@@ -355,6 +367,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  CheckoutTestRoute: typeof CheckoutTestRoute
   MembersRoute: typeof MembersRoute
   OfferRoute: typeof OfferRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -396,6 +409,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout-test': {
+      id: '/checkout-test'
+      path: '/checkout-test'
+      fullPath: '/checkout-test'
+      preLoaderRoute: typeof CheckoutTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/members': {
@@ -579,6 +599,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  CheckoutTestRoute: CheckoutTestRoute,
   MembersRoute: MembersRoute,
   OfferRoute: OfferRoute,
   PrivacyRoute: PrivacyRoute,
