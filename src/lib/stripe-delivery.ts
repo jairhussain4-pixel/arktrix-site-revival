@@ -60,32 +60,38 @@ export async function verifyStripeSignature(
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export const WHOP_BONUS_LIBRARY_URL = "https://whop.com/joined/jarik-co/";
-
 export interface OrderBumpDelivery {
   title: string;
   description: string;
   files?: readonly OrderBumpFile[];
 }
 
-/** Appends a bonus library section for purchased order bumps without altering single-item delivery emails. */
+/** Groups each purchased package separately; no-bump deliveries remain unchanged. */
 export function withOrderBumpsEmailHtml(baseHtml: string, bumps: OrderBumpDelivery[]): string {
   if (!bumps.length) return baseHtml;
-  const rows = bumps
-    .map(
-      (b) =>
-        `<li style="margin:0 0 18px"><strong>${esc(b.title)}</strong> — <span style="color:#5a492b">${esc(b.description)}</span>${b.files?.length ? `<ul style="margin:12px 0;padding-left:18px">${b.files.map((file) => `<li style="margin:0 0 12px"><a style="color:#8a6a1f;font-weight:bold" href="${esc(new URL(file.url, SITE_URL).href)}">${file.kind === "PDF" ? "Download PDF" : "Listen / Download MP3"}: ${esc(file.label)}</a></li>`).join("")}</ul>` : ""}</li>`,
-    )
-    .join("");
-  const section = `<div style="margin:24px 0;padding:18px 20px;background:#fef7e6;border:2px dashed #c9a24a;border-radius:10px">
-<p style="margin:0 0 8px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#8a6a1f;text-transform:uppercase">Included Order Bump Bonuses</p>
-<p style="margin:0 0 12px;font-size:14px">Your purchased bonus audio prayers and companion PDFs are ready below:</p>
-<ul style="margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.5">${rows}</ul>
-<p style="text-align:center;margin:16px 0 6px"><a href="${WHOP_BONUS_LIBRARY_URL}" style="background:#b8902f;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-weight:bold;display:inline-block">Access Your Bonus Vault on Whop &rarr;</a></p>
-<p style="margin:8px 0 0;font-size:12px;color:#6b5a3a;text-align:center">Log in with the same email used at checkout at <a href="${WHOP_BONUS_LIBRARY_URL}" style="color:#8a6a1f">${WHOP_BONUS_LIBRARY_URL}</a>.</p>
-</div>`;
-  const anchor = `<p style="font-size:13px">If the button doesn't work`;
-  return baseHtml.includes(anchor) ? baseHtml.replace(anchor, `${section}\n${anchor}`) : baseHtml.replace("</div></body>", `${section}</div></body>`);
+  const packages = bumps.map((b) => {
+    const files = b.files ?? [];
+    const fileRows = (kind: OrderBumpFile["kind"]) => files.filter((file) => file.kind === kind).map((file) =>
+      `<tr><td style="padding:12px 0;border-bottom:1px solid #e6d3a3;word-break:break-word"><p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#2b2112"><strong>${esc(file.label)}</strong></p><a href="${esc(new URL(file.url, SITE_URL).href)}" style="display:inline-block;color:#8a6a1f;font-size:14px;font-weight:bold;line-height:1.6">${kind === "PDF" ? "Open / Download PDF guide" : "Listen / Download audio (MP3)"} &rarr;</a></td></tr>`,
+    ).join("");
+    const pdfRows = fileRows("PDF");
+    const audioRows = fileRows("MP3");
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;border:1px solid #c9a24a;border-radius:6px;background:#fffaf0"><tr><td style="padding:20px">
+<p style="margin:0 0 8px;font-size:12px;font-weight:bold;color:#8a6a1f">PURCHASED ADD-ON</p>
+<h2 style="margin:0 0 12px;font-size:21px;line-height:1.4;color:#2b2112;word-break:break-word">${esc(b.title)}</h2>
+<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#5a492b">${esc(b.description)}</p>
+${pdfRows ? `<h3 style="margin:18px 0 4px;font-size:16px;color:#8a6a1f">Your PDF guide</h3><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${pdfRows}</table>` : ""}
+${audioRows ? `<h3 style="margin:22px 0 4px;font-size:16px;color:#8a6a1f">Your prayer audios</h3><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${audioRows}</table>` : ""}
+</td></tr></table>`;
+  }).join("");
+  const section = `<h2 style="margin:32px 0 8px;padding-top:24px;border-top:2px solid #c9a24a;font-size:22px;color:#8a6a1f">Your purchased add-ons</h2>
+<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#5a492b">Each package below contains its own PDF guide and prayer audios. Open your files directly from this email — no additional account is needed.</p>
+${packages}`;
+  // Keep the principal download and its fallback together above all add-ons.
+  const mainHeading = `<h2 style="margin:24px 0 12px;font-size:20px;color:#8a6a1f">Your main purchase — e-book</h2>`;
+  const organized = baseHtml.replace("<p>Thank you for your purchase.", `${mainHeading}<p>Thank you for your purchase.`);
+  const anchor = `<p style="font-size:13px;color:#6b5a3a">Questions?`;
+  return organized.includes(anchor) ? organized.replace(anchor, `${section}\n${anchor}`) : organized.replace("</div></body>", `${section}</div></body>`);
 }
 
 export function deliveryEmailHtml(name: string | null, title: string, url: string, plan = false): string {

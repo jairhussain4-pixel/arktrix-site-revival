@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route as whopRoute } from "@/routes/api/public/whop-webhook";
-import { WHOP_BONUS_LIBRARY_URL, SITE_URL, deliveryEmailHtml } from "../stripe-delivery";
+import { SITE_URL, EBOOKS, deliveryEmailHtml } from "../stripe-delivery";
+import { WHOP_PLANS } from "../whop";
 import { orderBumpFiles } from "../order-bump-delivery";
 
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
@@ -98,7 +99,7 @@ describe("multi-item Whop webhook fulfillment & tracking", () => {
     expect(brevoPayload.htmlContent).toContain("Seed of Faith — 100 Prayers");
     expect(brevoPayload.htmlContent).toContain("Chains Broken &amp; Still Waters");
     expect(brevoPayload.htmlContent).toContain("Restored Hearts");
-    expect(brevoPayload.htmlContent).toContain(WHOP_BONUS_LIBRARY_URL);
+    expect(brevoPayload.htmlContent).not.toContain("https://whop.com/joined/jarik-co/");
     for (const file of [...orderBumpFiles("chains_broken"), ...orderBumpFiles("restored_hearts")]) {
       expect(brevoPayload.htmlContent).toContain(new URL(file.url, SITE_URL).href);
     }
@@ -122,7 +123,7 @@ describe("multi-item Whop webhook fulfillment & tracking", () => {
     expect(res.status).toBe(200);
     const brevoCall = fetchMock.mock.calls.find(([url]) => String(url).includes("api.brevo.com"));
     const brevoPayload = JSON.parse(String(brevoCall?.[1]?.body)) as { htmlContent: string };
-    expect(brevoPayload.htmlContent).not.toContain(WHOP_BONUS_LIBRARY_URL);
+    expect(brevoPayload.htmlContent).not.toContain("https://whop.com/joined/jarik-co/");
     expect(brevoPayload.htmlContent).not.toContain("Included Order Bump Bonuses");
     expect(brevoPayload.htmlContent).toBe(deliveryEmailHtml(null, "Seed of Faith — 100 Prayers & Bible Verses", SITE_URL + "/downloads/Seed_of_Faith_100_Prayers_7c806620bf71.pdf"));
   });
@@ -163,5 +164,34 @@ describe("multi-item Whop webhook fulfillment & tracking", () => {
     for (const file of [...orderBumpFiles("chains_broken"), ...orderBumpFiles("restored_hearts")]) {
       expect(payload.htmlContent).toContain(new URL(file.url, SITE_URL).href);
     }
+  });
+
+  it.each([27, 47, 77, 100].flatMap((tier) => [
+    { tier, chains: false, hearts: false },
+    { tier, chains: true, hearts: false },
+    { tier, chains: false, hearts: true },
+    { tier, chains: true, hearts: true },
+  ]))("preserves $tier principal and only selected files (chains=$chains, hearts=$hearts)", async ({ tier, chains, hearts }) => {
+    const plan = WHOP_PLANS[String(tier)];
+    const ebook = EBOOKS[tier * 100];
+    if (!plan || !ebook) throw new Error(`Missing front product ${tier}`);
+    const res = await postWebhook({ request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+      method: "POST", body: JSON.stringify({ type: "payment.succeeded", data: {
+        id: `pay_front_${tier}_${chains}_${hearts}`, variant_id: plan.plan,
+        customer_email: "buyer@example.test", presentment_total: { amount: 1.25, currency: "eur" },
+        metadata: { site: "ttp", utm_source: "FB", bump_chains_broken: String(chains), bump_restored_hearts: String(hearts) },
+      } }),
+    }) });
+    expect(res.status).toBe(200);
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes("api.brevo.com"));
+    expect(call).toBeDefined();
+    const payload = JSON.parse(String(call?.[1]?.body)) as { htmlContent: string };
+    expect(payload.htmlContent).toContain(SITE_URL + ebook.file);
+    for (const [id, selected] of [["chains_broken", chains], ["restored_hearts", hearts]] as const) {
+      for (const file of orderBumpFiles(id)) {
+        expect(payload.htmlContent.includes(new URL(file.url, SITE_URL).href)).toBe(selected);
+      }
+    }
+    expect(payload.htmlContent).not.toContain("https://whop.com/joined/jarik-co/");
   });
 });
