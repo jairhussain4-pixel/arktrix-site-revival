@@ -125,7 +125,7 @@ window.__metaTrack('PageView');
 <script>
 (function () {
   var KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
-              'fbclid','gclid','ttclid','xcod','sck','fbp','fbc'];
+              'utm_id','fbclid','gclid','ttclid','xcod','sck','src','fbp','fbc'];
   var STORE = 'pf_tracking';
   function readLocal(){ try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch(e){ return {}; } }
   function readCookie(){
@@ -185,15 +185,23 @@ window.__metaTrack('PageView');
   // Only fills gaps: if something else (e.g. UTMify's own utms script) already put a
   // value on the outbound URL, leave it alone. Safe to run alongside their script.
   window.pfWithTracking = function (url) {
-    var saved = read(), existing, parts = [];
+    var saved = read(), existing, cur, parts = [];
     try { existing = new URLSearchParams(url.split('?')[1] || ''); }
     catch (e) { existing = null; }
+    try { cur = new URLSearchParams(location.search); }
+    catch (e) { cur = null; }
     for (var k in saved) {
       if (!saved[k]) continue;
       if (existing && existing.get(k)) continue;
       parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(saved[k]));
     }
-    if (/\/checkout\//.test(url) && !saved.sck && !(existing && existing.get('sck'))) {
+    if (cur) {
+      cur.forEach(function (val, key) {
+        if (!val || saved[key] || (existing && existing.get(key))) return;
+        parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(val));
+      });
+    }
+    if (/\/checkout(?:[/?#]|$)/.test(url) && !saved.sck && !(existing && existing.get('sck'))) {
       var v = pfVid();
       if (v) {
         parts.push('sck=pf_' + v);
@@ -335,10 +343,10 @@ window.__metaTrack('PageView');
   /* ---- checkout ---- */
   /* Links de checkout: colar aqui os novos links ($27, $47, $77, $100). */
   const seedLinks = {
-    "27":  "/checkout/27",
-    "47":  "/checkout/47",
-    "77":  "/checkout/77",
-    "100": "/checkout/100",
+    "27":  "/checkout?tier=starter",
+    "47":  "/checkout?tier=core",
+    "77":  "/checkout?tier=abundance",
+    "100": "/checkout?tier=covenant",
   };
   const seedImgs = { "27":"sedd-of-fath-27.jpg", "47":"seed-of-faith47.jpg", "77":"seed-of-fath-77.jpg", "100":"seed-of-faith-100.jpg" };
   // Presentation only: checkout destinations and tracking stay in their existing handlers.

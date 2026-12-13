@@ -26,7 +26,7 @@
     if (!href || href.charAt(0) === '#') return;
     try {
       var target = new URL(href, location.href);
-      if (target.origin !== location.origin || !/^\/(?:$|quiz\/?$|start\/?$|offer\/?$|upsell(?:-[23])?\/?$|privacy\/?$|terms\/?$|refund\/?$|support\/?$|members\/?$|checkout\/)/.test(target.pathname)) return;
+      if (target.origin !== location.origin || !/^\/(?:$|quiz\/?$|start\/?$|offer\/?$|upsell(?:-[23])?\/?$|privacy\/?$|terms\/?$|refund\/?$|support\/?$|members\/?$|checkout(?:\/|$))/.test(target.pathname)) return;
       link.href = tracked(target.toString()).toString();
     } catch (e) {}
   }

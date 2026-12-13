@@ -12,7 +12,7 @@ export const Route = createFileRoute("/upsell")({
         const status = url.searchParams.get("status");
         // Guard off-site 3DS/wallet redirects from Whop Elements: non-succeeded outcomes return to checkout instead of upsell.
         if (status && status !== "succeeded") {
-          const retry = new URL("/checkout-test", url.origin);
+          const retry = new URL("/checkout", url.origin);
           for (const [k, v] of url.searchParams.entries()) {
             if (k !== "payment" && k !== "setup") retry.searchParams.set(k, v);
           }

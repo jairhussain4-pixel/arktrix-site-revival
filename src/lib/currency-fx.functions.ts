@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
+import { checkoutMetaIdentifiers } from "./checkout-tracking";
 import {
   countryToCurrency,
   getUsdFxRates,
@@ -13,6 +14,7 @@ export interface CheckoutCurrencyPayload {
   rate: number;
   rates: Partial<Record<SupportedCurrency, number>>;
   fromHeader: boolean;
+  metaIdentifiers?: Record<string, string>;
 }
 
 export const getCheckoutCurrency = createServerFn({ method: "GET" }).handler(
@@ -22,12 +24,19 @@ export const getCheckoutCurrency = createServerFn({ method: "GET" }).handler(
     const requested: SupportedCurrency = hasHeaderCountry ? countryToCurrency(cfCountry) : "USD";
     const rates = await getUsdFxRates();
     const { currency, rate } = resolveDisplayCurrency(requested, rates);
+    let metaIdentifiers: Record<string, string> = { site: "ttp" };
+    try {
+      metaIdentifiers = checkoutMetaIdentifiers(getRequest());
+    } catch {
+      // ignore if request context is unavailable in unit tests
+    }
     return {
       country: hasHeaderCountry ? cfCountry : null,
       currency,
       rate,
       rates,
       fromHeader: hasHeaderCountry,
+      metaIdentifiers,
     };
   },
 );

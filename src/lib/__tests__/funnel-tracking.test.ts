@@ -11,15 +11,17 @@ describe("tracking across funnel pages", () => {
     if (!script) throw new Error("Missing shared funnel tracking");
     localStorage.setItem("pf_tracking", JSON.stringify({ utm_source: "FB", utm_campaign: "CampanhaTesteUtms|0000000000000001" }));
     document.head.innerHTML = "";
-    document.body.innerHTML = '<a href="/checkout/97">Buy</a>';
+    document.body.innerHTML = '<a href="/checkout/97">Buy</a><a href="/checkout?tier=starter">Starter</a>';
     window.eval(script);
-    const link = document.querySelector("a");
-    if (!link) throw new Error("Missing checkout link");
-    link.addEventListener("click", (event) => event.preventDefault());
-    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    const url = new URL(link.href);
-    expect(url.searchParams.get("utm_source")).toBe("FB");
-    expect(url.searchParams.get("utm_campaign")).toBe("CampanhaTesteUtms|0000000000000001");
+    const links = document.querySelectorAll("a");
+    for (const link of links) {
+      link.addEventListener("click", (event) => event.preventDefault());
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      const url = new URL(link.href);
+      expect(url.searchParams.get("utm_source")).toBe("FB");
+      expect(url.searchParams.get("utm_campaign")).toBe("CampanhaTesteUtms|0000000000000001");
+    }
+    expect(new URL(links[1]!.href).searchParams.get("tier")).toBe("starter");
     localStorage.clear();
   });
 

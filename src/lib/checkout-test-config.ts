@@ -92,7 +92,10 @@ export const ORDER_BUMPS: readonly [OrderBumpSpec, OrderBumpSpec] = [
 export function normalizeTier(raw: unknown): FrontTierKey {
   if (typeof raw === "string") {
     const k = raw.trim().toLowerCase();
-    if (k === "starter" || k === "core" || k === "abundance" || k === "covenant") return k;
+    if (k === "starter" || k === "27") return "starter";
+    if (k === "core" || k === "47") return "core";
+    if (k === "abundance" || k === "77") return "abundance";
+    if (k === "covenant" || k === "100") return "covenant";
   }
   return "core";
 }
@@ -108,13 +111,90 @@ export function computeCheckoutTotal(tier: FrontTierKey, bump1: boolean, bump2: 
   return FRONT_TIERS[tier].price + (bump1 ? ORDER_BUMPS[0].price : 0) + (bump2 ? ORDER_BUMPS[1].price : 0);
 }
 
-export function buildCheckoutMetadata(tier: FrontTierKey, bump1: boolean, bump2: boolean): Record<string, string> {
+const META_IDENTIFIER_KEYS = ["fbp", "fbc", "client_ip", "client_user_agent"] as const;
+
+export function buildCompactRef(tier: FrontTierKey, params: Record<string, string>): string {
+  const clean = (value: string | undefined) => {
+    if (!value) return "";
+    const trimmed = value.split("::")[0] ?? "";
+    const tail = trimmed.includes("|") ? trimmed.slice(trimmed.lastIndexOf("|") + 1) : trimmed;
+    return tail.replace(/[^A-Za-z0-9_-]/g, "").replace(/_{2,}/g, "_");
+  };
+  const values = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map((k) => clean(params[k]));
+  const build = () => [`t${FRONT_TIERS[tier].price}`, ...values].join("__");
+  while (build().length > 200) {
+    const longest = values.reduce((best, val, idx) => (val.length > (values[best] ?? "").length ? idx : best), 0);
+    values[longest] = (values[longest] ?? "").slice(0, -1);
+  }
+  return build();
+}
+
+export function collectClientMetaIdentifiers(
+  params: Record<string, string>,
+  cookieHeader?: string,
+  ssrIdentifiers?: Record<string, string>,
+  userAgent?: string,
+  now: number = Date.now(),
+): Record<string, string> {
+  const cookies: Record<string, string> = {};
+  for (const part of (cookieHeader ?? "").split(";")) {
+    const sep = part.indexOf("=");
+    if (sep < 0) continue;
+    const key = part.slice(0, sep).trim();
+    if (key !== "_fbp" && key !== "_fbc") continue;
+    const raw = part.slice(sep + 1).trim();
+    try {
+      cookies[key] = decodeURIComponent(raw);
+    } catch {
+      cookies[key] = raw;
+    }
+  }
+  const bound = (v: string | undefined, max: number) => (v && v.trim() ? v.trim().slice(0, max) : undefined);
+  const fbp = bound(cookies["_fbp"], 500) ?? bound(params["fbp"], 500) ?? bound(ssrIdentifiers?.["fbp"], 500);
+  const fbclid = bound(params["fbclid"], 450);
+  const fbc =
+    bound(cookies["_fbc"], 500) ??
+    bound(params["fbc"], 500) ??
+    bound(ssrIdentifiers?.["fbc"], 500) ??
+    (fbclid ? `fb.1.${now}.${fbclid}` : undefined);
+  const clientIp = bound(ssrIdentifiers?.["client_ip"], 100);
+  const clientUa = bound(ssrIdentifiers?.["client_user_agent"], 500) ?? bound(userAgent, 500);
   return {
+    ...(fbp ? { fbp } : {}),
+    ...(fbc ? { fbc } : {}),
+    ...(clientIp ? { client_ip: clientIp } : {}),
+    ...(clientUa ? { client_user_agent: clientUa } : {}),
+  };
+}
+
+export function buildCheckoutMetadata(
+  tier: FrontTierKey,
+  bump1: boolean,
+  bump2: boolean,
+  trackingParams?: Record<string, string>,
+  metaIdentifiers?: Record<string, string>,
+): Record<string, string> {
+  const metadata: Record<string, string> = {
+    site: "ttp",
     funnel: "ttp-v2",
     tier,
     bump_chains_broken: String(bump1),
     bump_restored_hearts: String(bump2),
   };
+  if (trackingParams) {
+    metadata["ref"] = buildCompactRef(tier, trackingParams);
+    for (const key of RETURN_PARAM_KEYS) {
+      const value = trackingParams[key];
+      if (value && value.trim()) metadata[key] = value.trim().slice(0, 1000);
+    }
+  }
+  if (metaIdentifiers) {
+    for (const key of META_IDENTIFIER_KEYS) {
+      const value = metaIdentifiers[key];
+      if (value && value.trim()) metadata[key] = value.trim().slice(0, 500);
+    }
+  }
+  return metadata;
 }
 
 const TRACKING_STORE_KEY = "pf_tracking";
@@ -208,4 +288,29 @@ export function buildUpsellReturnUrl(origin: string, tier: FrontTierKey, params:
     if (v) url.searchParams.set(key, v);
   }
   return url.toString();
+}
+
+export function buildOfferBackUrl(origin: string, search: string, params: Record<string, string>): string {
+  const url = new URL("/offer", origin);
+  for (const [key, value] of new URLSearchParams(search).entries()) {
+    if (key === "tier" || key === "status" || key === "payment" || key === "setup") continue;
+    if (value) url.searchParams.set(key, value);
+  }
+  for (const key of RETURN_PARAM_KEYS) {
+    const value = params[key];
+    if (value && !url.searchParams.get(key)) url.searchParams.set(key, value);
+  }
+  return url.toString();
+}
+
+export function readQuizOfferState(storage: Storage | undefined): { fromQuiz: boolean; name?: string } {
+  if (!storage) return { fromQuiz: false };
+  try {
+    const parsed = JSON.parse(storage.getItem("planfaith_offer") || "null") as { fromQuiz?: unknown; name?: unknown } | null;
+    if (!parsed || typeof parsed !== "object") return { fromQuiz: false };
+    const name = typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim().slice(0, 200) : undefined;
+    return { fromQuiz: Boolean(parsed.fromQuiz), ...(name ? { name } : {}) };
+  } catch {
+    return { fromQuiz: false };
+  }
 }
