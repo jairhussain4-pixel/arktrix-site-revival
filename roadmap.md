@@ -29,5 +29,6 @@
 - [x] Verify zero/one/two-bump delivery and asset availability without live customer emails or publishing.
 
 - [x] Second offer (Time To Thrive) live in preview at /quiz-2 → /offer-2 with all 39 recovered media files; offer 1 files untouched.
-- [ ] Wire the four /offer-2 purchase buttons (waiting on the owner's new Whop plans; empty until then).
-- [ ] Add delivery email and files for the second offer's plans (waiting on the plans and the product files).
+- [x] Create four offer-2 front products in Whop (Starter 2, Core Blessing 2, Abundance Pact 2, Complete Covenant 2) and wire the /offer-2 buttons to /checkout-2 with the same order bumps.
+- [x] Clone the three upsell pages for offer 2 (/upsell-2-1 → /upsell-2-2 → /upsell-2-3 → /members) with their own checkout returns; offer-2 buyers get the same deliveries as offer 1.
+- [ ] Real purchase on the published site through the offer-2 path to confirm email, UTMify and Meta receipt (needs publishing and a live payment).

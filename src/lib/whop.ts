@@ -25,6 +25,17 @@ export const VIP_WHOP_PLANS: Record<string, { plan: string; redirect: string }> 
   "1297": { plan: "plan_1F3JsnhP74RYA", redirect: "/members" },
 };
 
+/**
+ * Offer 2 (/quiz-2 → /offer-2): its own front plans, delivering the same products as offer 1.
+ * Kept out of WHOP_PLANS so offer 1's checkouts and returns never change.
+ */
+export const OFFER2_FRONT_PLANS: Readonly<Record<string, string>> = {
+  "27": "plan_Xmtjo8h8GZMQx",
+  "47": "plan_uVFNMuVJQl0ok",
+  "77": "plan_SV9Lh4d8cdwZj",
+  "100": "plan_LQiQrpyjOxgW6",
+};
+
 export function whopPlanForTier(tier: string): { plan: string; redirect: string } | undefined {
   return WHOP_PLANS[tier] ?? VIP_WHOP_PLANS[tier];
 }
@@ -46,6 +57,7 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   if (!planId) return null;
   for (const [tier, v] of Object.entries(WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
   for (const [tier, v] of Object.entries(VIP_WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
+  for (const [tier, plan] of Object.entries(OFFER2_FRONT_PLANS)) if (plan === planId) return Number(tier) * 100;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 

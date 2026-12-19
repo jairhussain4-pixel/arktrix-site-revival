@@ -24,8 +24,13 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as Upsell2RouteImport } from './routes/upsell-2'
+import { Route as Upsell21RouteImport } from './routes/upsell-2-1'
+import { Route as Upsell22RouteImport } from './routes/upsell-2-2'
+import { Route as Upsell23RouteImport } from './routes/upsell-2-3'
 import { Route as Upsell3RouteImport } from './routes/upsell-3'
 import { Route as VipBlessingRouteImport } from './routes/vip-blessing'
+import { Route as Checkout2IndexRouteImport } from './routes/checkout-2.index'
+import { Route as Checkout2TierRouteImport } from './routes/checkout-2.$tier'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as ApiAdminResendTrackingRouteImport } from './routes/api/admin/resend-tracking'
@@ -116,6 +121,21 @@ const Upsell2Route = Upsell2RouteImport.update({
   path: '/upsell-2',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Upsell21Route = Upsell21RouteImport.update({
+  id: '/upsell-2-1',
+  path: '/upsell-2-1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell22Route = Upsell22RouteImport.update({
+  id: '/upsell-2-2',
+  path: '/upsell-2-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell23Route = Upsell23RouteImport.update({
+  id: '/upsell-2-3',
+  path: '/upsell-2-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Upsell3Route = Upsell3RouteImport.update({
   id: '/upsell-3',
   path: '/upsell-3',
@@ -124,6 +144,16 @@ const Upsell3Route = Upsell3RouteImport.update({
 const VipBlessingRoute = VipBlessingRouteImport.update({
   id: '/vip-blessing',
   path: '/vip-blessing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Checkout2IndexRoute = Checkout2IndexRouteImport.update({
+  id: '/checkout-2/',
+  path: '/checkout-2/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Checkout2TierRoute = Checkout2TierRouteImport.update({
+  id: '/checkout-2/$tier',
+  path: '/checkout-2/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
@@ -214,9 +244,14 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
+  '/upsell-2-1': typeof Upsell21Route
+  '/upsell-2-2': typeof Upsell22Route
+  '/upsell-2-3': typeof Upsell23Route
   '/upsell-3': typeof Upsell3Route
   '/vip-blessing': typeof VipBlessingRoute
+  '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
@@ -247,9 +282,14 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
+  '/upsell-2-1': typeof Upsell21Route
+  '/upsell-2-2': typeof Upsell22Route
+  '/upsell-2-3': typeof Upsell23Route
   '/upsell-3': typeof Upsell3Route
   '/vip-blessing': typeof VipBlessingRoute
+  '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/checkout-2': typeof Checkout2IndexRoute
   '/checkout': typeof CheckoutIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
@@ -281,9 +321,14 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/upsell': typeof UpsellRoute
   '/upsell-2': typeof Upsell2Route
+  '/upsell-2-1': typeof Upsell21Route
+  '/upsell-2-2': typeof Upsell22Route
+  '/upsell-2-3': typeof Upsell23Route
   '/upsell-3': typeof Upsell3Route
   '/vip-blessing': typeof VipBlessingRoute
+  '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
@@ -316,9 +361,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/upsell'
     | '/upsell-2'
+    | '/upsell-2-1'
+    | '/upsell-2-2'
+    | '/upsell-2-3'
     | '/upsell-3'
     | '/vip-blessing'
+    | '/checkout-2/$tier'
     | '/checkout/$tier'
+    | '/checkout-2/'
     | '/checkout/'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
@@ -349,9 +399,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/upsell'
     | '/upsell-2'
+    | '/upsell-2-1'
+    | '/upsell-2-2'
+    | '/upsell-2-3'
     | '/upsell-3'
     | '/vip-blessing'
+    | '/checkout-2/$tier'
     | '/checkout/$tier'
+    | '/checkout-2'
     | '/checkout'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
@@ -382,9 +437,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/upsell'
     | '/upsell-2'
+    | '/upsell-2-1'
+    | '/upsell-2-2'
+    | '/upsell-2-3'
     | '/upsell-3'
     | '/vip-blessing'
+    | '/checkout-2/$tier'
     | '/checkout/$tier'
+    | '/checkout-2/'
     | '/checkout/'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
@@ -416,9 +476,14 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   UpsellRoute: typeof UpsellRoute
   Upsell2Route: typeof Upsell2Route
+  Upsell21Route: typeof Upsell21Route
+  Upsell22Route: typeof Upsell22Route
+  Upsell23Route: typeof Upsell23Route
   Upsell3Route: typeof Upsell3Route
   VipBlessingRoute: typeof VipBlessingRoute
+  Checkout2TierRoute: typeof Checkout2TierRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
+  Checkout2IndexRoute: typeof Checkout2IndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
   ApiAdminResendTrackingRoute: typeof ApiAdminResendTrackingRoute
   ApiPublicCheckoutLeadRoute: typeof ApiPublicCheckoutLeadRoute
@@ -541,6 +606,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Upsell2RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/upsell-2-1': {
+      id: '/upsell-2-1'
+      path: '/upsell-2-1'
+      fullPath: '/upsell-2-1'
+      preLoaderRoute: typeof Upsell21RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell-2-2': {
+      id: '/upsell-2-2'
+      path: '/upsell-2-2'
+      fullPath: '/upsell-2-2'
+      preLoaderRoute: typeof Upsell22RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell-2-3': {
+      id: '/upsell-2-3'
+      path: '/upsell-2-3'
+      fullPath: '/upsell-2-3'
+      preLoaderRoute: typeof Upsell23RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/upsell-3': {
       id: '/upsell-3'
       path: '/upsell-3'
@@ -553,6 +639,20 @@ declare module '@tanstack/react-router' {
       path: '/vip-blessing'
       fullPath: '/vip-blessing'
       preLoaderRoute: typeof VipBlessingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout-2/': {
+      id: '/checkout-2/'
+      path: '/checkout-2'
+      fullPath: '/checkout-2/'
+      preLoaderRoute: typeof Checkout2IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout-2/$tier': {
+      id: '/checkout-2/$tier'
+      path: '/checkout-2/$tier'
+      fullPath: '/checkout-2/$tier'
+      preLoaderRoute: typeof Checkout2TierRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/': {
@@ -672,9 +772,14 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   UpsellRoute: UpsellRoute,
   Upsell2Route: Upsell2Route,
+  Upsell21Route: Upsell21Route,
+  Upsell22Route: Upsell22Route,
+  Upsell23Route: Upsell23Route,
   Upsell3Route: Upsell3Route,
   VipBlessingRoute: VipBlessingRoute,
+  Checkout2TierRoute: Checkout2TierRoute,
   CheckoutTierRoute: CheckoutTierRoute,
+  Checkout2IndexRoute: Checkout2IndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
   ApiAdminResendTrackingRoute: ApiAdminResendTrackingRoute,
   ApiPublicCheckoutLeadRoute: ApiPublicCheckoutLeadRoute,

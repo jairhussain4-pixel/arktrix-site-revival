@@ -102,7 +102,7 @@ html.ttt-quiz-lock,html.ttt-quiz-lock body{background:#000;height:100%;overflow:
         parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(val));
       });
     }
-    if (/\/checkout(?:[/?#]|$)/.test(url) && !saved.sck && !(existing && existing.get('sck'))) {
+    if (/\/checkout(?:-2)?(?:[/?#]|$)/.test(url) && !saved.sck && !(existing && existing.get('sck'))) {
       var v = pfVid();
       if (v) {
         parts.push('sck=pf_' + v);
@@ -175,9 +175,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <script>
 (function(){
 var $ = function(id){ return document.getElementById(id); };
-/* Oferta 2 — checkouts próprios. Enquanto um link estiver vazio, o botão não leva a pagamento
-   nenhum (nunca aos checkouts da oferta 1). Colocar aqui os 4 links da segunda oferta. */
-var seedLinks = { "27": "", "47": "", "77": "", "100": "" };
+/* Oferta 2 — checkout próprio (/checkout-2) com os planos da oferta 2; nunca os checkouts da oferta 1. */
+var seedLinks = { "27": "/checkout-2?tier=starter", "47": "/checkout-2?tier=core", "77": "/checkout-2?tier=abundance", "100": "/checkout-2?tier=covenant" };
 var PORTALS = {"mult": {"name": "100x Multiplication", "img": "/__l5e/assets-v1/c016e7fc-a41e-48fe-ac64-fe55b0044a4f/03_100X-god.jpg"}, "future": {"name": "I Choose My Future", "img": "/__l5e/assets-v1/09e33185-4ad1-48b6-b620-c24f5e7373c1/04_I-choose-my-future.jpg"}, "faith": {"name": "Faith Decision", "img": "/__l5e/assets-v1/fdf17139-7d6f-4462-a7a1-af5b2b627532/05_Faith.jpg"}, "home": {"name": "Dream Home", "img": "/__l5e/assets-v1/d59b042b-f5c2-44ea-b0af-6d839e2b55d8/06_dream-house.jpg"}, "car": {"name": "Dream Car", "img": "/__l5e/assets-v1/667f30ae-89ee-4a59-bea7-89d4c03432de/07_Dream-car.jpg"}, "family": {"name": "Happy Family", "img": "/__l5e/assets-v1/7e150f8a-e570-45a4-967d-2bc80f300157/08_family.jpg"}, "health": {"name": "Perfect Health", "img": "/__l5e/assets-v1/9c6df74c-6e4d-467b-bae8-dedbcabab009/09_health.jpg"}, "abundance": {"name": "Abundance", "img": "/__l5e/assets-v1/20eb2706-b646-4602-8e91-f039caab23d8/10_abundance.jpg"}, "boost": {"name": "100x Boost", "img": "/__l5e/assets-v1/c52a65ba-85e1-473e-835e-c5445eb1b788/11_100x-boost.jpg"}, "blocks": {"name": "Blocks Broken", "img": "/__l5e/assets-v1/2b4de8db-d131-483c-9ed9-128fd2458753/12_blocks-broken.jpg"}};
 var FINAL_ORDER = ["future","faith","home","car","family","health","abundance","boost","blocks","mult"];
 
