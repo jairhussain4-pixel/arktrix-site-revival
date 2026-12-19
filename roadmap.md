@@ -27,3 +27,7 @@
 
 - [x] Link both uploaded order-bump packages to selective Brevo delivery; preserve VIP, front, tracking and all other emails.
 - [x] Verify zero/one/two-bump delivery and asset availability without live customer emails or publishing.
+
+- [x] Second offer (Time To Thrive) live in preview at /quiz-2 → /offer-2 with all 39 recovered media files; offer 1 files untouched.
+- [ ] Wire the four /offer-2 purchase buttons (waiting on the owner's new Whop plans; empty until then).
+- [ ] Add delivery email and files for the second offer's plans (waiting on the plans and the product files).

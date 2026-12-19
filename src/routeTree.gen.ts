@@ -14,8 +14,10 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CheckoutTestRouteImport } from './routes/checkout-test'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as OfferRouteImport } from './routes/offer'
+import { Route as Offer2RouteImport } from './routes/offer-2'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as Quiz2RouteImport } from './routes/quiz-2'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as SupportRouteImport } from './routes/support'
@@ -64,6 +66,11 @@ const OfferRoute = OfferRouteImport.update({
   path: '/offer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Offer2Route = Offer2RouteImport.update({
+  id: '/offer-2',
+  path: '/offer-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -72,6 +79,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const QuizRoute = QuizRouteImport.update({
   id: '/quiz',
   path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Quiz2Route = Quiz2RouteImport.update({
+  id: '/quiz-2',
+  path: '/quiz-2',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RefundRoute = RefundRouteImport.update({
@@ -192,8 +204,10 @@ export interface FileRoutesByFullPath {
   '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
   '/offer': typeof OfferRoute
+  '/offer-2': typeof Offer2Route
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
+  '/quiz-2': typeof Quiz2Route
   '/refund': typeof RefundRoute
   '/start': typeof StartRoute
   '/support': typeof SupportRoute
@@ -223,8 +237,10 @@ export interface FileRoutesByTo {
   '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
   '/offer': typeof OfferRoute
+  '/offer-2': typeof Offer2Route
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
+  '/quiz-2': typeof Quiz2Route
   '/refund': typeof RefundRoute
   '/start': typeof StartRoute
   '/support': typeof SupportRoute
@@ -255,8 +271,10 @@ export interface FileRoutesById {
   '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
   '/offer': typeof OfferRoute
+  '/offer-2': typeof Offer2Route
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
+  '/quiz-2': typeof Quiz2Route
   '/refund': typeof RefundRoute
   '/start': typeof StartRoute
   '/support': typeof SupportRoute
@@ -288,8 +306,10 @@ export interface FileRouteTypes {
     | '/checkout-test'
     | '/members'
     | '/offer'
+    | '/offer-2'
     | '/privacy'
     | '/quiz'
+    | '/quiz-2'
     | '/refund'
     | '/start'
     | '/support'
@@ -319,8 +339,10 @@ export interface FileRouteTypes {
     | '/checkout-test'
     | '/members'
     | '/offer'
+    | '/offer-2'
     | '/privacy'
     | '/quiz'
+    | '/quiz-2'
     | '/refund'
     | '/start'
     | '/support'
@@ -350,8 +372,10 @@ export interface FileRouteTypes {
     | '/checkout-test'
     | '/members'
     | '/offer'
+    | '/offer-2'
     | '/privacy'
     | '/quiz'
+    | '/quiz-2'
     | '/refund'
     | '/start'
     | '/support'
@@ -382,8 +406,10 @@ export interface RootRouteChildren {
   CheckoutTestRoute: typeof CheckoutTestRoute
   MembersRoute: typeof MembersRoute
   OfferRoute: typeof OfferRoute
+  Offer2Route: typeof Offer2Route
   PrivacyRoute: typeof PrivacyRoute
   QuizRoute: typeof QuizRoute
+  Quiz2Route: typeof Quiz2Route
   RefundRoute: typeof RefundRoute
   StartRoute: typeof StartRoute
   SupportRoute: typeof SupportRoute
@@ -445,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OfferRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/offer-2': {
+      id: '/offer-2'
+      path: '/offer-2'
+      fullPath: '/offer-2'
+      preLoaderRoute: typeof Offer2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -457,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/quiz'
       fullPath: '/quiz'
       preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz-2': {
+      id: '/quiz-2'
+      path: '/quiz-2'
+      fullPath: '/quiz-2'
+      preLoaderRoute: typeof Quiz2RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refund': {
@@ -622,8 +662,10 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutTestRoute: CheckoutTestRoute,
   MembersRoute: MembersRoute,
   OfferRoute: OfferRoute,
+  Offer2Route: Offer2Route,
   PrivacyRoute: PrivacyRoute,
   QuizRoute: QuizRoute,
+  Quiz2Route: Quiz2Route,
   RefundRoute: RefundRoute,
   StartRoute: StartRoute,
   SupportRoute: SupportRoute,
