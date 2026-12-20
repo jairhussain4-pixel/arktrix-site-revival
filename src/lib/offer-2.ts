@@ -30,8 +30,7 @@ function offer2FrontPlan(tier: FrontTierKey): string {
 }
 
 /**
- * Offer 2 upsell slugs. `tier` is offer 1's upsell tier key (same product and plan);
- * only the page the buyer returns to after paying is different.
+ * Offer 2 upsell slugs reuse delivery tier keys, but have dedicated Whop plans and returns.
  */
 export const OFFER2_UPSELLS: Readonly<Record<string, { tier: string; redirect: string }>> = {
   "97": { tier: "97", redirect: OFFER2_PATHS.upsell2 },

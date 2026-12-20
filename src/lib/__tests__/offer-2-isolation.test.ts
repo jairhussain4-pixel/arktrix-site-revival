@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TTP_PIXEL_ID } from "../purchase-tracking";
 import { FRONT_TIERS, ORDER_BUMPS, type FrontTierKey } from "../checkout-test-config";
-import { OFFER2_FRONT_PLANS, WHOP_PLANS, VIP_WHOP_PLANS, tierFromPlan, whopPlanForTier } from "../whop";
+import { OFFER2_FRONT_PLANS, OFFER2_UPSELL_PLANS, WHOP_PLANS, VIP_WHOP_PLANS, tierFromPlan, whopPlanForTier } from "../whop";
 import { OFFER2_UPSELLS, buildOffer2BackUrl, buildOffer2CheckoutItems, buildOffer2CheckoutMetadata, buildOffer2ReturnUrl, readOffer2QuizState } from "../offer-2";
 import { offer2UpsellCheckoutUrl } from "../offer-2-checkout";
 import { ebookForAmount } from "../stripe-delivery";
@@ -116,7 +116,7 @@ describe("second offer checkout plans", () => {
   });
 
   it.each([["97", "97", "/upsell-2-2"], ["147", "147", "/upsell-2-2"], ["sanctuary", "19", "/upsell-2-3"], ["seals", "347", "/members"]] as const)(
-    "upsell %s charges the first offer's plan and returns to the offer 2 chain",
+    "upsell %s charges its dedicated plan and returns to the offer 2 chain",
     async (slug, tier, next) => {
       vi.stubEnv("WHOP_API_KEY", "test-key");
       expect(OFFER2_UPSELLS[slug]).toEqual({ tier, redirect: next });
@@ -125,12 +125,23 @@ describe("second offer checkout plans", () => {
       const result = await offer2UpsellCheckoutUrl(slug, `t${tier}__fb`, tracking, {}, f as unknown as typeof fetch, 0);
       expect(result).toEqual({ url: expect.stringContaining("https://whop.com/checkout/ch_test") });
       const body = JSON.parse(String((f.mock.calls[0]?.[1] as RequestInit).body)) as { variant_id: string; redirect_url: string; metadata: Record<string, string> };
-      expect(body.variant_id).toBe(WHOP_PLANS[tier]?.plan);
+      expect(body.variant_id).toBe(OFFER2_UPSELL_PLANS[tier]);
+      expect(offer1Plans.has(body.variant_id)).toBe(false);
+      expect(tierFromPlan(body.variant_id)).toBe(Number(tier) * 100);
+      expect(whopTier({ variant_id: body.variant_id, plan: null, line_items: null, metadata: { offer: "2" } })).toBe(Number(tier) * 100);
+      expect(ebookForAmount(tierFromPlan(body.variant_id))).toEqual(ebookForAmount(Number(tier) * 100));
+      expect(whopPlanForTier(tier)?.plan).toBe(WHOP_PLANS[tier]?.plan);
       expect(body.redirect_url).toBe(`https://timetoprosperity.com${next}?sck=pf_abcdef123456`);
       expect(body.redirect_url.length).toBeLessThanOrEqual(512);
       expect(body.metadata).toMatchObject({ site: "ttp", offer: "2", tier, utm_source: "fb", utm_campaign: "camp2" });
     },
   );
+
+  it("keeps all eight offer 2 plans distinct from each other and offer 1", () => {
+    const plans = [...Object.values(OFFER2_FRONT_PLANS), ...Object.values(OFFER2_UPSELL_PLANS)];
+    expect(new Set(plans).size).toBe(8);
+    for (const plan of plans) expect(offer1Plans.has(plan)).toBe(false);
+  });
 
   it("refuses slugs that are not offer 2 upsells", async () => {
     vi.stubEnv("WHOP_API_KEY", "test-key");

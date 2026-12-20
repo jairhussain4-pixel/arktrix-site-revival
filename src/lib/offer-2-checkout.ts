@@ -1,17 +1,17 @@
 import { withCheckoutTracking } from "./checkout-tracking";
 import { OFFER2_UPSELLS } from "./offer-2";
-import { WHOP_PLANS } from "./whop";
+import { OFFER2_UPSELL_PLANS } from "./whop";
 import type { CheckoutResult } from "./whop-checkout";
 
 const SITE = "https://timetoprosperity.com";
 
 /**
- * Whop checkout for an offer 2 upsell: the same plan as offer 1's upsell, returning to offer 2's
+ * Whop checkout for an offer 2 upsell: its dedicated plan, returning to offer 2's
  * own next page. Mirrors whopCheckoutUrl (retries, metadata, bounded return URL) without touching it.
  */
 export async function offer2UpsellCheckoutUrl(slug: string, ref: string, tracking: Record<string, string>, identifiers: Record<string, string>, fetchImpl: typeof fetch = fetch, delayMs = 300): Promise<CheckoutResult> {
   const upsell = Object.hasOwn(OFFER2_UPSELLS, slug) ? OFFER2_UPSELLS[slug] : undefined;
-  const plan = upsell ? WHOP_PLANS[upsell.tier]?.plan : undefined;
+  const plan = upsell ? OFFER2_UPSELL_PLANS[upsell.tier] : undefined;
   if (!upsell || !plan) return null;
   const key = process.env["WHOP_API_KEY"];
   if (!key) { console.error("Offer 2 checkout: WHOP_API_KEY missing"); return { failed: true }; }

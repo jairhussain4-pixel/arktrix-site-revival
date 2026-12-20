@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route as whopRoute } from "@/routes/api/public/whop-webhook";
 import { SITE_URL, EBOOKS, deliveryEmailHtml } from "../stripe-delivery";
-import { WHOP_PLANS } from "../whop";
+import { WHOP_PLANS, OFFER2_UPSELL_PLANS } from "../whop";
 import { orderBumpFiles } from "../order-bump-delivery";
 
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
@@ -25,6 +25,7 @@ describe("multi-item Whop webhook fulfillment & tracking", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("BREVO_API_KEY", "test-brevo-key");
     vi.stubEnv("WHOP_WEBHOOK_SECRET", "test-secret");
+    vi.stubEnv("WHOP_API_KEY", "test-whop-key");
     vi.stubEnv("META_CAPI_TOKEN", "test-meta-token");
     vi.stubEnv("UTMIFY_API_TOKEN", "test-utm-token");
     fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
@@ -34,6 +35,64 @@ describe("multi-item Whop webhook fulfillment & tracking", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.clearAllMocks();
+  });
+
+  it.each([["97", 97], ["147", 47], ["347", 47]] as const)(
+    "delivers offer 2 upsell %s identically and sends one Purchase per payment",
+    async (tier, charge) => {
+      const plan = OFFER2_UPSELL_PLANS[tier];
+      const ebook = EBOOKS[Number(tier) * 100];
+      if (!plan || !ebook) throw new Error(`Missing offer 2 upsell ${tier}`);
+      const res = await postWebhook({ request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+        method: "POST", body: JSON.stringify({ type: "payment.succeeded", data: {
+          id: `pay_offer2_${tier}`, variant_id: plan, customer_email: "buyer@example.test",
+          presentment_total: { amount: charge, currency: "usd" },
+          metadata: { site: "ttp", offer: "2", utm_source: "FB" },
+        } }),
+      }) });
+      expect(res.status).toBe(200);
+      const brevo = fetchMock.mock.calls.filter(([url]) => String(url).includes("api.brevo.com"));
+      expect(brevo).toHaveLength(1);
+      const email = JSON.parse(String(brevo[0]?.[1]?.body)) as { htmlContent: string };
+      expect(email.htmlContent).toContain(SITE_URL + ebook.file);
+      const capi = fetchMock.mock.calls.filter(([url]) => String(url).includes("graph.facebook.com"));
+      expect(capi).toHaveLength(1);
+      const meta = JSON.parse(String(capi[0]?.[1]?.body)) as { data: { event_name: string; event_id: string; custom_data: { content_ids: string[]; value: number } }[] };
+      expect(meta.data[0]).toMatchObject({ event_name: "Purchase", event_id: `purchase_pay_offer2_${tier}`, custom_data: { content_ids: [plan], value: charge } });
+      const utm = fetchMock.mock.calls.filter(([url]) => String(url).includes("utmify.com.br"));
+      expect(utm).toHaveLength(1);
+      expect(JSON.parse(String(utm[0]?.[1]?.body))).toMatchObject({ orderId: `pay_offer2_${tier}`, commission: { totalPriceInCents: charge * 100 } });
+    },
+  );
+
+  it.each(["offer1", "offer2"] as const)("keeps %s Sanctuary trial welcome separate from its paid renewal", async (offer) => {
+    const plan = offer === "offer2" ? OFFER2_UPSELL_PLANS["19"] : WHOP_PLANS["19"]?.plan;
+    if (!plan) throw new Error("Missing Sanctuary plan");
+    fetchMock.mockImplementation(async (url) => new Response(JSON.stringify(
+      String(url).includes("/members/") ? { email: "buyer@example.test", name: "Buyer" } : {},
+    ), { status: 201 }));
+    const send = (type: string, data: Record<string, unknown>) => postWebhook({ request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+      method: "POST", body: JSON.stringify({ type, data }),
+    }) });
+    const trial = await send("membership.activated", {
+      id: `mem_${offer}`, status: "trialing", variant_id: plan, member_id: "mber_test123",
+      metadata: { site: "ttp", offer: offer === "offer2" ? "2" : "1", utm_source: "FB" },
+    });
+    expect(trial.status).toBe(200);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("api.brevo.com"))).toHaveLength(1);
+    const trialCapi = fetchMock.mock.calls.filter(([url]) => String(url).includes("graph.facebook.com"));
+    expect(trialCapi).toHaveLength(1);
+    expect(JSON.parse(String(trialCapi[0]?.[1]?.body))).toMatchObject({ data: [{ event_name: "StartTrial", event_id: `purchase_mem_${offer}` }] });
+    fetchMock.mockClear();
+    const renewal = await send("payment.succeeded", {
+      id: `pay_renewal_${offer}`, variant_id: plan, customer_email: "buyer@example.test",
+      presentment_total: { amount: 19, currency: "usd" }, metadata: { site: "ttp", utm_source: "FB" },
+    });
+    expect(renewal.status).toBe(200);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("api.brevo.com"))).toHaveLength(0);
+    const renewalCapi = fetchMock.mock.calls.filter(([url]) => String(url).includes("graph.facebook.com"));
+    expect(renewalCapi).toHaveLength(1);
+    expect(JSON.parse(String(renewalCapi[0]?.[1]?.body))).toMatchObject({ data: [{ event_name: "Purchase", event_id: `purchase_pay_renewal_${offer}` }] });
   });
 
   it("delivers front e-book + bonus vault links and sends multi-item CAPI/UTMify payloads", async () => {

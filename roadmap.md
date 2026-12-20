@@ -33,3 +33,6 @@
 - [x] Clone the three upsell pages for offer 2 (/upsell-2-1 → /upsell-2-2 → /upsell-2-3 → /members) with their own checkout returns; offer-2 buyers get the same deliveries as offer 1.
 - [ ] Real purchase on the published site through the offer-2 path to confirm email, UTMify and Meta receipt (needs publishing and a live payment).
 - [x] Correct the shared support assistant's payment provider to Whop and add respectful pre-purchase guidance for doubts and budget concerns without changing checkouts.
+- [x] Create four dedicated offer-2 upsell products/plans with unchanged prices and Sanctuary trial.
+- [x] Wire new upsell plans into offer-2 checkout and shared delivery recognition without changing offer-1 behavior.
+- [x] Verify all four real Whop checkout forms, one InitiateCheckout invocation per upsell-page click, simulated delivery and Sanctuary trial/renewal tracking; 233 regression tests passed, no charges or live emails.

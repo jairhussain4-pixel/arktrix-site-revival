@@ -36,6 +36,14 @@ export const OFFER2_FRONT_PLANS: Readonly<Record<string, string>> = {
   "100": "plan_LQiQrpyjOxgW6",
 };
 
+/** Dedicated offer 2 upsells; keys are delivery identifiers, not the charged prices. */
+export const OFFER2_UPSELL_PLANS: Readonly<Record<string, string>> = {
+  "97": "plan_gN3xjKnUR7z2S",
+  "147": "plan_1CkC92uttIQns",
+  "19": "plan_gOD4DH3207GDv",
+  "347": "plan_OF2pja5vDSbW0",
+};
+
 export function whopPlanForTier(tier: string): { plan: string; redirect: string } | undefined {
   return WHOP_PLANS[tier] ?? VIP_WHOP_PLANS[tier];
 }
@@ -58,6 +66,7 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   for (const [tier, v] of Object.entries(WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
   for (const [tier, v] of Object.entries(VIP_WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
   for (const [tier, plan] of Object.entries(OFFER2_FRONT_PLANS)) if (plan === planId) return Number(tier) * 100;
+  for (const [tier, plan] of Object.entries(OFFER2_UPSELL_PLANS)) if (plan === planId) return Number(tier) * 100;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 
