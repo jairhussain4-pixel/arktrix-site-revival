@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getMemberVip } from "@/lib/member-vip.functions";
 import { BookOpen, Headphones, Home, MessageCircleHeart, ScrollText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
@@ -53,14 +56,18 @@ function MembersPage() {
       </div>
     );
   }
-  return <MembersApp email={state.session.email} onLogout={logout} />;
+  return <MembersApp email={state.session.email} token={state.session.token} onLogout={logout} />;
 }
 
-interface MembersAppProps { email: string; onLogout: () => void }
+interface MembersAppProps { email: string; token: string; onLogout: () => void }
 
-function MembersApp({ email, onLogout }: MembersAppProps) {
+function MembersApp({ email, token, onLogout }: MembersAppProps) {
   const [tab, setTab] = useState<TabId>("home");
   const [pros, , prosReady] = useLocalState<ProsperityState>("ttp_prosperity", EMPTY_PROSPERITY);
+  const checkVip = useServerFn(getMemberVip);
+  const vip = useQuery({ queryKey: ["member-vip", token], queryFn: () => checkVip({ data: { token } }), staleTime: 0, retry: 1, refetchInterval: 30_000 });
+  const vipActive = vip.data?.purchased === true;
+  const vipClass = vipActive ? "vip-purchased" : vip.data?.purchased === false && !vip.isError ? "vip-treasure-btn" : "vip-checking";
   return (
     <div className="members-theme dark min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
@@ -69,9 +76,9 @@ function MembersApp({ email, onLogout }: MembersAppProps) {
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
             <a
               href="/vip-blessing"
-              className="vip-treasure-btn inline-flex items-center gap-1 rounded-full bg-gold px-3 py-1 font-bold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn("inline-flex items-center gap-1 rounded-full bg-gold px-3 py-1 font-bold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", vipClass)}
             >
-              <span className="vip-sparkle-a" aria-hidden>✨</span> VIP Blessing
+              <span className={cn(!vipActive && "vip-sparkle-a")} aria-hidden>{vipActive ? "✓" : "✨"}</span> VIP Blessing
             </a>
             <span className="max-w-[96px] truncate">{email}</span>
             <button type="button" onClick={onLogout} className="rounded border border-border px-2 py-1 hover:text-foreground">Sign out</button>
@@ -91,26 +98,26 @@ function MembersApp({ email, onLogout }: MembersAppProps) {
       <main className="mx-auto max-w-md px-4 pb-28 pt-5">
         <a
           href="/vip-blessing"
-          className="vip-treasure-btn mb-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-yellow-200/80 bg-gold px-4 py-4 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn("mb-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-yellow-200/80 bg-gold px-4 py-4 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", vipClass)}
         >
           <div className="relative z-10 flex items-center gap-3.5">
             <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-950/20 text-2xl shadow-inner">
               <span className="vip-treasure-rays" aria-hidden />
-              <span className="relative z-10" aria-hidden>🎁</span>
+              <span className="relative z-10" aria-hidden>{vipActive ? "✓" : "🎁"}</span>
               <span className="vip-sparkle-a absolute -top-1 -right-1 text-xs" aria-hidden>✦</span>
               <span className="vip-sparkle-b absolute -bottom-1 -left-1 text-[10px]" aria-hidden>✨</span>
               <span className="vip-sparkle-c absolute top-0 left-0 text-[10px]" aria-hidden>★</span>
             </span>
             <div>
               <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest opacity-90">
-                <span className="vip-sparkle-b" aria-hidden>✨</span> Sacred Treasure Unlocked
+                <span className={cn(!vipActive && "vip-sparkle-b")} aria-hidden>{vipActive ? "✓" : "✨"}</span> {vipActive ? "Purchase confirmed" : "Sacred Treasure Unlocked"}
               </p>
               <p className="font-display text-2xl font-bold leading-tight">VIP Blessing</p>
-              <p className="text-xs font-semibold opacity-85">Tap now to reveal your private gift</p>
+              <p className="text-xs font-semibold opacity-85">{vipActive ? "Your VIP collection has been purchased." : "Tap now to reveal your private gift"}</p>
             </div>
           </div>
           <span className="relative z-10 shrink-0 rounded-full bg-amber-950/25 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider ring-1 ring-amber-950/20">
-            Open &rarr;
+            {vipActive ? "Active ✓" : "Open →"}
           </span>
         </a>
         <div hidden={tab !== "home"}><HomeTab onOpenCounsel={() => setTab("counsel")} /></div>

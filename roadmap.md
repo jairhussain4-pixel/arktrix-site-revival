@@ -36,3 +36,7 @@
 - [x] Create four dedicated offer-2 upsell products/plans with unchanged prices and Sanctuary trial.
 - [x] Wire new upsell plans into offer-2 checkout and shared delivery recognition without changing offer-1 behavior.
 - [x] Verify all four real Whop checkout forms, one InitiateCheckout invocation per upsell-page click, simulated delivery and Sanctuary trial/renewal tracking; 233 regression tests passed, no charges or live emails.
+
+- [x] Confirm VIP purchase status securely for the signed-in member without changing checkout, tracking or delivery; read-only Whop API returned 200.
+- [x] Show both VIP Blessing links in green with a check and no animation after payment; browser checked purchased (simulated), unpurchased (real read-only lookup) and unavailable states; 245 tests passed.
+- [ ] Verify a real VIP buyer on the published site after publication (requires publication and a customer's verified session).

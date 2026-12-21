@@ -164,9 +164,25 @@
   --ring: oklch(0.8 0.13 80);
   --gradient-gold: linear-gradient(135deg, oklch(0.85 0.12 85), oklch(0.7 0.14 65));
   --shadow-glow: 0 10px 40px -12px oklch(0.8 0.13 80 / 0.45);
+  --vip-confirmed: oklch(0.37 0.08 155);
+  --vip-confirmed-foreground: oklch(0.98 0.01 155);
+  --vip-confirmed-border: oklch(0.72 0.13 155);
   font-family: "Nunito Sans", system-ui, sans-serif;
 }
 .members-theme .font-display { font-family: "Cormorant Garamond", Georgia, serif; }
+.members-theme .vip-purchased {
+  background: var(--vip-confirmed);
+  color: var(--vip-confirmed-foreground);
+  border-color: var(--vip-confirmed-border);
+  box-shadow: none;
+}
+.members-theme a:is(.vip-purchased, .vip-checking),
+.members-theme a:is(.vip-purchased, .vip-checking) * {
+  animation: none;
+}
+.members-theme :is(.vip-purchased, .vip-checking) :is(.vip-treasure-rays, .vip-sparkle-a, .vip-sparkle-b, .vip-sparkle-c) {
+  display: none;
+}
 @utility bg-gold { background-image: var(--gradient-gold); }
 @utility shadow-glow { box-shadow: var(--shadow-glow); }
 
