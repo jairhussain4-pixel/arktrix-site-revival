@@ -40,3 +40,4 @@
 - [x] Confirm VIP purchase status securely for the signed-in member without changing checkout, tracking or delivery; read-only Whop API returned 200.
 - [x] Show both VIP Blessing links in green with a check and no animation after payment; browser checked purchased (simulated), unpurchased (real read-only lookup) and unavailable states; 245 tests passed.
 - [ ] Verify a real VIP buyer on the published site after publication (requires publication and a customer's verified session).
+- [x] Correct VIP confirmation for Whop v1 customer_email and variant_id, including line items; Vera's real historical purchase recognized, 247 tests passed and browser states verified without changing offers, checkout, delivery or tracking.

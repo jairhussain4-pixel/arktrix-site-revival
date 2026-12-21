@@ -3,8 +3,9 @@ import { verifyMember, normalizeEmail } from "./member-session.server";
 import { VIP_WHOP_PLANS } from "./whop";
 
 const paymentSchema = z.object({
-  plan: z.object({ id: z.string() }).nullable(),
-  user: z.object({ email: z.string().nullable() }).nullable(),
+  customer_email: z.string().nullish(),
+  variant_id: z.string().nullish(),
+  line_items: z.array(z.object({ variant_id: z.string().nullish() })).nullish(),
   status: z.string().nullable(),
   substatus: z.string(),
 });
@@ -31,8 +32,10 @@ export async function confirmedMemberVip(token: string): Promise<{ purchased: bo
     if (!response.ok) throw new Error("Purchase verification unavailable");
     const result = pageSchema.parse(await response.json());
     const purchased = result.data.some((payment) =>
-      payment.user?.email != null && normalizeEmail(payment.user.email) === normalizeEmail(email)
-      && payment.plan != null && plans.includes(payment.plan.id)
+      payment.customer_email != null && normalizeEmail(payment.customer_email) === normalizeEmail(email)
+      // Whop v1 exposes plan IDs as variants, including bundled line items.
+      && ((payment.variant_id != null && plans.includes(payment.variant_id))
+        || payment.line_items?.some((item) => item.variant_id != null && plans.includes(item.variant_id)) === true)
       && payment.status === "paid" && payment.substatus === "succeeded");
     if (purchased) return { purchased: true };
     const cursor = result.page_info.end_cursor;
