@@ -123,12 +123,10 @@ describe("/members-pt UI and /api/public/members-counsel pt-PT prompt", () => {
     );
 
     expect(await screen.findByText("Semente de Fé")).toBeInTheDocument();
-    expect(screen.getAllByText("Bênção VIP").length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Bênção VIP/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /vip-blessing|Bênção VIP/i })).not.toBeInTheDocument();
     expect(screen.getByText("✨ Prosperidade")).toBeInTheDocument();
     expect(screen.getAllByText("70%")).toHaveLength(2);
-    expect(screen.getByText("Tesouro Sagrado Desbloqueado")).toBeInTheDocument();
-    expect(screen.getByText("Toca agora para revelar o teu presente privado")).toBeInTheDocument();
-    expect(screen.getByText("Abrir →")).toBeInTheDocument();
     expect(screen.getByText("Hoje")).toBeInTheDocument();
     expect(screen.getByText("Guia")).toBeInTheDocument();
     expect(screen.getByText("Áudios")).toBeInTheDocument();
