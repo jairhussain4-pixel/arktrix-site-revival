@@ -41,6 +41,16 @@ import { Route as Checkout3IndexRouteImport } from './routes/checkout-3.index'
 import { Route as Checkout3TierRouteImport } from './routes/checkout-3.$tier'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
+import { Route as EsIndexRouteImport } from './routes/es.index'
+import { Route as EsMembersRouteImport } from './routes/es.members'
+import { Route as EsOfferRouteImport } from './routes/es.offer'
+import { Route as EsPrivacyRouteImport } from './routes/es.privacy'
+import { Route as EsRefundRouteImport } from './routes/es.refund'
+import { Route as EsSupportRouteImport } from './routes/es.support'
+import { Route as EsTermsRouteImport } from './routes/es.terms'
+import { Route as EsUpsellRouteImport } from './routes/es.upsell'
+import { Route as EsUpsell2RouteImport } from './routes/es.upsell-2'
+import { Route as EsUpsell3RouteImport } from './routes/es.upsell-3'
 import { Route as ApiAdminResendTrackingRouteImport } from './routes/api/admin/resend-tracking'
 import { Route as ApiPublicCheckoutLeadRouteImport } from './routes/api/public/checkout-lead'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
@@ -214,6 +224,56 @@ const CheckoutTierRoute = CheckoutTierRouteImport.update({
   path: '/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EsIndexRoute = EsIndexRouteImport.update({
+  id: '/es/',
+  path: '/es/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsMembersRoute = EsMembersRouteImport.update({
+  id: '/es/members',
+  path: '/es/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsOfferRoute = EsOfferRouteImport.update({
+  id: '/es/offer',
+  path: '/es/offer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsPrivacyRoute = EsPrivacyRouteImport.update({
+  id: '/es/privacy',
+  path: '/es/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsRefundRoute = EsRefundRouteImport.update({
+  id: '/es/refund',
+  path: '/es/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsSupportRoute = EsSupportRouteImport.update({
+  id: '/es/support',
+  path: '/es/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsTermsRoute = EsTermsRouteImport.update({
+  id: '/es/terms',
+  path: '/es/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsUpsellRoute = EsUpsellRouteImport.update({
+  id: '/es/upsell',
+  path: '/es/upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsUpsell2Route = EsUpsell2RouteImport.update({
+  id: '/es/upsell-2',
+  path: '/es/upsell-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsUpsell3Route = EsUpsell3RouteImport.update({
+  id: '/es/upsell-3',
+  path: '/es/upsell-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminResendTrackingRoute = ApiAdminResendTrackingRouteImport.update({
   id: '/api/admin/resend-tracking',
   path: '/api/admin/resend-tracking',
@@ -306,9 +366,19 @@ export interface FileRoutesByFullPath {
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout-3/$tier': typeof Checkout3TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/es/members': typeof EsMembersRoute
+  '/es/offer': typeof EsOfferRoute
+  '/es/privacy': typeof EsPrivacyRoute
+  '/es/refund': typeof EsRefundRoute
+  '/es/support': typeof EsSupportRoute
+  '/es/terms': typeof EsTermsRoute
+  '/es/upsell': typeof EsUpsellRoute
+  '/es/upsell-2': typeof EsUpsell2Route
+  '/es/upsell-3': typeof EsUpsell3Route
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
+  '/es/': typeof EsIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
@@ -352,9 +422,19 @@ export interface FileRoutesByTo {
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout-3/$tier': typeof Checkout3TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/es/members': typeof EsMembersRoute
+  '/es/offer': typeof EsOfferRoute
+  '/es/privacy': typeof EsPrivacyRoute
+  '/es/refund': typeof EsRefundRoute
+  '/es/support': typeof EsSupportRoute
+  '/es/terms': typeof EsTermsRoute
+  '/es/upsell': typeof EsUpsellRoute
+  '/es/upsell-2': typeof EsUpsell2Route
+  '/es/upsell-3': typeof EsUpsell3Route
   '/checkout-2': typeof Checkout2IndexRoute
   '/checkout-3': typeof Checkout3IndexRoute
   '/checkout': typeof CheckoutIndexRoute
+  '/es': typeof EsIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
@@ -399,9 +479,19 @@ export interface FileRoutesById {
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout-3/$tier': typeof Checkout3TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/es/members': typeof EsMembersRoute
+  '/es/offer': typeof EsOfferRoute
+  '/es/privacy': typeof EsPrivacyRoute
+  '/es/refund': typeof EsRefundRoute
+  '/es/support': typeof EsSupportRoute
+  '/es/terms': typeof EsTermsRoute
+  '/es/upsell': typeof EsUpsellRoute
+  '/es/upsell-2': typeof EsUpsell2Route
+  '/es/upsell-3': typeof EsUpsell3Route
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
+  '/es/': typeof EsIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
@@ -447,9 +537,19 @@ export interface FileRouteTypes {
     | '/checkout-2/$tier'
     | '/checkout-3/$tier'
     | '/checkout/$tier'
+    | '/es/members'
+    | '/es/offer'
+    | '/es/privacy'
+    | '/es/refund'
+    | '/es/support'
+    | '/es/terms'
+    | '/es/upsell'
+    | '/es/upsell-2'
+    | '/es/upsell-3'
     | '/checkout-2/'
     | '/checkout-3/'
     | '/checkout/'
+    | '/es/'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
@@ -493,9 +593,19 @@ export interface FileRouteTypes {
     | '/checkout-2/$tier'
     | '/checkout-3/$tier'
     | '/checkout/$tier'
+    | '/es/members'
+    | '/es/offer'
+    | '/es/privacy'
+    | '/es/refund'
+    | '/es/support'
+    | '/es/terms'
+    | '/es/upsell'
+    | '/es/upsell-2'
+    | '/es/upsell-3'
     | '/checkout-2'
     | '/checkout-3'
     | '/checkout'
+    | '/es'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
@@ -539,9 +649,19 @@ export interface FileRouteTypes {
     | '/checkout-2/$tier'
     | '/checkout-3/$tier'
     | '/checkout/$tier'
+    | '/es/members'
+    | '/es/offer'
+    | '/es/privacy'
+    | '/es/refund'
+    | '/es/support'
+    | '/es/terms'
+    | '/es/upsell'
+    | '/es/upsell-2'
+    | '/es/upsell-3'
     | '/checkout-2/'
     | '/checkout-3/'
     | '/checkout/'
+    | '/es/'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
@@ -586,9 +706,19 @@ export interface RootRouteChildren {
   Checkout2TierRoute: typeof Checkout2TierRoute
   Checkout3TierRoute: typeof Checkout3TierRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
+  EsMembersRoute: typeof EsMembersRoute
+  EsOfferRoute: typeof EsOfferRoute
+  EsPrivacyRoute: typeof EsPrivacyRoute
+  EsRefundRoute: typeof EsRefundRoute
+  EsSupportRoute: typeof EsSupportRoute
+  EsTermsRoute: typeof EsTermsRoute
+  EsUpsellRoute: typeof EsUpsellRoute
+  EsUpsell2Route: typeof EsUpsell2Route
+  EsUpsell3Route: typeof EsUpsell3Route
   Checkout2IndexRoute: typeof Checkout2IndexRoute
   Checkout3IndexRoute: typeof Checkout3IndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
+  EsIndexRoute: typeof EsIndexRoute
   ApiAdminResendTrackingRoute: typeof ApiAdminResendTrackingRoute
   ApiPublicCheckoutLeadRoute: typeof ApiPublicCheckoutLeadRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
@@ -829,6 +959,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/es/': {
+      id: '/es/'
+      path: '/es'
+      fullPath: '/es/'
+      preLoaderRoute: typeof EsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/members': {
+      id: '/es/members'
+      path: '/es/members'
+      fullPath: '/es/members'
+      preLoaderRoute: typeof EsMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/offer': {
+      id: '/es/offer'
+      path: '/es/offer'
+      fullPath: '/es/offer'
+      preLoaderRoute: typeof EsOfferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/privacy': {
+      id: '/es/privacy'
+      path: '/es/privacy'
+      fullPath: '/es/privacy'
+      preLoaderRoute: typeof EsPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/refund': {
+      id: '/es/refund'
+      path: '/es/refund'
+      fullPath: '/es/refund'
+      preLoaderRoute: typeof EsRefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/support': {
+      id: '/es/support'
+      path: '/es/support'
+      fullPath: '/es/support'
+      preLoaderRoute: typeof EsSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/terms': {
+      id: '/es/terms'
+      path: '/es/terms'
+      fullPath: '/es/terms'
+      preLoaderRoute: typeof EsTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/upsell': {
+      id: '/es/upsell'
+      path: '/es/upsell'
+      fullPath: '/es/upsell'
+      preLoaderRoute: typeof EsUpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/upsell-2': {
+      id: '/es/upsell-2'
+      path: '/es/upsell-2'
+      fullPath: '/es/upsell-2'
+      preLoaderRoute: typeof EsUpsell2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/upsell-3': {
+      id: '/es/upsell-3'
+      path: '/es/upsell-3'
+      fullPath: '/es/upsell-3'
+      preLoaderRoute: typeof EsUpsell3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/resend-tracking': {
       id: '/api/admin/resend-tracking'
       path: '/api/admin/resend-tracking'
@@ -946,9 +1146,19 @@ const rootRouteChildren: RootRouteChildren = {
   Checkout2TierRoute: Checkout2TierRoute,
   Checkout3TierRoute: Checkout3TierRoute,
   CheckoutTierRoute: CheckoutTierRoute,
+  EsMembersRoute: EsMembersRoute,
+  EsOfferRoute: EsOfferRoute,
+  EsPrivacyRoute: EsPrivacyRoute,
+  EsRefundRoute: EsRefundRoute,
+  EsSupportRoute: EsSupportRoute,
+  EsTermsRoute: EsTermsRoute,
+  EsUpsellRoute: EsUpsellRoute,
+  EsUpsell2Route: EsUpsell2Route,
+  EsUpsell3Route: EsUpsell3Route,
   Checkout2IndexRoute: Checkout2IndexRoute,
   Checkout3IndexRoute: Checkout3IndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
+  EsIndexRoute: EsIndexRoute,
   ApiAdminResendTrackingRoute: ApiAdminResendTrackingRoute,
   ApiPublicCheckoutLeadRoute: ApiPublicCheckoutLeadRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,

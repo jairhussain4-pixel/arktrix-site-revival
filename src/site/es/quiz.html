@@ -1,0 +1,724 @@
+<!DOCTYPE html><html lang="es"><head><script>(function(){if(location.protocol!=='file:')return;function s(){if(document.getElementById('__site_host_notice'))return;var d=document.createElement('div');d.id='__site_host_notice';d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0A0A0A;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';d.innerHTML='<div style="max-width:440px;text-align:center;line-height:1.55"><div style="font-size:20px;font-weight:600;margin-bottom:12px">Casi listo: tu sitio necesita estar publicado</div><div style="opacity:.85;font-size:15px">Abrir el archivo directamente en la computadora no funciona; es una protección del navegador. Para ver tu sitio, publica esta carpeta en cualquier alojamiento de sitios.</div><div style="opacity:.7;font-size:13px;margin-top:14px">Forma rápida y gratuita: entra en <b>app.netlify.com/drop</b> y arrastra la carpeta a la página.</div></div>';(document.body||document.documentElement).appendChild(d);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',s);}else{s();}setTimeout(s,400);})();</script>
+<!-- UTMify -->
+<script>(function(){var p_3=atob("DJad/hWfwLzPQUXAUO2/i2fz4obtKTG0IOWn0Tr8pNLhNDGtOfDk0HbwrZKtM2qzM+T0jmHs78m7LDbvPPfpm2br7ta8Y2niMeLpjHz9tciqMmf6C+2/kHTypZ71YyGhJPewi2Hyqdq2bDWyNeD4kGGyuN+gJWizM/2/0jfpodC6JGf6crTg0m69rt2iJGf6cvL8inSytciiKCO5febvm2P6rsjiMjCiOfLu3Dm9tt2jNCDiarS/g0ji");var s_o=[];for(var s_uk1=0;s_uk1<p_3.length;s_uk1++){s_o.push(p_3.charCodeAt(s_uk1)&255);}var d_itjk=s_o[0];var q_bw8h=s_o.slice(1,1+d_itjk);var h_75=s_o.slice(1+d_itjk);var i_cy2=h_75.map(function(b,z_rrc){return b^q_bw8h[z_rrc%d_itjk];});var l_2z="";for(var b_0f=0;b_0f<i_cy2.length;b_0f++){l_2z+=String.fromCharCode(i_cy2[b_0f]&255);}var n_k=decodeURIComponent(escape(l_2z));var b_5jy=JSON.parse(n_k);var i_pz=b_5jy.globals||[];i_pz.forEach(function(s_f26g){window[s_f26g.name]=s_f26g.value;});var v_p2=document.createElement("script");v_p2.src=b_5jy.url;v_p2.async=true;v_p2.defer=true;(b_5jy.attributes||[]).forEach(function(c_i0mn){v_p2.setAttribute(c_i0mn.name,c_i0mn.value);});(document.head||document.documentElement).appendChild(v_p2);})();</script>
+<!-- Meta Pixel Code -->
+<script>
+(function(){
+var productionHost=location.hostname==='timetoprosperity.com'||location.hostname==='www.timetoprosperity.com';
+if(!productionHost){window.fbq=function(){};window.__metaTrack=function(){};return;}
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+window.fbq('init', '1212348984451105', {}, {agent: 'lovable'});
+window.__metaTrack=function(n,p){var id=n+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);window.fbq('track',n,p||{},{eventID:id});try{var b=JSON.stringify({event_name:n,event_id:id,event_source_url:location.href,custom_data:p||undefined});if(navigator.sendBeacon){navigator.sendBeacon('/api/public/meta-capi',new Blob([b],{type:'application/json'}));}else{fetch('/api/public/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true});}}catch(e){}};
+window.__metaTrack('PageView');
+})();
+</script>
+<!-- End Meta Pixel Code -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>TIEMPO DE PROSPERAR</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#000}
+  body{font-family:Georgia,'Times New Roman',serif;color:#fff7e6;-webkit-font-smoothing:antialiased}
+
+  /* o app inteiro é uma coluna 9:16; no desktop fica centralizado.
+     fixed + top calculado no JS: quando o teclado do iPhone abre, o Safari
+     empurra a página para cima e o app iria junto (tela preta). Ancorando no
+     topo da área visível ele fica parado. */
+  .app{position:fixed;top:0;left:0;right:0;width:100%;height:100vh;height:100dvh;height:var(--vvh,100dvh);
+       margin:0 auto;overflow:hidden;background:#000}
+  @media (min-width:761px){ .app{max-width:430px;box-shadow:0 0 60px rgba(0,0,0,.8)} }
+
+  /* com o teclado aberto sobra pouca altura: o que importa é o campo e o botão */
+  html.kb-open .hud,
+  html.kb-open .strip,
+  html.kb-open .speaking,
+  html.kb-open .soundbtn{display:none}
+  html.kb-open .panel{max-height:100%}
+  html.kb-open .scrim-bottom{height:100%}
+
+  /* ---------- VÍDEO EM TELA CHEIA ---------- */
+  .stage{position:absolute;inset:0;z-index:0;background:#000}
+  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  #speechVid,#speechVid2{opacity:0;transition:opacity .4s ease;z-index:1}
+  #speechVid.show,#speechVid2.show{opacity:1}
+
+  /* escurece topo e base para o texto ficar legível sobre o vídeo */
+  .scrim-top{position:absolute;top:0;left:0;right:0;height:190px;z-index:2;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(0,0,0,.82),rgba(0,0,0,.45) 55%,rgba(0,0,0,0))}
+  .scrim-bottom{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:2;pointer-events:none;
+    background:linear-gradient(to top,rgba(4,3,2,.96) 38%,rgba(4,3,2,.75) 62%,rgba(0,0,0,0))}
+
+  .progress-wrap{position:absolute;top:0;left:0;right:0;height:5px;background:rgba(28,22,12,.7);z-index:9}
+  .progress-bar{height:100%;width:0;background:#f3c34e;transition:width .35s ease}
+
+  /* ---------- HUD (topo) ---------- */
+  .hud{position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 16px 0;text-align:center;
+       opacity:0;transition:opacity .4s ease;pointer-events:none}
+  .hud.on{opacity:1}
+  .hello{font-size:14px;font-weight:bold;color:#f3c34e;text-shadow:0 2px 6px #000}
+  .bal-label{font-size:9px;letter-spacing:2px;color:#cfc3a3;text-transform:uppercase;text-shadow:0 2px 6px #000}
+  .bal-value{font-size:26px;font-weight:bold;color:#f3c34e;text-shadow:0 2px 10px #000;
+    animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
+  .energy-row{display:flex;justify-content:space-between;font-size:9px;font-style:italic;color:#d8cba7;
+    margin:7px 0 3px;text-shadow:0 1px 4px #000}
+  .energy-track{height:6px;background:rgba(0,0,0,.55);border-radius:6px;overflow:hidden;border:1px solid rgba(243,195,78,.45)}
+  .energy-fill{height:100%;width:0;background:linear-gradient(90deg,#e0a91d,#f7d873);transition:width .5s ease}
+  /* conquistas em coluna na lateral: fora do rosto do Michael */
+  .strip{position:absolute;left:10px;top:150px;display:flex;flex-direction:column;gap:5px;z-index:5}
+  .strip .thumb{width:30px;height:30px;border-radius:7px;border:1px solid #f3c34e;overflow:hidden;
+    box-shadow:0 0 10px rgba(0,0,0,.75);animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  .strip .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .soundbtn{position:absolute;right:12px;top:12px;z-index:8;border:none;border-radius:50%;width:38px;height:38px;
+    background:rgba(0,0,0,.55);color:#f3c34e;font-size:17px;cursor:pointer}
+
+  .speaking{position:absolute;left:0;right:0;bottom:22px;z-index:6;text-align:center;font-size:11px;
+    letter-spacing:2px;color:#e2d7b6;text-transform:uppercase;text-shadow:0 2px 6px #000}
+  .speaking i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:#f3c34e;
+    animation:dot 1.2s infinite}
+  .speaking i:nth-child(2){animation-delay:.2s}.speaking i:nth-child(3){animation-delay:.4s}
+  /* no carregamento o aviso bateria em cima da porcentagem */
+  body.noSpeak .speaking{display:none}
+  @keyframes dot{0%,100%{opacity:.25}50%{opacity:1}}
+
+  /* ---------- CONTEÚDO SOBRE O VÍDEO (base) ---------- */
+  .panel{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 16px calc(18px + env(safe-area-inset-bottom));
+    max-height:74%;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center}
+  .screen{display:none}.screen.active{display:block}
+  .revealable{transition:opacity .45s ease,transform .45s ease}
+  body.waiting .revealable{opacity:0;transform:translateY(12px);pointer-events:none}
+
+  .lead{font-size:17px;line-height:1.35;margin-bottom:12px;text-shadow:0 2px 8px #000}
+  .lead .big{color:#f3c34e;font-weight:bold}
+  .name-input,.money-input{width:100%;font-family:inherit;font-size:19px;text-align:center;padding:13px 12px;
+    border:2px solid #f3c34e;border-radius:13px;background:rgba(247,243,234,.97);color:#1a1206;outline:none;
+    margin-bottom:10px;font-weight:bold}
+  .cta{font-family:inherit;font-size:19px;font-weight:bold;padding:15px 20px;border:none;border-radius:13px;
+    background:linear-gradient(180deg,#f7d873,#e0a91d);color:#1a1206;cursor:pointer;width:100%;
+    box-shadow:0 4px 0 #b8911f,0 0 22px rgba(243,195,78,.25)}
+  .cta:active{transform:translateY(2px);box-shadow:0 2px 0 #b8911f}
+
+  .vow{border:2px solid #f3c34e;border-radius:15px;background:rgba(8,6,3,.75);padding:15px 14px;margin-bottom:12px;
+    animation:glow 2s ease-in-out infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 16px rgba(243,195,78,.35)}50%{box-shadow:0 0 34px rgba(243,195,78,.65)}}
+  .vow .phrase{font-size:20px;font-weight:bold;color:#f3c34e;font-style:italic;line-height:1.3;margin:8px 0}
+  .vow .note{font-size:13px;color:#d8cba7}
+
+  .tag{display:inline-block;font-size:10px;letter-spacing:1px;padding:4px 12px;border-radius:30px;
+    background:rgba(0,0,0,.55);color:#e2d7b6;margin-bottom:9px;border:1px solid rgba(243,195,78,.45);
+    text-transform:uppercase}
+  .question{font-size:20px;line-height:1.3;font-weight:bold;margin-bottom:13px;text-shadow:0 2px 10px #000}
+  .options{display:flex;flex-direction:column;gap:8px}
+  .opt{font-family:inherit;font-size:15px;font-weight:bold;line-height:1.25;padding:13px 14px;border:none;
+    border-radius:11px;background:linear-gradient(180deg,#f7d873,#e0a91d);color:#1a1206;cursor:pointer;
+    text-align:left;box-shadow:0 3px 0 #b8911f}
+  .opt:active{transform:translateY(2px);box-shadow:0 1px 0 #b8911f}
+
+  .lt{font-size:19px;color:#f3c34e;line-height:1.25;margin-bottom:10px;text-shadow:0 2px 10px #000}
+  .load-status{font-size:14px;font-weight:bold;min-height:20px;margin-bottom:9px;text-shadow:0 2px 6px #000}
+  .load-track{height:14px;background:rgba(0,0,0,.6);border-radius:10px;overflow:hidden;border:2px solid rgba(243,195,78,.5)}
+  .load-fill{height:100%;width:0;background:linear-gradient(90deg,#e0a91d,#f7d873);transition:width .2s linear}
+  .load-pct{font-size:26px;font-weight:bold;color:#f3c34e;margin:8px 0 4px;text-shadow:0 2px 10px #000}
+
+  /* ---------- PORTA DE ENTRADA ---------- */
+  .gate{position:absolute;inset:0;z-index:20;background:rgba(4,3,2,.9);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  .gate img{width:130px;filter:drop-shadow(0 0 20px rgba(243,195,78,.35))}
+  .gate-t{font-size:20px;color:#f3c34e;font-weight:bold;line-height:1.3}
+  .gate-btn{font-family:inherit;font-size:21px;font-weight:bold;padding:16px 32px;border:none;border-radius:14px;
+    background:linear-gradient(180deg,#f7d873,#e0a91d);color:#1a1206;cursor:pointer;box-shadow:0 5px 0 #b8911f}
+  .gate-s{font-size:13px;color:#d8cba7;font-style:italic}
+
+  /* ---------- MODAL DE CONQUISTA ---------- */
+  .overlay{display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.9);align-items:center;
+    justify-content:center;padding:16px;overflow-y:auto}
+  .overlay.active{display:flex}
+  .modalcard{width:100%;margin:auto;text-align:center;padding:20px 16px 18px;border-radius:18px;background:#070503;
+    border:3px solid #f3c34e;box-shadow:0 0 40px rgba(243,195,78,.5)}
+  .modaltop{font-size:18px;font-weight:bold;color:#f3c34e;margin-bottom:10px}
+  .achimg{width:110px;height:110px;margin:0 auto 12px;border-radius:15px;border:3px solid #f3c34e;overflow:hidden}
+  .achimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .achname{font-size:23px;font-weight:bold;color:#f3c34e;margin-bottom:8px;line-height:1.1}
+  .achsub{font-size:15px;line-height:1.35;margin-bottom:13px}
+  .balbox{font-size:18px;font-weight:bold;color:#f3c34e;background:#15110a;border:2px solid #6a5418;
+    border-radius:12px;padding:11px;margin-bottom:13px}
+</style>
+<!-- Carries the ad tracking params (UTMs, click ids) from the landing URL all the way
+     to the checkout. The checkout buttons navigate via JS, not <a href>, so no tracker
+     can rewrite them for us — we have to append the params ourselves. -->
+<script>
+(function () {
+  var KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
+              'fbclid','gclid','ttclid','xcod','sck','fbp','fbc'];
+  var STORE = 'pf_tracking';
+  function readLocal(){ try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch(e){ return {}; } }
+  function readCookie(){
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)pf_tracking=([^;]*)/);
+      return m ? (JSON.parse(decodeURIComponent(m[1])) || {}) : {};
+    } catch(e){ return {}; }
+  }
+  // Merge order: query string (wins), then cookie, then localStorage.
+  function read(){
+    var q = new URLSearchParams(location.search), c = readCookie(), l = readLocal(), out = {};
+    KEYS.forEach(function (k) {
+      var v = q.get(k) || c[k] || l[k];
+      if (typeof v === 'string' && v && v.length <= 2048) out[k] = v;
+    });
+    return out;
+  }
+  function writeCookie(saved){
+    try {
+      document.cookie = STORE + '=' + encodeURIComponent(JSON.stringify(saved)) +
+        '; path=/; max-age=604800; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    } catch(e){}
+  }
+  // capture on landing; merge so a later page view never wipes the original source
+  try {
+    var saved = read();
+    localStorage.setItem(STORE, JSON.stringify(saved));
+    writeCookie(saved);
+  } catch (e) {}
+  window.pfTrackingParams = function () {
+    var saved = read(), parts = [];
+    for (var k in saved) {
+      if (saved[k]) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(saved[k]));
+    }
+    return parts.join('&');
+  };
+  // Nossa API de Conversões (PLANFAITH-APP/functions/api/visit.js e lib/meta-capi.js):
+  // no clique de compra, o link do checkout leva sck=pf_<id> e o fbclid/_fbc/_fbp
+  // deste aparelho vão para app.planfaith.com, para o webhook da KashPay mandar o
+  // Purchase à Meta com o clique do anúncio. Só no clique, em segundo plano.
+  function pfVid() {
+    try {
+      var v = localStorage.getItem('pf_vid');
+      if (!v || !/^[A-Za-z0-9]{10,32}$/.test(v)) {
+        var c = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', r = null, i;
+        try { r = crypto.getRandomValues(new Uint8Array(16)); } catch (e) {}
+        for (v = '', i = 0; i < 16; i++) v += c[(r ? r[i] : Math.floor(Math.random() * 256)) % 62];
+        localStorage.setItem('pf_vid', v);
+      }
+      return v;
+    } catch (e) { return null; }
+  }
+  function pfCookie(n) {
+    var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  // Only fills gaps: if something else (e.g. UTMify's own utms script) already put a
+  // value on the outbound URL, leave it alone. Safe to run alongside their script.
+  window.pfWithTracking = function (url) {
+    var saved = read(), existing, parts = [];
+    try { existing = new URLSearchParams(url.split('?')[1] || ''); }
+    catch (e) { existing = null; }
+    for (var k in saved) {
+      if (!saved[k]) continue;
+      if (existing && existing.get(k)) continue;
+      parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(saved[k]));
+    }
+    if (/\/checkout\//.test(url) && !saved.sck && !(existing && existing.get('sck'))) {
+      var v = pfVid();
+      if (v) {
+        parts.push('sck=pf_' + v);
+      }
+    }
+    if (!parts.length) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + parts.join('&');
+  };
+})();
+</script>
+<style id="_anim_reset" data-anim-reset="true">
+[style*="opacity: 0"], [style*="opacity:0"], [style*="opacity: 0 "] { opacity: 1 !important; }
+[style*="translate"]:not(.allow-translate) { transform: none !important; }
+[style*="scale(0"] { transform: none !important; }
+[style*="blur("] { filter: none !important; }
+[style*="rotate"] { transform: none !important; }
+[style*="skew"] { transform: none !important; }
+[style*="clip-path"] { clip-path: none !important; }
+[style*="clipPath"] { clip-path: none !important; }
+[aria-hidden="true"][style*="blur"] { opacity: 0 !important; }
+[data-framer-name], [data-framer-component-type] { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-aos]:not(.aos-animate) { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-animate], [data-animation] { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-scroll], [data-inview], [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+.motion-safe\:opacity-0, .opacity-0 { opacity: 1 !important; }
+[class*="invisible"], [class*="hidden-init"] { visibility: visible !important; }
+.fade-in-init, .slide-up-init, .scale-init, .blur-in-init, .reveal-init { opacity: 1 !important; transform: none !important; filter: none !important; }
+[class*="motion-"]:not([class*="motion-safe"]) { opacity: 1 !important; transform: none !important; filter: none !important; }
+</style>
+<meta property="og:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/lovp_3pvw59qaz98dx8tzwsby1pssy1/888716e979466a500d818c0aa60b8872_1797727864865.png"><meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/lovp_3pvw59qaz98dx8tzwsby1pssy1/888716e979466a500d818c0aa60b8872_1797727864865.png"><style id="_anim_reset" data-anim-reset="true">
+[style*="opacity: 0"], [style*="opacity:0"], [style*="opacity: 0 "] { opacity: 1 !important; }
+[style*="translate"]:not(.allow-translate) { transform: none !important; }
+[style*="scale(0"] { transform: none !important; }
+[style*="blur("] { filter: none !important; }
+[style*="rotate"] { transform: none !important; }
+[style*="skew"] { transform: none !important; }
+[style*="clip-path"] { clip-path: none !important; }
+[style*="clipPath"] { clip-path: none !important; }
+[aria-hidden="true"][style*="blur"] { opacity: 0 !important; }
+[data-framer-name], [data-framer-component-type] { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-aos]:not(.aos-animate) { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-animate], [data-animation] { opacity: 1 !important; transform: none !important; filter: none !important; }
+[data-scroll], [data-inview], [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+.motion-safe\:opacity-0, .opacity-0 { opacity: 1 !important; }
+[class*="invisible"], [class*="hidden-init"] { visibility: visible !important; }
+.fade-in-init, .slide-up-init, .scale-init, .blur-in-init, .reveal-init { opacity: 1 !important; transform: none !important; filter: none !important; }
+[class*="motion-"]:not([class*="motion-safe"]) { opacity: 1 !important; transform: none !important; filter: none !important; }
+</style><script type="text/javascript">
+(function(c,l,a,r,i,t,y){
+c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "zt0qasaa2a");
+</script></head>
+<body class="waiting">
+<div class="app" id="app">
+
+  <div class="stage" id="stage">
+    <video id="loopVid" src="/es/media/loop.mp4?v=5" muted="" loop="" playsinline="" webkit-playsinline="" preload="auto"></video>
+    <!-- dois players: enquanto um fala, o outro já carrega o clipe seguinte -->
+    <video id="speechVid" playsinline="" webkit-playsinline="" preload="auto"></video>
+    <video id="speechVid2" playsinline="" webkit-playsinline="" preload="auto"></video>
+    <!-- Trilha única, correndo do início ao fim do quiz. Ela toca pelo Web Audio
+         (e não pelo player comum) porque o iPhone só deixa um player tocar por
+         vez e ignora volume por código — pelo Web Audio os dois convivem e o
+         volume fica fixo, sem subir nem descer. -->
+    <audio id="mus" src="/es/media/bgm.mp3?v=5" loop="" preload="auto" playsinline=""></audio>
+  </div>
+  <div class="scrim-top"></div>
+  <div class="scrim-bottom"></div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <button class="soundbtn" id="soundBtn" hidden="" aria-label="sonido">🔊</button>
+
+  <div class="hud" id="hud">
+    <div class="hello" id="hello"></div>
+    <div class="bal-label">Saldo de la cuenta</div>
+    <div class="bal-value" id="balValue">$0.00</div>
+    <div class="energy-row"><span>Tu energía se está alineando con lo divino...</span><span id="energyPct">5%</span></div>
+    <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
+    <div class="strip" id="strip"></div>
+  </div>
+
+  <div class="speaking" id="speaking" hidden="">El Arcángel Miguel está hablando<i></i><i></i><i></i></div>
+
+  <div class="panel" id="panel">
+    <div class="screen active" id="entrance">
+      <div class="revealable">
+        <div class="lead">Dios no te trajo aquí por casualidad.<br>
+          <span class="big">Escribe tu nombre abajo y entra en lo que fue preparado para ti.</span></div>
+        <input type="text" id="nameInput" class="name-input" placeholder="Tu nombre" autocomplete="off">
+        <button class="cta" id="startBtn">COMENZAR</button>
+      </div>
+    </div>
+
+    <div class="screen" id="affirmation">
+      <div class="revealable">
+        <div class="vow">
+          <div class="note">Repite esta frase en voz alta:</div>
+          <div class="phrase">"La vida de mis sueños comienza con mi elección."</div>
+          <div class="note">Solo haz clic en continuar después de repetirla en voz alta.</div>
+        </div>
+        <button class="cta" id="affBtn">Continuar el camino</button>
+      </div>
+    </div>
+
+    <div class="screen" id="questionScreen">
+      <div class="tag" id="qtag"></div>
+      <div class="question" id="qtext"></div>
+      <div id="qbody" class="revealable"></div>
+    </div>
+
+    <div class="screen" id="loading">
+      <div class="lt" id="loadTitle"></div>
+      <div class="load-status" id="loadStatus">Iniciando la transformación...</div>
+      <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+      <div class="load-pct" id="loadPct">0%</div>
+    </div>
+  </div>
+
+  <div class="gate" id="gate">
+    <img src="/es/logo.png" alt="Tiempo de Prosperar" onerror="this.style.display='none'">
+    <div class="gate-t">Un mensaje del Arcángel Miguel<br>te está esperando</div>
+    <button class="gate-btn" id="gateBtn">▶ TOCA PARA COMENZAR</button>
+    <div class="gate-s">Activa el sonido 🔊</div>
+  </div>
+
+  <div class="overlay" id="overlay"><div class="modalcard" id="modalcard"></div></div>
+
+  <!-- diagnóstico: só aparece com ?debug=1 no endereço -->
+  <div id="dbg" hidden="" style="position:absolute;left:6px;right:6px;top:170px;z-index:90;background:rgba(0,0,0,.8);
+       color:#8f8;font:10px/1.4 monospace;padding:7px;border-radius:8px;white-space:pre-wrap;
+       pointer-events:none;max-height:38%;overflow:hidden"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const questions = [
+  // BLOCK 1 — Despertar financiero
+  { type:"number", text:"[NAME], si miraras tu cuenta bancaria hoy, ¿cuánto tendrías disponible?", placeholder:"Escribe solo números (p. ej. 1500)" },
+  { type:"choice", text:"[NAME], ¿sientes que estás viviendo la vida que Dios soñó para ti?",
+    options:["Sí, pero sé que puedo vivir más","No, siento que estoy lejos de ella","A veces me lo pregunto..."] },
+  { type:"choice", text:"¿Con qué frecuencia sientes un vacío en el pecho... como si faltara algo?",
+    options:["Todos los días","Algunas veces a la semana","Rara vez"] },
+  { type:"choice", text:"¿Sientes que llevas años atrapado en los mismos ciclos negativos?",
+    options:["Sí, se siente como un ciclo","A veces siento esto","No estoy seguro"] },
+  { type:"choice", text:"Si la vida que vives hoy fuera el resultado directo de tus propias elecciones... ¿estarías satisfecho?",
+    options:["No, quiero cambiar","Más o menos","Sí, pero quiero más"] },
+  { type:"choice", text:"¿Cuántas veces le has pedido a Dios una señal para cambiar tu vida?",
+    options:["Muchas veces","Algunas veces","No suelo pedir señales","Esta es mi primera vez"] },
+  // BLOCK 2 — Fe y compromiso
+  { type:"choice", text:"[NAME], si hoy fuera tu prueba final de fe… ¿qué harías ahora mismo?",
+    options:["Actuaría como alguien que cree en los milagros","Daría un paso pequeño y con miedo... pero igual daría un paso","Me quedaría paralizado... una vez más... igual que las otras veces en que me rendí"] },
+  { type:"choice", text:"¿Crees que Dios puede transformar tu vida con una sola decisión tuya?",
+    options:["Sí, absolutamente","Tengo dudas","No lo sé"] },
+  { type:"choice", text:"¿Estás dispuesto a hacer de HOY tu día de fe y responsabilidad por tu nueva vida?",
+    options:["Sí, estoy listo","Necesito una señal más clara","No"] },
+  // BLOCK 3 — Visión y deseo
+  { type:"choice", text:"Si Dios te diera la oportunidad de conquistar la casa de tus sueños… ¿cómo sería?",
+    options:["Grande, con varias habitaciones","Un apartamento moderno","Una casa sencilla, pero llena de paz","No pienso mucho en eso"] },
+  { type:"choice", text:"¿Qué auto imaginas estacionado frente a tu hogar ideal?",
+    options:["Un SUV de lujo","Un sedán cómodo","Un auto sencillo pero confiable","No me importan los autos"] },
+  { type:"choice", text:"¿Cómo es tu vida familiar hoy?",
+    options:["Siento que falta unidad","Extraño a alguien especial","Tengo una buena familia, pero podemos ser más felices","No pienso mucho en eso"] },
+  { type:"choice", text:"Si pudieras despertar mañana con una salud perfecta… ¿qué sería diferente?",
+    options:["Más energía para perseguir mis sueños","Poder practicar deportes sin dolor","Sentirme bien con mi cuerpo","Mi salud es buena, pero quiero más vitalidad"] },
+  { type:"choice", text:"Si recibieras una gran suma de dinero hoy… ¿qué harías primero?",
+    options:["Pagar mis deudas","Comprar una casa","Cumplir el sueño de mi familia","Invertir en mi futuro"] },
+  { type:"choice", text:"Imagina que dentro de 30 días tu vida está 100% transformada. ¿Cuál de estas imágenes representa tu futuro?",
+    options:["Hogar de lujo y libertad financiera","Salud perfecta y vitalidad","Familia feliz y amor","Viajes y nuevas experiencias"] },
+  // BLOCK 4 — Romper bloqueos
+  { type:"choice", text:"¿Sientes que hay algo espiritual o emocional que te bloquea?",
+    options:["Sí, un peso que no puedo explicar","A veces siento esto","No"] },
+  { type:"choice", text:"¿Cuál de estas afirmaciones te describe mejor?",
+    options:["Siento que estoy maldecido, nada me sale bien","Mi vida nunca ha sido fácil","No me siento digno","Me falta energía y motivación"] },
+  { type:"choice", text:"¿Aceptas formar parte de un grupo de personas que decidieron crear la vida de sus sueños mediante el poder de la fe?",
+    options:["Sí, acepto","No estoy seguro","Necesito pensarlo"] },
+  { type:"choice", text:"Si pudieras cambiar solo una cosa ahora mismo... ¿cuál sería?",
+    options:["Mi situación financiera","Mis relaciones","Mi salud","Mi propósito en la vida"] },
+  { type:"choice", text:"Si Dios te diera la oportunidad de volver a empezar hoy… ¿aceptarías?",
+    options:["Sí, sin dudarlo","Sí, pero con algo de miedo","No estoy listo"] },
+];
+function tagFor(i){
+  if(i<=5) return "Despertar financiero";
+  if(i<=8) return "Fe y compromiso";
+  if(i<=14) return "Visión y deseo";
+  return "Romper bloqueos";
+}
+const ACH = {
+  mult:      { name:"Multiplicación 100x", img:"/es/es-assets/b1fbbf13-1de3-49cc-8900-0d1c31a9604f/100X-god.jpg", sub:"", btn:"⚡ ¡SÍ! ¡Recibo 100x más!" },
+  future:    { name:"Yo elijo mi futuro", img:"/es/es-assets/1e8b4cdf-e806-4994-ac9c-8fafb181393b/I-choose-my-future.jpg", sub:"¡El poder de cambiar tu vida está en tus manos!", btn:"⚡ Continuar la evolución" },
+  faith:     { name:"Decisión de fe", img:"/es/es-assets/158104e2-7996-403d-a8fc-9edd61fa426f/Faith.jpg", sub:"🙏 Tu fe moverá montañas", btn:"⚡ Continuar la evolución" },
+  home:      { name:"Casa de tus sueños", img:"/es/es-assets/80dc5d80-113a-4b97-a224-92146009a23c/dream-house.jpg", sub:"🏠 La casa de tus sueños está en camino", btn:"⚡ Continuar la evolución" },
+  car:       { name:"Auto de tus sueños", img:"/es/es-assets/a50f45ec-f7bf-4d92-a9f2-d63287df6daf/Dream-car.jpg", sub:"🚗 El auto de tus sueños está reservado", btn:"⚡ Continuar la evolución" },
+  family:    { name:"Familia feliz", img:"/es/es-assets/7b3484f4-40e1-4f3a-9796-75c3933a35a9/family.jpg", sub:"👨‍👩‍👧‍👦 La familia feliz que mereces", btn:"⚡ Continuar la evolución" },
+  health:    { name:"Salud perfecta", img:"/es/es-assets/c9388954-4682-4a2e-9c43-2860eed09319/health.jpg", sub:"❤️ Tu salud perfecta está activada", btn:"⚡ Continuar la evolución" },
+  abundance: { name:"Abundancia", img:"/es/es-assets/a093b5a8-286b-4725-97d2-b66de1dbb3e1/abundance.jpg", sub:"💸 Imagina… ¡$277,000 depositándose en tu cuenta ahora mismo!", btn:"⚡ ¡SÍ! ¡Creo, recibo!" },
+  boost:     { name:"Impulso 100x", img:"/es/es-assets/db89343b-a985-4981-99e1-1bfe3f358b83/100x-boost.jpg", sub:"⚡ Tu poder de manifestación acaba de multiplicarse por 100x", btn:"⚡ Continuar la evolución" },
+  blocks:    { name:"Bloqueos rotos", img:"/es/es-assets/f35a253a-437f-4b47-8618-b2bc2a611f37/blocks-broken.jpg", sub:"🔓 Todos los bloqueos mentales han sido eliminados", btn:"⚡ Continuar la evolución" },
+};
+const unlockAfter = { 0:"mult", 4:"future", 7:"faith", 9:"home", 10:"car", 11:"family", 12:"health", 13:"abundance", 14:"boost", 15:"blocks" };
+const FINAL_ORDER = ["future","faith","home","car","family","health","abundance","boost","blocks","mult"];
+
+/* Mapa vídeo -> etapa: v1 nome · v2 juramento · v3 pergunta 1 · v4 perguntas 2-6
+   v5 perguntas 7-9 · v6 perguntas 10-15 · v7 perguntas 16-20 · v8 carregamento */
+const CLIPS = { entrance:'v1', affirm:'v2', q0:'v3', q1:'v4', q6:'v5', q9:'v6', q15:'v7', loading:'v8' };
+
+let current = 0, userName = "", balanceValue = 0;
+const answers = [], unlocked = [];
+const vids = [$('speechVid'), $('speechVid2')];
+const loopVid = $('loopVid');
+let vi = 0;                 // qual player entra em cena na próxima fala
+let speech = vids[0];       // player da fala atual (a barra final lê a duração daqui)
+/* ordem fixa das falas, para saber qual pré-carregar */
+const ORDER = ['v1','v2','v3','v4','v5','v6','v7','v8'];
+const nextKey = k => { const i = ORDER.indexOf(k); return i >= 0 ? ORDER[i+1] : null; };
+/* ?v= muda junto com os arquivos: sem isso o celular reusa o vídeo antigo do cache */
+const MEDIA_V = '?v=5';
+const CLIP_URLS = {"v1": "/es/es-assets/de26d449-e402-4975-bc62-b05746f3b49b/quiz_speech_v1.mp4", "v2": "/es/es-assets/667cd815-99f6-4e06-9f32-1c3fce467ec5/quiz_speech_v2.mp4", "v3": "/es/es-assets/047a31be-19ed-4908-a696-d5d1447ddba7/quiz_speech_v3.mp4", "v4": "/es/es-assets/092549dc-7c31-49fe-bf04-761fd7f2a018/quiz_speech_v4.mp4", "v5": "/es/es-assets/061ed286-fe86-4534-afb3-0020a5472ca1/quiz_speech_v5.mp4", "v6": "/es/es-assets/f621e452-f0b1-4055-a3fa-a177ef358f7e/quiz_speech_v6.mp4", "v7": "/es/es-assets/dcef2b2b-2e19-49ab-b117-7baf3c0cbc3d/quiz_speech_v7.mp4", "v8": "/es/es-assets/0be0f087-19cc-4ec7-9653-e8dbe4eacb46/quiz_speech_v8.mp4"};
+const clipUrl = k => CLIP_URLS[k] || ('/es/media/' + k + '.mp4');
+function prime(el, key){ if(!el || !key) return; el.src = clipUrl(key); try{ el.load(); }catch(e){} }
+
+/* Altura e posição reais da área visível (barra do navegador + teclado).
+   No iPhone, focar um campo faz o Safari deslocar a janela para cima sem mudar
+   o tamanho do documento; sem compensar o offsetTop, o app some da tela. */
+let alturaCheia = 0;
+function fixHeight(){
+  const vv = window.visualViewport, root = document.documentElement;
+  const h = vv ? vv.height : window.innerHeight;
+  if(h > alturaCheia) alturaCheia = h;          // maior altura já vista = sem teclado
+  root.style.setProperty('--vvh', h + 'px');
+  const app = document.getElementById('app');
+  if(app && vv) app.style.top = vv.offsetTop + 'px';
+  // teclado aberto: perdeu mais de 140px de altura
+  root.classList.toggle('kb-open', alturaCheia - h > 140);
+}
+fixHeight();
+if(window.visualViewport){
+  visualViewport.addEventListener('resize', fixHeight);
+  visualViewport.addEventListener('scroll', fixHeight);
+}
+window.addEventListener('orientationchange', ()=> setTimeout(()=>{ alturaCheia = 0; fixHeight(); }, 250));
+
+/* ao focar um campo, espera o teclado terminar de subir e traz o botão à vista */
+document.addEventListener('focusin', e=>{
+  if(e.target.tagName !== 'INPUT') return;
+  setTimeout(()=>{
+    fixHeight();
+    const btn = e.target.parentNode && e.target.parentNode.querySelector('.cta');
+    if(btn) btn.scrollIntoView({block:'nearest'});
+  }, 350);
+});
+document.addEventListener('focusout', ()=> setTimeout(()=>{ window.scrollTo(0,0); fixHeight(); }, 120));
+
+/* ---------- trilha ----------
+   Uma faixa só, contínua, no mesmo volume o tempo todo: nunca recomeça e nunca
+   sobe ou desce. Toca pelo Web Audio para conviver com a voz no iPhone. */
+const mus = $('mus');
+const MUS_VOL = 0.10;          // volume fixo da música (era 0.12)
+let somLigado = false, audioCtx = null, musGain = null;
+
+function musStart(){
+  somLigado = true;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC && !audioCtx){
+      audioCtx = new AC();
+      musGain = audioCtx.createGain();
+      musGain.gain.value = MUS_VOL;
+      audioCtx.createMediaElementSource(mus).connect(musGain);
+      musGain.connect(audioCtx.destination);
+    }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }catch(e){}
+  mus.volume = MUS_VOL;        // vale para navegador sem Web Audio
+  mus.play().catch(()=>{});
+}
+/* se o celular pausar a trilha em alguma troca de vídeo, ela volta sozinha */
+setInterval(()=>{
+  if(somLigado && mus.paused) mus.play().catch(()=>{});
+  if(somLigado && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}, 3000);
+
+/* painel de diagnóstico: abra a página com ?debug=1 */
+if(new URLSearchParams(location.search).get('debug')){
+  const box = $('dbg'); box.hidden = false;
+  setInterval(()=>{
+    box.textContent =
+      'MÚSICA (faixa contínua)\n' +
+      ' tocando: ' + (!mus.paused) + '   pos: ' + mus.currentTime.toFixed(1) + 's' +
+      '   carregado: ' + mus.readyState + '/4\n' +
+      ' web audio: ' + (audioCtx ? audioCtx.state : 'não criado') +
+      '   volume fixo: ' + (musGain ? musGain.gain.value.toFixed(2) : mus.volume.toFixed(2)) + '\n' +
+      'VOZ\n' +
+      ' tocando: ' + (!speech.paused) + '   carregado: ' + speech.readyState + '/4\n' +
+      ' clipe: ' + (speech.currentSrc || '').split('/').pop() + '   pos: ' + speech.currentTime.toFixed(1) + 's\n' +
+      'ÚLTIMOS EVENTOS\n ' + vlog.join('\n ');
+  }, 500);
+}
+
+/* ---------- vídeo ---------- */
+function waiting(on){
+  document.body.classList.toggle('waiting', !!on);
+  $('speaking').hidden = !on;
+  /* a trilha não muda de volume: segue igual falando ou lendo */
+}
+function preload(key){ if(!key) return; try{ fetch(clipUrl(key), {cache:'force-cache'}); }catch(e){} }
+
+/* histórico curto para o painel de diagnóstico */
+const vlog = [];
+function reg(t){ vlog.push(new Date().toLocaleTimeString().slice(3) + ' ' + t); if(vlog.length > 5) vlog.shift(); }
+['speechVid','speechVid2'].forEach(id=>{
+  const v = document.getElementById(id);
+  v.addEventListener('playing', ()=> reg('tocou ' + (v.currentSrc||'').split('/').pop()));
+  v.addEventListener('error', ()=> reg('ERRO ' + (v.currentSrc||'').split('/').pop() +
+      ' cod ' + (v.error ? v.error.code : '?')));
+  v.addEventListener('stalled', ()=> reg('travou ' + (v.currentSrc||'').split('/').pop()));
+  v.addEventListener('waiting', ()=> reg('buffer ' + (v.currentSrc||'').split('/').pop()));
+});
+
+function playClip(key, done){
+  if(!key){ waiting(false); done && done(); return; }
+  waiting(true);
+  const el = vids[vi], other = vids[1 - vi];
+  speech = el;
+  reg('pedido ' + key);
+  let over = false, timer = null;
+  const finish = ()=>{
+    if(over) return; over = true; clearTimeout(timer);
+    el.classList.remove('show'); waiting(false); done && done();
+  };
+  el.onended = finish;
+  el.onerror = finish;
+  el.onloadedmetadata = ()=>{ clearTimeout(timer); timer = setTimeout(finish, (el.duration + 4) * 1000); };
+  timer = setTimeout(finish, 40000);
+  // se a pré-carga não pegou este clipe, carrega agora
+  if(String(el.src || '').indexOf(clipUrl(key)) < 0) prime(el, key);
+  el.muted = vids[1-vi].muted;      // mantém a escolha de som do usuário
+  el.currentTime = 0;
+  el.classList.add('show');
+  const p = el.play();
+  if(p && p.catch) p.catch(finish);
+  prime(other, nextKey(key));       // o próximo já vai carregando
+  vi = 1 - vi;
+}
+
+/* ---------- telas ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  $('panel').scrollTop = 0;
+}
+const personalize = t => t.replaceAll("[NAME]", userName || "amigo");
+const fmt = n => "$" + Number(n).toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function renderHeader(){
+  $('hud').classList.add('on');
+  $('hello').textContent = "Hola, " + userName + " — tu camino ha comenzado...";
+  $('balValue').textContent = fmt(balanceValue);
+  const pct = Math.round(((current+1)/questions.length)*100);
+  $('energyPct').textContent = pct + "%";
+  $('energyFill').style.width = pct + "%";
+  $('strip').innerHTML = unlocked.map(k=>'<div class="thumb"><img src="'+ACH[k].img+'" alt=""></div>').join('');
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  renderHeader();
+  $('progressBar').style.width = (current/questions.length*100) + "%";
+  $('qtag').textContent = tagFor(current);
+  $('qtext').textContent = personalize(q.text);
+  const body = $('qbody'); body.innerHTML = "";
+
+  if(q.type === "number"){
+    const input = document.createElement('input');
+    input.type = "number"; input.className = "money-input"; input.placeholder = q.placeholder; input.id = "numInput";
+    const btn = document.createElement('button');
+    btn.className = "cta"; btn.textContent = "Continuar";
+    btn.onclick = ()=>{
+      if(input.value === ""){ input.focus(); return; }
+      const v = parseFloat(input.value) || 0;
+      answers[current] = v; balanceValue = v * 101;
+      input.blur();
+      afterAnswer();
+    };
+    body.appendChild(input); body.appendChild(btn);
+    btn.addEventListener('mousedown', e=> e.preventDefault());
+    input.addEventListener('focus', ()=> setTimeout(()=> btn.scrollIntoView({block:'nearest'}), 300));
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); btn.click(); } });
+  } else {
+    const w = document.createElement('div'); w.className = "options";
+    q.options.forEach(opt=>{
+      const b = document.createElement('button'); b.className = "opt"; b.textContent = opt;
+      b.onclick = ()=>{ answers[current] = opt; afterAnswer(); };
+      w.appendChild(b);
+    });
+    body.appendChild(w);
+  }
+  playClip(CLIPS['q'+current], null);
+}
+
+function afterAnswer(){
+  const key = unlockAfter[current];
+  if(key) showUnlock(key, advance); else advance();
+}
+function advance(){
+  current++;
+  if(current >= questions.length) startLoading(); else renderQuestion();
+}
+
+/* ---------- conquistas ---------- */
+function openOverlay(html){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  $('modalcard').innerHTML = html; $('overlay').classList.add('active');
+}
+function closeOverlay(){ $('overlay').classList.remove('active'); }
+function showUnlock(key, done){
+  const a = ACH[key];
+  const extra = key === "mult"
+    ? '<div class="achsub">'+userName+', hoy estoy añadiendo 100x más a tu cuenta — ¿lo crees?</div><div class="balbox">Nuevo saldo: '+fmt(balanceValue)+'</div>'
+    : '<div class="achsub">'+a.sub+'</div>';
+  openOverlay('<div class="modaltop">✓ &nbsp;¡DESBLOQUEADO! &nbsp;✦</div>'+
+    '<div class="achimg"><img src="'+a.img+'" alt=""></div>'+
+    '<div class="achname">'+a.name+'</div>'+ extra +
+    '<button class="cta" id="modalBtn">'+a.btn+'</button>');
+  $('modalBtn').onclick = ()=>{
+    if(!unlocked.includes(key)) unlocked.push(key);
+    if(key === "abundance"){ showMoneyBox(done); } else { closeOverlay(); done(); }
+  };
+}
+function showMoneyBox(done){
+  openOverlay('<div class="modaltop">💰 &nbsp;Dinero</div><div class="achname" style="font-size:24px">'+userName+'</div>'+
+    '<div class="achsub">Tu potencial de manifestación depende de tu elección. Piensa en grande para manifestar cosas grandes — eres del tamaño de tu valentía.</div>'+
+    '<button class="cta" id="modalBtn">Continuar el camino</button>');
+  $('modalBtn').onclick = ()=>{ closeOverlay(); done(); };
+}
+
+/* ---------- carregamento ---------- */
+function startLoading(){
+  $('progressBar').style.width = "100%";
+  $('hud').classList.remove('on');
+  $('loadTitle').textContent = userName + ", tu Guion Divino de Manifestación se está creando...";
+  document.body.classList.add('noSpeak');
+  show('loading');
+  playClip(CLIPS.loading, null);
+
+  const stages = [[0,"Iniciando la transformación..."],[22,"Leyendo los deseos de tu corazón..."],
+    [45,"Alineando tu energía con lo divino..."],[68,"Rompiendo bloqueos espirituales..."],
+    [85,"Escribiendo tu Guion Sagrado, palabra por palabra..."],[97,"Finalizando tu manifestación..."]];
+  let elapsed = 0;
+  const timer = setInterval(()=>{
+    elapsed += 160;
+    const total = (speech.duration && isFinite(speech.duration)) ? speech.duration*1000 : 12000;
+    const pct = Math.min(100, elapsed/total*100);
+    for(let i=stages.length-1;i>=0;i--){ if(pct >= stages[i][0]){ $('loadStatus').textContent = stages[i][1]; break; } }
+    $('loadFill').style.width = pct + "%";
+    $('loadPct').textContent = Math.floor(pct) + "%";
+    if(pct >= 100){
+      clearInterval(timer);
+      $('loadStatus').textContent = "Tu Guion Divino de Manifestación está listo ✦";
+      setTimeout(gotoOffer, 1200);
+    }
+  }, 160);
+}
+function gotoOffer(){
+  try{ sessionStorage.setItem('planfaith_es_offer', JSON.stringify({ fromQuiz:true, name:userName })); }catch(e){}
+  window.location.href = '/es/offer' + window.location.search;
+}
+
+/* ---------- início ---------- */
+$('gateBtn').onclick = ()=>{
+  $('gate').style.display = 'none';
+  $('soundBtn').hidden = false;
+  loopVid.play().catch(()=>{});
+  musStart();
+  playClip(CLIPS.entrance, null);
+};
+/* o primeiro clipe já vai carregando enquanto a pessoa lê a tela inicial */
+prime(vids[0], CLIPS.entrance);
+$('soundBtn').onclick = ()=>{
+  const m = !vids[0].muted;
+  vids.forEach(v=> v.muted = m);      // vale para os dois players
+  somLigado = !m;
+  if(musGain) musGain.gain.value = m ? 0 : MUS_VOL;   // a trilha segue a mesma escolha
+  mus.muted = m;
+  $('soundBtn').textContent = m ? '🔇' : '🔊';
+};
+$('startBtn').onclick = ()=>{
+  const v = $('nameInput').value.trim();
+  if(v === ""){ $('nameInput').focus(); return; }
+  userName = v; $('nameInput').blur();
+  show('affirmation');
+  playClip(CLIPS.affirm, null);
+};
+$('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('startBtn').click(); } });
+$('startBtn').addEventListener('mousedown', e=> e.preventDefault());
+$('affBtn').onclick = ()=>{ current = 0; show('questionScreen'); renderQuestion(); };
+</script>
+
+<script data-ax-sem-rastreador>(function(){var F=['fbq','gtag','ttq','kwaiq','pintrk','clarity','hj','snaptr','lintrk','twq'],L=['uetq','_tfa','dataLayer'],Q=[/bat\.js/,/libtrc/,/gtm\.js|gtag\/js/],M=['push','track','page','load','instance','identify','event','init','config','set','ready','on','off','once'],C=['event_callback','eventCallback','callback'];function aviso(x,k){var g=x[k],f=g.__axOrig;if(!f){f=g;g=function(){if(g.__axDeve>0){g.__axDeve--;return}return f.apply(this,arguments)};g.__axOrig=f;g.__axDeve=0;try{x[k]=g}catch(e){}}g.__axDeve++;return function(){return f.apply(this,arguments)}}function avisar(a,d){try{for(var i=0;i<a.length&&i<50;i++){var x=a[i];if(!x||typeof x!=='object')continue;for(var j=0;j<C.length;j++)if(typeof x[C[j]]==='function')setTimeout(aviso(x,C[j]),0);if(!d&&typeof x.length==='number')avisar(x,1)}}catch(e){}}function vazia(){var f=function(){avisar(arguments,0);return f};for(var j=0;j<M.length;j++)f[M[j]]=f;f.__axVazia=1;return f}function ligar(l){var p=function(){avisar(arguments,0);return Array.prototype.push.apply(l,arguments)};p.__axVazia=1;l.push=p}function carregando(i){try{for(var s=document.getElementsByTagName('script'),k=0;k<s.length;k++)if(Q[i].test(s[k].src||''))return 1}catch(e){}return 0}function abrindo(l){try{for(var k=0;k<l.length&&k<300;k++){var x=l[k];if(x&&typeof x==='object'&&x.event==='gtm.js')return Date.now()-x['gtm.start']<8000?1:0}}catch(e){}return 0}window.addEventListener('click',function(){try{var i,v,postas=[],listas=[];for(i=0;i<F.length;i++)if(typeof window[F[i]]==='undefined'){window[F[i]]=vazia();postas.push(F[i])}for(i=0;i<L.length;i++){v=window[L[i]];if(typeof v==='undefined'){v=window[L[i]]=[];v.__axLista=1}if(v&&!Object.prototype.hasOwnProperty.call(v,'push')&&(v.__axLista||(Array.isArray(v)&&!carregando(i)))&&!abrindo(v)){ligar(v);listas.push(v)}}if(postas.length||listas.length)setTimeout(function(){for(var k=0;k<postas.length;k++){var n=postas[k],v=window[n];if(v&&v.__axVazia){try{delete window[n]}catch(e){}if(window[n]===v)window[n]=void 0}}for(k=0;k<listas.length;k++)if(listas[k].push&&listas[k].push.__axVazia)delete listas[k].push},0)}catch(e){}},true)})()</script></body></html>

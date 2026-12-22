@@ -1,0 +1,8 @@
+:root {
+  --offer-card: oklch(0.22 0.008 265);
+  --offer-foreground: oklch(0.96 0.025 85);
+  --offer-muted: oklch(0.76 0.03 85);
+  --offer-gold: oklch(0.83 0.14 85);
+  --offer-button-foreground: oklch(0.22 0.025 85);
+  --offer-button-background: linear-gradient(180deg, oklch(0.88 0.13 85), oklch(0.79 0.15 85));
+}
