@@ -16,14 +16,16 @@ function open(name: typeof pages[number], saved: Record<string, string> = {}) {
 }
 
 describe("Portuguese upsell funnel rules", () => {
-  it.each(pages)("%s never starts an English or dollar checkout", (name) => {
+  it.each(pages)("%s opens only the Portuguese euro checkouts, with attribution", (name) => {
     const dom = open(name);
     const purchases = [...dom.window.document.querySelectorAll<HTMLAnchorElement>(".checkout-btn")];
     expect(purchases.length).toBeGreaterThan(0);
+    const allowed = { "upsell-pt": ["/checkout-3/97", "/checkout-3/147"], "upsell2-pt": ["/checkout-3/sanctuary"], "upsell3-pt": ["/checkout-3/seals"] }[name];
     for (const purchase of purchases) {
-      expect(purchase.hash).toBe("#checkout-pending");
-      expect(purchase.pathname).toBe(`/${name}`);
+      expect(allowed).toContain(purchase.pathname);
+      expect(purchase.search).toBe("?utm_source=fb&utm_campaign=portugal&sck=pf_pt");
     }
+    expect(dom.window.document.body.textContent).not.toMatch(/em preparação\. Não será feita/);
     dom.window.close();
   });
 

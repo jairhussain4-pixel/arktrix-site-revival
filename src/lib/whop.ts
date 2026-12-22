@@ -44,6 +44,32 @@ export const OFFER2_UPSELL_PLANS: Readonly<Record<string, string>> = {
   "347": "plan_OF2pja5vDSbW0",
 };
 
+/**
+ * Offer 3 (pt-PT, /quiz-3 → /offer-3): its own euro plans. Keys are delivery identifiers
+ * shared with the other offers; the charge itself is in EUR.
+ */
+export const OFFER3_FRONT_PLANS: Readonly<Record<string, string>> = {
+  "27": "plan_LTbGPhjdodt3u",
+  "47": "plan_wfYWO3exlFXzN",
+  "77": "plan_ox3dIKDKmMIsG",
+  "100": "plan_djVPxKROjLfrz",
+};
+
+/** Offer 3 upsells in euros (97 €, 47 € downsell, Sanctuary 19 €/month after 7 free days, Seals 47 €). */
+export const OFFER3_UPSELL_PLANS: Readonly<Record<string, string>> = {
+  "97": "plan_wT9Q1n2NLGRPh",
+  "147": "plan_QCpx8GOt3aEsk",
+  "19": "plan_3PMqamsp6ebGZ",
+  "347": "plan_PmFTqAtKbjC2s",
+};
+
+const OFFER3_PLAN_IDS: ReadonlySet<string> = new Set([...Object.values(OFFER3_FRONT_PLANS), ...Object.values(OFFER3_UPSELL_PLANS)]);
+
+/** True only for the Portuguese offer's plans: selects Portuguese delivery, never by amount or currency. */
+export function isOffer3Plan(planId: string | null | undefined): boolean {
+  return typeof planId === "string" && OFFER3_PLAN_IDS.has(planId);
+}
+
 export function whopPlanForTier(tier: string): { plan: string; redirect: string } | undefined {
   return WHOP_PLANS[tier] ?? VIP_WHOP_PLANS[tier];
 }
@@ -67,6 +93,8 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   for (const [tier, v] of Object.entries(VIP_WHOP_PLANS)) if (v.plan === planId) return Number(tier) * 100;
   for (const [tier, plan] of Object.entries(OFFER2_FRONT_PLANS)) if (plan === planId) return Number(tier) * 100;
   for (const [tier, plan] of Object.entries(OFFER2_UPSELL_PLANS)) if (plan === planId) return Number(tier) * 100;
+  for (const [tier, plan] of Object.entries(OFFER3_FRONT_PLANS)) if (plan === planId) return Number(tier) * 100;
+  for (const [tier, plan] of Object.entries(OFFER3_UPSELL_PLANS)) if (plan === planId) return Number(tier) * 100;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 

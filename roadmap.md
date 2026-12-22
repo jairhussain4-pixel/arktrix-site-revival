@@ -44,9 +44,11 @@
 
 - [x] Third offer (pt-PT) in preview at /quiz-3 → /offer-3 with all 35 recovered images and videos; offers 1 and 2 untouched; 254 tests passed and both pages checked in the browser.
 - [x] Show offer 3 prices in euros (27 € / 47 € / 77 € / 100 €) on the cards and in the quiz balance.
-- [ ] Build /checkout-3 with offer 3's own euro plans in Whop (buttons already point there; waiting on the owner: Portuguese deliverables or the English ones, and where buyers land until the upsells arrive).
+- [x] Build /checkout-3 with offer 3's own eight euro plans in Whop (four front, four upsells) and deliver the owner's four Portuguese e-books only to offer 3 buyers.
 - [ ] Portuguese privacy, terms, refund and support pages from the uploaded site (offer 3 footer still opens the English ones).
 - [x] Clone and translate the three upsell pages at /upsell-pt → /upsell2-pt → /upsell3-pt with independent saved progress and shared attribution, without changing offers 1 or 2.
 - [ ] Add the three Portuguese VSL videos (waiting on video files or links; received Markdown scripts only).
-- [ ] Enable Portuguese upsell payments with dedicated EUR plans and confirmed deliverables; purchase controls currently show a preparation notice instead of opening English/USD checkouts.
+- [x] Enable Portuguese upsell payments with dedicated EUR plans (front → /upsell-pt → /upsell2-pt → /upsell3-pt → /members).
+- [ ] Portuguese versions of the upsell deliverables (90-Day Plan and 7 Holy Seals PDFs are still the English files; waiting on the owner).
+- [ ] Real purchase on the published site through the offer-3 path (needs publishing and a live payment).
 - [x] Verify translated upsell navigation, discount wheel, EUR preparation controls, mobile width and UTM forwarding in the browser; 261 regression tests passed and build OK. No live payment, email or publication.

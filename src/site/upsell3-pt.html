@@ -99,12 +99,12 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <div id="next"><div class="offer">
 <div class="incl"><h3>O que inclui o Escudo Celestial</h3><ul><li><span aria-hidden="true">🛡️</span><div><b>O Selo do Sangue</b> — Casa e família</div></li><li><span aria-hidden="true">🛡️</span><div><b>O Selo do Nome</b> — Autoridade sobre o medo</div></li><li><span aria-hidden="true">🛡️</span><div><b>O Selo da Palavra</b> — Mente e decisões</div></li><li><span aria-hidden="true">🛡️</span><div><b>O Selo do Espírito</b> — Paz interior</div></li><li><span aria-hidden="true">🛡️</span><div><b>O Selo da Armadura</b> — Batalhas espirituais</div></li><li><span aria-hidden="true">🛡️</span><div><b>O Selo dos Anjos</b> — Viagens e proteção diária</div></li><li><span aria-hidden="true">🛡️</span><div><b>O Selo da Provisão</b> — Finanças e trabalho</div></li><li><span aria-hidden="true">🙏</span><div><b>Cada selo inclui</b> um versículo, uma oração, uma declaração diária e uma reflexão</div></li><li><span aria-hidden="true">🌙</span><div><b>Oração de encerramento do Salmo 91</b> para as noites em que sentir medo</div></li></ul><p class="gar">Uma caminhada de oração de 7 dias · Acesso digital imediato · Também enviado por e-mail</p></div>
 <div class="price">47 €</div>
-<a href="#checkout-pending" data-checkout-path="/checkout-pt/seals" class="checkout-btn up-yes">Sim — Adicionar os 7 Selos Sagrados por 47 €</a>
+<a href="/checkout-3/seals" class="checkout-btn up-yes">Sim — Adicionar os 7 Selos Sagrados por 47 €</a>
 <p class="sm">Pagamento único de 47 €. Pode aparecer no seu extrato bancário como JARIK.CO.</p>
 <p class="sm2">Acesso digital imediato · Pagamento seguro · Garantia de reembolso de 7 dias</p>
 <a href="/members" class="no">Não, obrigado. Ir para o meu Santuário</a>
 </div></div>
-<p class="note" id="checkout-pending" role="status">Os pagamentos desta oferta em euros ainda estão em preparação. Não será feita qualquer cobrança nesta página.</p></main>
+</main>
 <footer>
 <div class="links" style="padding:0 0 20px"><a href="/support">Apoio</a><a href="/refund">Política de Reembolso</a><a href="/privacy">Política de Privacidade</a><a href="/terms">Termos de Utilização</a></div>
 <strong>JARIK.CO</strong><br>Av. da Liberdade 245, 1250-143 Lisboa, Portugal<br>
@@ -126,6 +126,6 @@ v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS)reve
 v.addEventListener('ended',revealLive);
 /* Salvaguarda invisível: se o vídeo não avançar, a oferta aparece pelo tempo de permanência */
 if(v.getAttribute('src'))setTimeout(revealLive,(REVEAL_SECONDS+10)*1000);else reveal();
-document.querySelectorAll('.up-yes').forEach(function(a){if(a.getAttribute('href').charAt(0)!=='#')a.href=a.getAttribute('href')+location.search});
+document.querySelectorAll('.up-yes').forEach(function(a){a.href=a.getAttribute('href')+location.search;a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:'pt_holy_seals_47',value:47,currency:'EUR'})})});
 </script>
 <script>document.querySelectorAll('a[href^="/upsell"],a[href="/members"]').forEach(function(a){a.href=a.getAttribute('href').split('?')[0]+location.search});</script></body></html>

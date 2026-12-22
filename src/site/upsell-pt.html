@@ -79,10 +79,10 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <p class="note">A VSL em português está em preparação. Pode consultar a proposta abaixo.</p>
 <div id="next">
 <div class="incl"><h3>O que recebe hoje</h3><ul><li><span aria-hidden="true">📖</span><div><b>O Plano de Ativação Sagrada de 90 Dias</b> — uma caminhada diária guiada de 39 páginas</div></li><li><span aria-hidden="true">🌊</span><div><b>Três ondas de 30 dias:</b> Abundância, Vitalidade e Amor</div></li><li><span aria-hidden="true">🌅</span><div><b>Todos os dias:</b> um Versículo de Apoio e uma Declaração da Manhã para dizer em voz alta</div></li><li><span aria-hidden="true">✋</span><div><b>Uma pequena Ação Diária</b> para pôr a sua fé em prática</div></li><li><span aria-hidden="true">🌙</span><div><b>Uma Oração de Encerramento ao Anoitecer</b> e uma breve nota de gratidão</div></li><li><span aria-hidden="true">📱</span><div><b>Adicionado à sua área de membros</b> — acesso imediato, também enviado por e-mail</div></li></ul><p class="gar">Pagamento único · Acesso digital imediato · Garantia de reembolso de 7 dias</p></div>
-<a href="#checkout-pending" data-checkout-path="/checkout-pt/97" class="checkout-btn" id="up-yes">SIM — Quero o Plano de 90 Dias por 97 €</a>
+<a href="/checkout-3/97" class="checkout-btn" id="up-yes">SIM — Quero o Plano de 90 Dias por 97 €</a>
 <button type="button" class="no" id="up-no">Não, obrigado. Vou tentar aplicar o meu plano por conta própria</button>
 </div>
-<p class="note" id="checkout-pending" role="status">Os pagamentos desta oferta em euros ainda estão em preparação. Não será feita qualquer cobrança nesta página.</p></main>
+</main>
 <div class="ov" id="spin" role="dialog" aria-modal="true" aria-label="Roleta de desconto"><div class="box">
 <h2>Espere! Gire a roleta para obter um desconto especial</h2><p>Ainda pode conhecer esta proposta…</p>
 <div id="wheelwrap"><div id="ptr"></div><svg id="wheel" viewBox="-100 -100 200 200"></svg></div>
@@ -93,7 +93,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <p>O seu Plano de Ativação de 90 Dias fica por 47 € em vez de 97 €.</p>
 <p style="margin-top:20px">O seu código de desconto:</p>
 <button type="button" class="code" id="copy">FREE50 ⧉</button>
-<a href="#checkout-pending" data-checkout-path="/checkout-pt/147" class="claim checkout-btn" id="down-yes">Obter o meu plano por 47 €</a>
+<a href="/checkout-3/147" class="claim checkout-btn" id="down-yes">Obter o meu plano por 47 €</a>
 <p class="small">Pagamento único de 47 €. Pode aparecer no seu extrato bancário como JARIK.CO.</p>
 <a href="/upsell2-pt" class="give" id="give">Não, obrigado. Continuar sem o desconto</a>
 </div></div>
@@ -118,7 +118,8 @@ v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS)reve
 v.addEventListener('ended',revealLive);
 /* Salvaguarda invisível: se o vídeo não avançar, a oferta aparece pelo tempo de permanência */
 if(v.getAttribute('src'))setTimeout(revealLive,(REVEAL_SECONDS+10)*1000);else reveal();
-/* Os eventos de início de pagamento ficam suspensos até existir um checkout próprio em euros. */
+function track(a,n,val){a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:n,value:val,currency:'EUR'})})}
+track(document.getElementById('up-yes'),'pt_90_day_plan_97',97);track(document.getElementById('down-yes'),'pt_90_day_plan_47',47);
 /* Mantém as UTMs entre as páginas portuguesas. */
 ['up-yes','down-yes','give'].forEach(function(id){var a=document.getElementById(id);if(a.getAttribute('href').charAt(0)!=='#')a.href=a.getAttribute('href')+location.search});
 
