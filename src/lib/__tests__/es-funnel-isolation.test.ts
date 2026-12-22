@@ -125,5 +125,8 @@ describe("Spanish /es funnel isolation", () => {
       expect(MEMBER_SYNC_KEYS).not.toContain(k);
       expect(MEMBER_PT_SYNC_KEYS).not.toContain(k);
     }
+    const membersEsSrc = readFileSync("src/routes/es.members.tsx", "utf8");
+    expect(membersEsSrc).not.toContain("Bendición VIP");
+    expect(membersEsSrc).not.toContain("/vip-blessing");
   });
 });
