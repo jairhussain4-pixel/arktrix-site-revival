@@ -51,4 +51,5 @@
 - [x] Enable Portuguese upsell payments with dedicated EUR plans (front → /upsell-pt → /upsell2-pt → /upsell3-pt → /members).
 - [x] Deliver the owner’s Portuguese 90-Day Plan (including the downsell) and 7 Holy Seals PDFs only to offer 3 buyers, with Portuguese email; keep offers 1 and 2 on English files.
 - [ ] Real purchase on the published site through the offer-3 path (needs publishing and a live payment).
+- [x] Portugal's paid 7 Seals checkout return and all Portuguese email entry links use /members-pt; 298 tests passed, including simulated payment returns and English-delivery isolation, and the browser verified all three decline steps with UTMs. No real payment, email or publication.
 - [x] Verify translated upsell navigation, discount wheel, EUR preparation controls, mobile width and UTM forwarding in the browser; 261 regression tests passed and build OK. No live payment, email or publication.

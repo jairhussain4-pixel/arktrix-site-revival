@@ -3,7 +3,7 @@ import { buildCheckoutMetadata, buildOfferBackUrl, buildUpsellReturnUrl, type Fr
 import { OFFER3_FRONT_PLANS } from "./whop";
 
 /**
- * Offer 3 (pt-PT, euros): /quiz-3 → /offer-3 → /checkout-3 → /upsell-pt → /upsell2-pt → /upsell3-pt → /members.
+ * Offer 3 (pt-PT, euros): /quiz-3 → /offer-3 → /checkout-3 → /upsell-pt → /upsell2-pt → /upsell3-pt → /members-pt.
  * Browser-safe. Everything here is offer 3's own; the other offers' maps and pages are only read.
  */
 export const OFFER3_PATHS = {
@@ -12,6 +12,7 @@ export const OFFER3_PATHS = {
   upsell1: "/upsell-pt",
   upsell2: "/upsell2-pt",
   upsell3: "/upsell3-pt",
+  members: "/members-pt",
 } as const;
 
 export interface Offer3TierSpec {
@@ -40,7 +41,7 @@ export const OFFER3_UPSELLS: Readonly<Record<string, { tier: string; redirect: s
   "97": { tier: "97", redirect: OFFER3_PATHS.upsell2 },
   "147": { tier: "147", redirect: OFFER3_PATHS.upsell2 },
   sanctuary: { tier: "19", redirect: OFFER3_PATHS.upsell3 },
-  seals: { tier: "347", redirect: "/members" },
+  seals: { tier: "347", redirect: OFFER3_PATHS.members },
 };
 
 /** One euro plan per order: the dollar add-ons of the other offers are never sold here. */

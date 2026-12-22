@@ -56,10 +56,10 @@ describe("offer 3 (Portugal) plans and route", () => {
     expect(OFFER3_UPSELLS["97"]?.redirect).toBe("/upsell2-pt");
     expect(OFFER3_UPSELLS["147"]?.redirect).toBe("/upsell2-pt");
     expect(OFFER3_UPSELLS["sanctuary"]?.redirect).toBe("/upsell3-pt");
-    expect(OFFER3_UPSELLS["seals"]?.redirect).toBe("/members");
+    expect(OFFER3_UPSELLS["seals"]?.redirect).toBe("/members-pt");
   });
 
-  it.each([["97", "/upsell2-pt"], ["147", "/upsell2-pt"], ["sanctuary", "/upsell3-pt"], ["seals", "/members"]] as const)(
+  it.each([["97", "/upsell2-pt"], ["147", "/upsell2-pt"], ["sanctuary", "/upsell3-pt"], ["seals", "/members-pt"]] as const)(
     "opens upsell %s on its own euro plan and returns to %s",
     async (slug, next) => {
       vi.stubEnv("WHOP_API_KEY", "test-whop-key");
@@ -80,6 +80,16 @@ describe("offer 3 (Portugal) plans and route", () => {
 });
 
 describe("offer 3 (Portugal) delivery", () => {
+  it.each([2700, 4700, 7700, 10000, 9700, 14700, 1900, 34700])(
+    "links tier %s Portuguese delivery only to /members-pt",
+    (tier) => {
+      const delivery = offer3Delivery(tier, "Maria");
+      expect(delivery).not.toBeNull();
+      expect(delivery?.html).toContain(`href="${SITE_URL}/members-pt"`);
+      expect(delivery?.html).not.toContain(`href="${SITE_URL}/members"`);
+    },
+  );
+
   const fetchMock = vi.fn<typeof fetch>();
   const brevoCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).includes("api.brevo.com")).map(([, init]) => JSON.parse(String(init?.body)) as { subject: string; htmlContent: string; tags: string[] });
 
@@ -164,6 +174,7 @@ describe("offer 3 (Portugal) delivery", () => {
     expect(emails[0]?.htmlContent).toContain(SITE_URL + (EBOOKS[Number(tier) * 100]?.file ?? "missing"));
     for (const file of ptFiles) expect(emails[0]?.htmlContent).not.toContain(file);
     expect(emails[0]?.tags).not.toContain(OFFER3_EMAIL_TAG);
+    expect(emails[0]?.htmlContent).not.toContain(`${SITE_URL}/members-pt`);
   });
 
   it("welcomes a Portuguese Sanctuary trial once, in Portuguese, and stays silent on the paid renewal", async () => {

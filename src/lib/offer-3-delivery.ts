@@ -5,6 +5,7 @@ import ebook200 from "@/assets/offer-3-ebooks/Semente-de-Fe-200-Oracoes-PT.pdf.a
 import activationPlan from "@/assets/offer-3-ebooks/Plano-Ativacao-Sagrada-90-Dias-PT.pdf.asset.json";
 import sacredSeals from "@/assets/offer-3-ebooks/Os-7-Selos-Sagrados-PT.pdf.asset.json";
 import { EBOOKS, SITE_URL } from "./stripe-delivery";
+import { OFFER3_PATHS } from "./offer-3";
 
 /**
  * Portuguese (pt-PT) delivery for offer 3 only. The webhook reaches this module solely for
@@ -42,7 +43,7 @@ interface EmailParts {
 function emailHtml({ heading, name, paragraphs, cta, url, showLink, note }: EmailParts): string {
   const first = (name ?? "").trim().split(/\s+/)[0];
   const hi = first ? `Olá ${esc(first)},` : "Olá,";
-  const members = `${SITE_URL}/members`;
+  const members = absolute(OFFER3_PATHS.members);
   const membersButton = url === members ? "" : `<p style="text-align:center;margin:0 0 28px"><a href="${members}" style="background:#141a2e;color:#f3d98b;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:bold">Abrir a Área de Membros</a></p>`;
   return `<!doctype html><html lang="pt-PT"><body style="margin:0;background:#f6f1e7;font-family:Georgia,serif;color:#2b2112">
 <div style="max-width:560px;margin:0 auto;padding:32px 24px;background:#fffaf0;border:1px solid #e6d3a3">
@@ -79,7 +80,7 @@ export function offer3Delivery(tierCents: number, name: string | null): Offer3De
       title: "O Santuário Diário — Subscrição Mensal (7 dias grátis)",
       subject: "Bem-vindo ao seu Santuário Diário ☀️",
       html: emailHtml({
-        heading: "Bem-vindo ao seu Santuário Diário ☀️", name, url: `${SITE_URL}/members`, showLink: false, cta: "Entrar no meu Santuário",
+        heading: "Bem-vindo ao seu Santuário Diário ☀️", name, url: absolute(OFFER3_PATHS.members), showLink: false, cta: "Entrar no meu Santuário",
         paragraphs: [
           "Os seus 7 dias grátis já começaram. Todas as manhãs, um lugar tranquilo com Deus espera por si.",
           "<strong>Palavra do Amanhecer</strong> · <strong>SOS do Santuário</strong> · <strong>Diário de Orações Respondidas</strong> · <strong>O Seu Cofre Privado</strong>",
