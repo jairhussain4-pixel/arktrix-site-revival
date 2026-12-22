@@ -53,3 +53,8 @@
 - [ ] Real purchase on the published site through the offer-3 path (needs publishing and a live payment).
 - [x] Portugal's paid 7 Seals checkout return and all Portuguese email entry links use /members-pt; 298 tests passed, including simulated payment returns and English-delivery isolation, and the browser verified all three decline steps with UTMs. No real payment, email or publication.
 - [x] Verify translated upsell navigation, discount wheel, EUR preparation controls, mobile width and UTM forwarding in the browser; 261 regression tests passed and build OK. No live payment, email or publication.
+
+- [x] Connect Spanish front, upsell and selected bump deliveries with Spanish emails and member audios; preserve other offers.
+- [x] Verify Spanish delivery and isolation: 351 tests passed, 23 assets match uploads and six member audios play in the browser; no live email, payment or publishing.
+
+- [ ] Confirm Spanish email arrival and purchase tracking after publication and a real payment (requires publication and a buyer).

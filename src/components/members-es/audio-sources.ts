@@ -1,12 +1,18 @@
+import prosperity from "@/assets/es-delivery/01-oracion-prosperidad-ES.mp3.asset.json";
+import family from "@/assets/es-delivery/02-oracion-familia-ES.mp3.asset.json";
+import unity from "@/assets/es-delivery/03-oracion-unidad-ES.mp3.asset.json";
+import morning from "@/assets/es-delivery/04-consagracion-manana-ES.mp3.asset.json";
+import night from "@/assets/es-delivery/05-oracion-noche-paz-ES.mp3.asset.json";
+import blessing from "@/assets/es-delivery/06-oracion-bendicion-ES.mp3.asset.json";
 import type { CounselAudioId } from "@/lib/members-counsel-es";
 
 export const AUDIO_SRC: Record<CounselAudioId, string> = {
-  prosperity: "/es/audios/members/prayer-prosperity.mp3",
-  family: "/es/audios/members/prayer-family.mp3",
-  unity: "/es/audios/members/prayer-unity.mp3",
-  morning: "/es/audios/members/prayer-morning.mp3",
-  night: "/es/audios/members/prayer-night.mp3",
-  blessing: "/es/audios/members/prayer-blessing.mp3",
+  prosperity: prosperity.url,
+  family: family.url,
+  unity: unity.url,
+  morning: morning.url,
+  night: night.url,
+  blessing: blessing.url,
 };
 
 export function audioSrcFor(id: string): string {

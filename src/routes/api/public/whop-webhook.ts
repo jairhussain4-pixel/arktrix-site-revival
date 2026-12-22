@@ -5,6 +5,7 @@ import { vipEmailForTier } from "@/lib/vip-delivery";
 import { orderBumpFiles } from "@/lib/order-bump-delivery";
 import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml, RECOVERY_SUBJECT } from "@/lib/payment-recovery";
 import { isOffer3Plan, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
+import { ES_EMAIL_TAG, esDelivery, esProductPlan, esPaymentBumps } from "@/lib/es-delivery";
 import { OFFER3_EMAIL_TAG, offer3Delivery } from "@/lib/offer-3-delivery";
 import { FRONT_TIERS, ORDER_BUMPS, normalizeTier } from "@/lib/checkout-test-config";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
@@ -200,12 +201,14 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const vipEmail = ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL) : null;
         // Offer 3 (Portugal) is recognised only by its own plans: Portuguese files and email, never for other offers.
         const pt = collectPaymentPlanIds(p).some(isOffer3Plan) ? offer3Delivery(tierCents, name) : null;
-        const productTitle = pt?.title ?? ebook.title;
-        const bumps = pt ? [] : paymentOrderBumps(p);
+        const esPlan = esProductPlan(collectPaymentPlanIds(p));
+        const bumps = pt ? [] : esPlan ? esPaymentBumps(collectPaymentPlanIds(p), p.metadata) : paymentOrderBumps(p);
+        const es = esPlan ? esDelivery(esPlan, name, esPaymentBumps(collectPaymentPlanIds(p), p.metadata)) : null;
+        const productTitle = es?.title ?? pt?.title ?? ebook.title;
         const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy, files: orderBumpFiles(b.id) }));
-        const subject = pt ? pt.subject : vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
-        const baseHtml = pt ? pt.html : vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
-        const htmlContent = vipEmail || pt ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
+        const subject = es ? es.subject : pt ? pt.subject : vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
+        const baseHtml = es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
+        const htmlContent = vipEmail || pt || es ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
         // Renovações pagas do Sanctuary ($19/mês): o e-mail de boas-vindas já saiu no início do trial.
         const skipEmail = Boolean(ebook.sanctuary) && !isTrialStart;
         const sendEmail = async () => {
@@ -218,7 +221,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
             replyTo: { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" },
             to: [{ email, ...(name ? { name } : {}) }],
             subject, htmlContent,
-            tags: [pt ? OFFER3_EMAIL_TAG : vipEmail ? "vip-blessing-delivery" : ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
+            tags: [es ? ES_EMAIL_TAG : pt ? OFFER3_EMAIL_TAG : vipEmail ? "vip-blessing-delivery" : ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
           }),
         });
           if (!res.ok) { console.error(`Brevo failed [${res.status}]: ${await res.text()}`); throw new Error("Email failed"); }

@@ -1,6 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
+import prosperity from "@/assets/es-delivery/01-oracion-prosperidad-ES.mp3.asset.json";
+import family from "@/assets/es-delivery/02-oracion-familia-ES.mp3.asset.json";
+import unity from "@/assets/es-delivery/03-oracion-unidad-ES.mp3.asset.json";
+import morning from "@/assets/es-delivery/04-consagracion-manana-ES.mp3.asset.json";
+import night from "@/assets/es-delivery/05-oracion-noche-paz-ES.mp3.asset.json";
+import blessing from "@/assets/es-delivery/06-oracion-bendicion-ES.mp3.asset.json";
 import { AUDIO_SRC } from "@/components/members-es/audio-sources";
 import {
   MEMBER_ES_COUNSEL_KEY,
@@ -108,10 +114,7 @@ describe("Spanish /es funnel isolation", () => {
   });
 
   it("keeps Spanish members audio paths and ttp_es_* storage keys isolated", () => {
-    for (const src of Object.values(AUDIO_SRC)) {
-      expect(src.startsWith("/es/audios/members/")).toBe(true);
-      expect(existsSync(`public${src}`), `Missing audio: public${src}`).toBe(true);
-    }
+    expect(AUDIO_SRC).toEqual({ prosperity: prosperity.url, family: family.url, unity: unity.url, morning: morning.url, night: night.url, blessing: blessing.url });
     const esKeys = [
       MEMBER_ES_SESSION_KEY,
       MEMBER_ES_STREAK_KEY,
