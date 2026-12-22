@@ -43,6 +43,13 @@ describe("Portuguese upsell funnel rules", () => {
 
   it.each(pages)("%s saves only its Portuguese progress, leaving English progress untouched", (name) => {
     const dom = open(name, { ttp_up_seen: "english", ttp_up2_seen: "english", ttp_up3_seen: "english" });
+    const video = dom.window.document.getElementById("vsl");
+    const play = dom.window.document.getElementById("play");
+    expect(video?.getAttribute("src")).toMatch(/^\/videos\/upsell-[123]-vsl-PT-PT\.mp4$/);
+    expect(video?.getAttribute("preload")).toBe("metadata");
+    expect(play?.hasAttribute("disabled")).toBe(false);
+    expect(play?.getAttribute("aria-label")).toBe("Clique para ativar o som");
+    video?.dispatchEvent(new dom.window.Event("ended"));
     expect(dom.window.localStorage.getItem("ttp_up_seen")).toBe("english");
     expect(dom.window.localStorage.getItem("ttp_up2_seen")).toBe("english");
     expect(dom.window.localStorage.getItem("ttp_up3_seen")).toBe("english");
