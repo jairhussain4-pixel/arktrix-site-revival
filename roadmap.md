@@ -41,3 +41,9 @@
 - [x] Show both VIP Blessing links in green with a check and no animation after payment; browser checked purchased (simulated), unpurchased (real read-only lookup) and unavailable states; 245 tests passed.
 - [ ] Verify a real VIP buyer on the published site after publication (requires publication and a customer's verified session).
 - [x] Correct VIP confirmation for Whop v1 customer_email and variant_id, including line items; Vera's real historical purchase recognized, 247 tests passed and browser states verified without changing offers, checkout, delivery or tracking.
+
+- [x] Third offer (pt-PT) in preview at /quiz-3 → /offer-3 with all 35 recovered images and videos; offers 1 and 2 untouched; 254 tests passed and both pages checked in the browser.
+- [x] Show offer 3 prices in euros (27 € / 47 € / 77 € / 100 €) on the cards and in the quiz balance.
+- [ ] Build /checkout-3 with offer 3's own euro plans in Whop (buttons already point there; waiting on the owner: Portuguese deliverables or the English ones, and where buyers land until the upsells arrive).
+- [ ] Portuguese privacy, terms, refund and support pages from the uploaded site (offer 3 footer still opens the English ones).
+- [ ] Wire offer 3 upsells once the owner sends the Portuguese upsell pages (waiting on those files).
