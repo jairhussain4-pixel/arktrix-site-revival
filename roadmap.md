@@ -46,4 +46,7 @@
 - [x] Show offer 3 prices in euros (27 € / 47 € / 77 € / 100 €) on the cards and in the quiz balance.
 - [ ] Build /checkout-3 with offer 3's own euro plans in Whop (buttons already point there; waiting on the owner: Portuguese deliverables or the English ones, and where buyers land until the upsells arrive).
 - [ ] Portuguese privacy, terms, refund and support pages from the uploaded site (offer 3 footer still opens the English ones).
-- [ ] Wire offer 3 upsells once the owner sends the Portuguese upsell pages (waiting on those files).
+- [x] Clone and translate the three upsell pages at /upsell-pt → /upsell2-pt → /upsell3-pt with independent saved progress and shared attribution, without changing offers 1 or 2.
+- [ ] Add the three Portuguese VSL videos (waiting on video files or links; received Markdown scripts only).
+- [ ] Enable Portuguese upsell payments with dedicated EUR plans and confirmed deliverables; purchase controls currently show a preparation notice instead of opening English/USD checkouts.
+- [x] Verify translated upsell navigation, discount wheel, EUR preparation controls, mobile width and UTM forwarding in the browser; 261 regression tests passed and build OK. No live payment, email or publication.
