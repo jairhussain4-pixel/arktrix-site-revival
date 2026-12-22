@@ -33,6 +33,9 @@ describe('Spanish delivery by purchased plan, not price or language flag', () =>
     expect(mail[0]?.htmlContent).toContain('Hola Lucía,');
     expect(mail[0]?.htmlContent).toContain(`${SITE_URL}/es/members`);
     expect(mail[0]?.htmlContent).not.toContain(`${SITE_URL}/members"`);
+    expect(mail[0]?.htmlContent).toContain('background:#fffaf0;border:1px solid #e6d3a3');
+    expect(mail[0]?.htmlContent).toContain('background:#b8902f');
+    expect(mail[0]?.htmlContent).toContain('Si el botón no funciona, copia este enlace:');
     for (const e of Object.values(EBOOKS)) expect(mail[0]?.htmlContent).not.toContain(`${SITE_URL}${e.file}"`);
     for (const e of Object.values(OFFER3_EBOOKS)) expect(mail[0]?.htmlContent).not.toContain(e.url);
     expect(fetchMock.mock.calls.filter(([u]) => String(u).includes('graph.facebook.com'))).toHaveLength(1);
@@ -52,6 +55,13 @@ describe('Spanish delivery by purchased plan, not price or language flag', () =>
     for (const b of ES_ORDER_BUMPS) for (const f of ES_BUMP_FILES[b.id] ?? []) {
       if (selected.includes(b)) expect(mail[0]?.htmlContent).toContain(f.url);
       else expect(mail[0]?.htmlContent).not.toContain(f.url);
+    }
+    if (selected.length) {
+      expect(mail[0]?.htmlContent).toContain('Tu compra principal — e-book');
+      expect(mail[0]?.htmlContent).toContain('Tus complementos adquiridos');
+      expect(mail[0]?.htmlContent).toContain('COMPLEMENTO ADQUIRIDO');
+    } else {
+      expect(mail[0]?.htmlContent).not.toContain('Tus complementos adquiridos');
     }
   });
   it('supports front plan in line items and legacy selected bump metadata', async () => {
