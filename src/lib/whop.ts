@@ -83,6 +83,18 @@ export const SLUG_TIERS: Record<string, string> = {
   "vip-297": "1297",
 };
 
+/** Spanish funnel (/es) plans: lookup only inside tierFromPlan; EN/PT routes never read these. */
+export const ES_PLAN_TIERS: Readonly<Record<string, number>> = {
+  plan_ASawKu5DG0O3v: 2700,
+  plan_Nsny6hEzgdV5r: 4700,
+  plan_F9RXkzBx6P6mN: 7700,
+  plan_TEk0dPh31H4y2: 10000,
+  plan_8sPyYZHIW8lBo: 9700,
+  plan_TUvmMhVaVVaEn: 14700,
+  plan_rLH3jIY1PxtH6: 1900,
+  plan_5DlyCKXlNKXb3: 34700,
+};
+
 /** Decoding only: never use these sister-site plans to create this site's checkouts. */
 export const WHOP_PLAN_ALIASES: Readonly<Record<string, number>> = {};
 
@@ -95,6 +107,7 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   for (const [tier, plan] of Object.entries(OFFER2_UPSELL_PLANS)) if (plan === planId) return Number(tier) * 100;
   for (const [tier, plan] of Object.entries(OFFER3_FRONT_PLANS)) if (plan === planId) return Number(tier) * 100;
   for (const [tier, plan] of Object.entries(OFFER3_UPSELL_PLANS)) if (plan === planId) return Number(tier) * 100;
+  if (Object.hasOwn(ES_PLAN_TIERS, planId)) return ES_PLAN_TIERS[planId] ?? null;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 

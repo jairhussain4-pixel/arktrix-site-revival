@@ -28,7 +28,7 @@
       var target = new URL(href, location.href);
       if (
         target.origin !== location.origin ||
-        !/^\/(?:es(?:\/(?:offer|upsell(?:-[23])?|privacy|terms|refund|support|members))?\/?$|checkout(?:\/|$))/.test(target.pathname)
+        !/^\/(?:es(?:\/(?:offer|checkout(?:\/[^/?#]+)?|upsell(?:-[23])?|privacy|terms|refund|support|members))?\/?$|checkout(?:\/|$))/.test(target.pathname)
       ) {
         return;
       }

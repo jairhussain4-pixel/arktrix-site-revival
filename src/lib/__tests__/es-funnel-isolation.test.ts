@@ -47,14 +47,23 @@ describe("Spanish /es funnel isolation", () => {
     }
   });
 
-  it.each(esUpsells)("%s preserves checkout targets and UTMs/tracking params", (name) => {
+  it("links /es/offer to /es/checkout?tier=* with all 4 Spanish plans", () => {
+    const offerHtml = readFileSync("src/site/es/offer.html", "utf8");
+    expect(offerHtml).toContain('"/es/checkout?tier=starter"');
+    expect(offerHtml).toContain('"/es/checkout?tier=core"');
+    expect(offerHtml).toContain('"/es/checkout?tier=abundance"');
+    expect(offerHtml).toContain('"/es/checkout?tier=covenant"');
+    expect(offerHtml).not.toContain('"/checkout?tier=');
+  });
+
+  it.each(esUpsells)("%s preserves Spanish checkout targets and UTMs/tracking params", (name) => {
     const dom = openEsUpsell(name);
     const purchases = [...dom.window.document.querySelectorAll<HTMLAnchorElement>(".checkout-btn")];
     expect(purchases.length).toBeGreaterThan(0);
     const allowed = {
-      upsell: ["/checkout/97", "/checkout/147"],
-      "upsell-2": ["/checkout/sanctuary"],
-      "upsell-3": ["/checkout/seals"],
+      upsell: ["/es/checkout/97", "/es/checkout/147"],
+      "upsell-2": ["/es/checkout/sanctuary"],
+      "upsell-3": ["/es/checkout/seals"],
     }[name];
     for (const purchase of purchases) {
       expect(allowed).toContain(purchase.pathname);

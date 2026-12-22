@@ -62,6 +62,8 @@ import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
 import { Route as ApiPublicSupportThreadRouteImport } from './routes/api/public/support-thread'
 import { Route as ApiPublicWhopWebhookRouteImport } from './routes/api/public/whop-webhook'
+import { Route as EsCheckoutIndexRouteImport } from './routes/es.checkout.index'
+import { Route as EsCheckoutTierRouteImport } from './routes/es.checkout.$tier'
 import { Route as ApiPublicJobsAbandonRecoveryRouteImport } from './routes/api/public/jobs/abandon-recovery'
 
 const IndexRoute = IndexRouteImport.update({
@@ -329,6 +331,16 @@ const ApiPublicWhopWebhookRoute = ApiPublicWhopWebhookRouteImport.update({
   path: '/api/public/whop-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EsCheckoutIndexRoute = EsCheckoutIndexRouteImport.update({
+  id: '/es/checkout/',
+  path: '/es/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsCheckoutTierRoute = EsCheckoutTierRouteImport.update({
+  id: '/es/checkout/$tier',
+  path: '/es/checkout/$tier',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsAbandonRecoveryRoute =
   ApiPublicJobsAbandonRecoveryRouteImport.update({
     id: '/api/public/jobs/abandon-recovery',
@@ -390,6 +402,8 @@ export interface FileRoutesByFullPath {
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
+  '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/es/checkout/': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
 export interface FileRoutesByTo {
@@ -446,6 +460,8 @@ export interface FileRoutesByTo {
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
+  '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/es/checkout': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
 export interface FileRoutesById {
@@ -503,6 +519,8 @@ export interface FileRoutesById {
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
+  '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/es/checkout/': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
 export interface FileRouteTypes {
@@ -561,6 +579,8 @@ export interface FileRouteTypes {
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
+    | '/es/checkout/$tier'
+    | '/es/checkout/'
     | '/api/public/jobs/abandon-recovery'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -617,6 +637,8 @@ export interface FileRouteTypes {
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
+    | '/es/checkout/$tier'
+    | '/es/checkout'
     | '/api/public/jobs/abandon-recovery'
   id:
     | '__root__'
@@ -673,6 +695,8 @@ export interface FileRouteTypes {
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
+    | '/es/checkout/$tier'
+    | '/es/checkout/'
     | '/api/public/jobs/abandon-recovery'
   fileRoutesById: FileRoutesById
 }
@@ -730,6 +754,8 @@ export interface RootRouteChildren {
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
   ApiPublicSupportThreadRoute: typeof ApiPublicSupportThreadRoute
   ApiPublicWhopWebhookRoute: typeof ApiPublicWhopWebhookRoute
+  EsCheckoutTierRoute: typeof EsCheckoutTierRoute
+  EsCheckoutIndexRoute: typeof EsCheckoutIndexRoute
   ApiPublicJobsAbandonRecoveryRoute: typeof ApiPublicJobsAbandonRecoveryRoute
 }
 
@@ -1106,6 +1132,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhopWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/es/checkout/': {
+      id: '/es/checkout/'
+      path: '/es/checkout'
+      fullPath: '/es/checkout/'
+      preLoaderRoute: typeof EsCheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/checkout/$tier': {
+      id: '/es/checkout/$tier'
+      path: '/es/checkout/$tier'
+      fullPath: '/es/checkout/$tier'
+      preLoaderRoute: typeof EsCheckoutTierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/abandon-recovery': {
       id: '/api/public/jobs/abandon-recovery'
       path: '/api/public/jobs/abandon-recovery'
@@ -1170,6 +1210,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
   ApiPublicSupportThreadRoute: ApiPublicSupportThreadRoute,
   ApiPublicWhopWebhookRoute: ApiPublicWhopWebhookRoute,
+  EsCheckoutTierRoute: EsCheckoutTierRoute,
+  EsCheckoutIndexRoute: EsCheckoutIndexRoute,
   ApiPublicJobsAbandonRecoveryRoute: ApiPublicJobsAbandonRecoveryRoute,
 }
 export const routeTree = rootRouteImport
