@@ -30,6 +30,9 @@ import { Route as Upsell21RouteImport } from './routes/upsell-2-1'
 import { Route as Upsell22RouteImport } from './routes/upsell-2-2'
 import { Route as Upsell23RouteImport } from './routes/upsell-2-3'
 import { Route as Upsell3RouteImport } from './routes/upsell-3'
+import { Route as UpsellPtRouteImport } from './routes/upsell-pt'
+import { Route as Upsell2PtRouteImport } from './routes/upsell2-pt'
+import { Route as Upsell3PtRouteImport } from './routes/upsell3-pt'
 import { Route as VipBlessingRouteImport } from './routes/vip-blessing'
 import { Route as Checkout2IndexRouteImport } from './routes/checkout-2.index'
 import { Route as Checkout2TierRouteImport } from './routes/checkout-2.$tier'
@@ -153,6 +156,21 @@ const Upsell3Route = Upsell3RouteImport.update({
   path: '/upsell-3',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UpsellPtRoute = UpsellPtRouteImport.update({
+  id: '/upsell-pt',
+  path: '/upsell-pt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell2PtRoute = Upsell2PtRouteImport.update({
+  id: '/upsell2-pt',
+  path: '/upsell2-pt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell3PtRoute = Upsell3PtRouteImport.update({
+  id: '/upsell3-pt',
+  path: '/upsell3-pt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VipBlessingRoute = VipBlessingRouteImport.update({
   id: '/vip-blessing',
   path: '/vip-blessing',
@@ -262,6 +280,9 @@ export interface FileRoutesByFullPath {
   '/upsell-2-2': typeof Upsell22Route
   '/upsell-2-3': typeof Upsell23Route
   '/upsell-3': typeof Upsell3Route
+  '/upsell-pt': typeof UpsellPtRoute
+  '/upsell2-pt': typeof Upsell2PtRoute
+  '/upsell3-pt': typeof Upsell3PtRoute
   '/vip-blessing': typeof VipBlessingRoute
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
@@ -302,6 +323,9 @@ export interface FileRoutesByTo {
   '/upsell-2-2': typeof Upsell22Route
   '/upsell-2-3': typeof Upsell23Route
   '/upsell-3': typeof Upsell3Route
+  '/upsell-pt': typeof UpsellPtRoute
+  '/upsell2-pt': typeof Upsell2PtRoute
+  '/upsell3-pt': typeof Upsell3PtRoute
   '/vip-blessing': typeof VipBlessingRoute
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
@@ -343,6 +367,9 @@ export interface FileRoutesById {
   '/upsell-2-2': typeof Upsell22Route
   '/upsell-2-3': typeof Upsell23Route
   '/upsell-3': typeof Upsell3Route
+  '/upsell-pt': typeof UpsellPtRoute
+  '/upsell2-pt': typeof Upsell2PtRoute
+  '/upsell3-pt': typeof Upsell3PtRoute
   '/vip-blessing': typeof VipBlessingRoute
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
@@ -385,6 +412,9 @@ export interface FileRouteTypes {
     | '/upsell-2-2'
     | '/upsell-2-3'
     | '/upsell-3'
+    | '/upsell-pt'
+    | '/upsell2-pt'
+    | '/upsell3-pt'
     | '/vip-blessing'
     | '/checkout-2/$tier'
     | '/checkout/$tier'
@@ -425,6 +455,9 @@ export interface FileRouteTypes {
     | '/upsell-2-2'
     | '/upsell-2-3'
     | '/upsell-3'
+    | '/upsell-pt'
+    | '/upsell2-pt'
+    | '/upsell3-pt'
     | '/vip-blessing'
     | '/checkout-2/$tier'
     | '/checkout/$tier'
@@ -465,6 +498,9 @@ export interface FileRouteTypes {
     | '/upsell-2-2'
     | '/upsell-2-3'
     | '/upsell-3'
+    | '/upsell-pt'
+    | '/upsell2-pt'
+    | '/upsell3-pt'
     | '/vip-blessing'
     | '/checkout-2/$tier'
     | '/checkout/$tier'
@@ -506,6 +542,9 @@ export interface RootRouteChildren {
   Upsell22Route: typeof Upsell22Route
   Upsell23Route: typeof Upsell23Route
   Upsell3Route: typeof Upsell3Route
+  UpsellPtRoute: typeof UpsellPtRoute
+  Upsell2PtRoute: typeof Upsell2PtRoute
+  Upsell3PtRoute: typeof Upsell3PtRoute
   VipBlessingRoute: typeof VipBlessingRoute
   Checkout2TierRoute: typeof Checkout2TierRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
@@ -674,6 +713,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Upsell3RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/upsell-pt': {
+      id: '/upsell-pt'
+      path: '/upsell-pt'
+      fullPath: '/upsell-pt'
+      preLoaderRoute: typeof UpsellPtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell2-pt': {
+      id: '/upsell2-pt'
+      path: '/upsell2-pt'
+      fullPath: '/upsell2-pt'
+      preLoaderRoute: typeof Upsell2PtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell3-pt': {
+      id: '/upsell3-pt'
+      path: '/upsell3-pt'
+      fullPath: '/upsell3-pt'
+      preLoaderRoute: typeof Upsell3PtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vip-blessing': {
       id: '/vip-blessing'
       path: '/vip-blessing'
@@ -818,6 +878,9 @@ const rootRouteChildren: RootRouteChildren = {
   Upsell22Route: Upsell22Route,
   Upsell23Route: Upsell23Route,
   Upsell3Route: Upsell3Route,
+  UpsellPtRoute: UpsellPtRoute,
+  Upsell2PtRoute: Upsell2PtRoute,
+  Upsell3PtRoute: Upsell3PtRoute,
   VipBlessingRoute: VipBlessingRoute,
   Checkout2TierRoute: Checkout2TierRoute,
   CheckoutTierRoute: CheckoutTierRoute,
