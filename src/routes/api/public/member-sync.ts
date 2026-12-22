@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { verifyMember } from "@/lib/member-session.server";
-import { MEMBER_SYNC_KEYS } from "@/lib/member-sync-keys";
+import { MEMBER_PT_SYNC_KEYS, MEMBER_SYNC_KEYS } from "@/lib/member-sync-keys";
 
 const bodySchema = z.object({
   token: z.string().max(600),
   data: z.record(z.string(), z.unknown()),
 });
+
+const ALLOWED_SYNC_KEYS = [...MEMBER_SYNC_KEYS, ...MEMBER_PT_SYNC_KEYS] as const;
 
 /** Saves the member's progress (streak, prosperity, guide chat, favourites). */
 export const Route = createFileRoute("/api/public/member-sync")({
@@ -21,9 +23,16 @@ export const Route = createFileRoute("/api/public/member-sync")({
         if (!parsed.success) return Response.json({ error: "Invalid" }, { status: 400 });
         const email = await verifyMember(parsed.data.token);
         if (!email) return Response.json({ error: "Unauthorized" }, { status: 401 });
-        const data: Record<string, unknown> = {};
-        for (const k of MEMBER_SYNC_KEYS) if (k in parsed.data.data) data[k] = parsed.data.data[k];
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: existing } = await supabaseAdmin.from("member_progress").select("data").eq("email", email).maybeSingle();
+        const prev = existing?.data && typeof existing.data === "object" && !Array.isArray(existing.data)
+          ? (existing.data as Record<string, unknown>)
+          : {};
+        const data: Record<string, unknown> = {};
+        for (const k of ALLOWED_SYNC_KEYS) {
+          if (k in parsed.data.data) data[k] = parsed.data.data[k];
+          else if (k in prev) data[k] = prev[k];
+        }
         const { error } = await supabaseAdmin.from("member_progress")
           .upsert({ email, data: data as never, updated_at: new Date().toISOString() });
         if (error) { console.error("member-sync", error); return Response.json({ error: "Try again." }, { status: 500 }); }

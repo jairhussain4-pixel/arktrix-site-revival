@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CheckoutTestRouteImport } from './routes/checkout-test'
 import { Route as MembersRouteImport } from './routes/members'
+import { Route as MembersPtRouteImport } from './routes/members-pt'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as Offer2RouteImport } from './routes/offer-2'
 import { Route as Offer3RouteImport } from './routes/offer-3'
@@ -71,6 +72,11 @@ const CheckoutTestRoute = CheckoutTestRouteImport.update({
 const MembersRoute = MembersRouteImport.update({
   id: '/members',
   path: '/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembersPtRoute = MembersPtRouteImport.update({
+  id: '/members-pt',
+  path: '/members-pt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfferRoute = OfferRouteImport.update({
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
+  '/members-pt': typeof MembersPtRoute
   '/offer': typeof OfferRoute
   '/offer-2': typeof Offer2Route
   '/offer-3': typeof Offer3Route
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
+  '/members-pt': typeof MembersPtRoute
   '/offer': typeof OfferRoute
   '/offer-2': typeof Offer2Route
   '/offer-3': typeof Offer3Route
@@ -366,6 +374,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/checkout-test': typeof CheckoutTestRoute
   '/members': typeof MembersRoute
+  '/members-pt': typeof MembersPtRoute
   '/offer': typeof OfferRoute
   '/offer-2': typeof Offer2Route
   '/offer-3': typeof Offer3Route
@@ -413,6 +422,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/checkout-test'
     | '/members'
+    | '/members-pt'
     | '/offer'
     | '/offer-2'
     | '/offer-3'
@@ -458,6 +468,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/checkout-test'
     | '/members'
+    | '/members-pt'
     | '/offer'
     | '/offer-2'
     | '/offer-3'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/checkout-test'
     | '/members'
+    | '/members-pt'
     | '/offer'
     | '/offer-2'
     | '/offer-3'
@@ -549,6 +561,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   CheckoutTestRoute: typeof CheckoutTestRoute
   MembersRoute: typeof MembersRoute
+  MembersPtRoute: typeof MembersPtRoute
   OfferRoute: typeof OfferRoute
   Offer2Route: typeof Offer2Route
   Offer3Route: typeof Offer3Route
@@ -618,6 +631,13 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/members'
       preLoaderRoute: typeof MembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/members-pt': {
+      id: '/members-pt'
+      path: '/members-pt'
+      fullPath: '/members-pt'
+      preLoaderRoute: typeof MembersPtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offer': {
@@ -901,6 +921,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   CheckoutTestRoute: CheckoutTestRoute,
   MembersRoute: MembersRoute,
+  MembersPtRoute: MembersPtRoute,
   OfferRoute: OfferRoute,
   Offer2Route: Offer2Route,
   Offer3Route: Offer3Route,

@@ -30,7 +30,7 @@ describe("Portuguese upsell funnel rules", () => {
   });
 
   it("keeps refusal navigation within the Portuguese funnel and preserves attribution", () => {
-    const expected = { "upsell-pt": "/upsell2-pt", "upsell2-pt": "/upsell3-pt", "upsell3-pt": "/members" };
+    const expected = { "upsell-pt": "/upsell2-pt", "upsell2-pt": "/upsell3-pt", "upsell3-pt": "/members-pt" };
     for (const name of pages) {
       const dom = open(name);
       const selector = name === "upsell-pt" ? "#give" : name === "upsell2-pt" ? ".up-no" : ".no";
