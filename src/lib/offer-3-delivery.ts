@@ -2,6 +2,8 @@ import ebook50 from "@/assets/offer-3-ebooks/Semente-de-Fe-50-Oracoes-PT.pdf.ass
 import ebook100 from "@/assets/offer-3-ebooks/Semente-de-Fe-100-Oracoes-PT.pdf.asset.json";
 import ebook150 from "@/assets/offer-3-ebooks/Semente-de-Fe-150-Oracoes-PT.pdf.asset.json";
 import ebook200 from "@/assets/offer-3-ebooks/Semente-de-Fe-200-Oracoes-PT.pdf.asset.json";
+import activationPlan from "@/assets/offer-3-ebooks/Plano-Ativacao-Sagrada-90-Dias-PT.pdf.asset.json";
+import sacredSeals from "@/assets/offer-3-ebooks/Os-7-Selos-Sagrados-PT.pdf.asset.json";
 import { EBOOKS, SITE_URL } from "./stripe-delivery";
 
 /**
@@ -86,7 +88,7 @@ export function offer3Delivery(tierCents: number, name: string | null): Offer3De
       }),
     };
   }
-  const url = absolute(upsell.file);
+  const url = absolute(upsell.seals ? sacredSeals.url : activationPlan.url);
   if (upsell.seals) {
     return {
       title: "Heavenly Shield — Os 7 Selos Sagrados de Proteção Divina",

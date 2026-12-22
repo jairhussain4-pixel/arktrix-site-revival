@@ -49,6 +49,6 @@
 - [x] Clone and translate the three upsell pages at /upsell-pt → /upsell2-pt → /upsell3-pt with independent saved progress and shared attribution, without changing offers 1 or 2.
 - [ ] Add the three Portuguese VSL videos (waiting on video files or links; received Markdown scripts only).
 - [x] Enable Portuguese upsell payments with dedicated EUR plans (front → /upsell-pt → /upsell2-pt → /upsell3-pt → /members).
-- [ ] Portuguese versions of the upsell deliverables (90-Day Plan and 7 Holy Seals PDFs are still the English files; waiting on the owner).
+- [x] Deliver the owner’s Portuguese 90-Day Plan (including the downsell) and 7 Holy Seals PDFs only to offer 3 buyers, with Portuguese email; keep offers 1 and 2 on English files.
 - [ ] Real purchase on the published site through the offer-3 path (needs publishing and a live payment).
 - [x] Verify translated upsell navigation, discount wheel, EUR preparation controls, mobile width and UTM forwarding in the browser; 261 regression tests passed and build OK. No live payment, email or publication.

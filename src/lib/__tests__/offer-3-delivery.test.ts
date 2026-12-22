@@ -1,3 +1,5 @@
+import activationPlan from "@/assets/offer-3-ebooks/Plano-Ativacao-Sagrada-90-Dias-PT.pdf.asset.json";
+import sacredSeals from "@/assets/offer-3-ebooks/Os-7-Selos-Sagrados-PT.pdf.asset.json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route as whopRoute } from "@/routes/api/public/whop-webhook";
 import { EBOOKS, SITE_URL } from "../stripe-delivery";
@@ -27,7 +29,7 @@ const otherOfferPlans = [
   ...Object.values(OFFER2_FRONT_PLANS), ...Object.values(OFFER2_UPSELL_PLANS), ...ORDER_BUMPS.map((b) => b.planId),
 ];
 const offer3Plans = [...Object.values(OFFER3_FRONT_PLANS), ...Object.values(OFFER3_UPSELL_PLANS)];
-const ptFiles = Object.values(OFFER3_EBOOKS).map((e) => e.url);
+const ptFiles = [...Object.values(OFFER3_EBOOKS).map((e) => e.url), activationPlan.url, sacredSeals.url];
 
 // Regra do dono: os PDFs portugueses são estritamente da oferta de Portugal; a compra segue
 // front → /upsell-pt → /upsell2-pt → /upsell3-pt → aplicação.
@@ -144,7 +146,24 @@ describe("offer 3 (Portugal) delivery", () => {
     expect(emails).toHaveLength(1);
     expect(emails[0]?.tags).toEqual([OFFER3_EMAIL_TAG]);
     expect(emails[0]?.subject).toContain(words);
+    expect(emails[0]?.htmlContent).toContain(SITE_URL + (tier === "347" ? sacredSeals.url : activationPlan.url));
+    expect(emails[0]?.htmlContent).not.toContain(EBOOKS[Number(tier) * 100]?.file ?? "missing");
+  });
+
+  it.each([
+    ...(["97", "147", "347"] as const).map((tier) => ["offer 1", tier, WHOP_PLANS[tier]?.plan] as const),
+    ...(["97", "147", "347"] as const).map((tier) => ["offer 2", tier, OFFER2_UPSELL_PLANS[tier]] as const),
+  ])("keeps %s upsell %s delivery in English even when charged in euros", async (_offer, tier, plan) => {
+    const res = await send("payment.succeeded", {
+      id: `pay_english_upsell_${tier}`, variant_id: plan, customer_email: "buyer@example.test",
+      presentment_total: { amount: tier === "97" ? 97 : 47, currency: "eur" }, metadata: { site: "ttp" },
+    });
+    expect(res.status).toBe(200);
+    const emails = brevoCalls();
+    expect(emails).toHaveLength(1);
     expect(emails[0]?.htmlContent).toContain(SITE_URL + (EBOOKS[Number(tier) * 100]?.file ?? "missing"));
+    for (const file of ptFiles) expect(emails[0]?.htmlContent).not.toContain(file);
+    expect(emails[0]?.tags).not.toContain(OFFER3_EMAIL_TAG);
   });
 
   it("welcomes a Portuguese Sanctuary trial once, in Portuguese, and stays silent on the paid renewal", async () => {
