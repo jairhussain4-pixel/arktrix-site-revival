@@ -383,7 +383,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     '</article>';
   }).join('');
   document.querySelectorAll('[data-amt]').forEach(b=>{
-    b.onclick = ()=>{ const a=b.getAttribute('data-amt'); const link = seedLinks[a]; if(!link) return; if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'EUR'}); } window.location.href = pfWithTracking(link); };
+    b.onclick = ()=>{ const a=b.getAttribute('data-amt'); const link = seedLinks[a]; if(!link) return; if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'EUR'}); } try{ var t=String(Date.now()); localStorage.setItem('ttp3_ic', t); sessionStorage.setItem('ttp3_ic', t); }catch(e){} window.location.href = pfWithTracking(link); };
   });
 
   /* ---- data for the "from quiz" enhanced version ---- */
