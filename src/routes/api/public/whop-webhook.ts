@@ -4,7 +4,7 @@ import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookF
 import { vipEmailForTier } from "@/lib/vip-delivery";
 import { orderBumpFiles } from "@/lib/order-bump-delivery";
 import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml, RECOVERY_SUBJECT } from "@/lib/payment-recovery";
-import { isOffer3Plan, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
+import { isOffer3Plan, isSacredTestUpsellPlan, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { ES_EMAIL_TAG, esDelivery, esProductPlan, esPaymentBumps } from "@/lib/es-delivery";
 import { OFFER3_EMAIL_TAG, offer3Delivery } from "@/lib/offer-3-delivery";
 import { SACRED_TEST_EMAIL_TAG, SACRED_TEST_SENDER, sacredProductPlan, sacredTestDelivery } from "@/lib/sacred-test-delivery";
@@ -266,7 +266,9 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy, files: orderBumpFiles(b.id) }));
         const subject = sacred ? sacred.subject : es ? es.subject : pt ? pt.subject : vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
         const baseHtml = sacred ? sacred.html : es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
-        const htmlContent = sacred || vipEmail || pt || es ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
+        const isSacredUpsell = !pt && !esPlan && !sacredPlanId && planIds.some(isSacredTestUpsellPlan);
+        const rawHtmlContent = sacred || vipEmail || pt || es ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
+        const htmlContent = isSacredUpsell ? rawHtmlContent.replaceAll(`${SITE_URL}/members`, `${SITE_URL}/sacred-test/members/`) : rawHtmlContent;
         // Renovações pagas do Sanctuary ($19/mês): o e-mail de boas-vindas já saiu no início do trial.
         const skipEmail = !sacred && Boolean(ebook.sanctuary) && !isTrialStart;
         const sendEmail = async () => {

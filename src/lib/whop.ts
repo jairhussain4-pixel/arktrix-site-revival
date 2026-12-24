@@ -107,6 +107,21 @@ export function isSacredTestPlan(planId: string | null | undefined): boolean {
   return typeof planId === "string" && Object.hasOwn(SACRED_TEST_PLANS, planId);
 }
 
+/** Sacred Test / Time to Flourish (/sacred-test) upsells & VIP Blessing: Offer 1 delivery tiers, isolated by plan ID. */
+export const SACRED_TEST_UPSELL_PLANS: Readonly<Record<string, number>> = {
+  plan_Ey1qBgFXZnVIF: 9700,   // Upsell 1 $97 — 90-Day Sacred Activation Plan
+  plan_ezmQ3LvJwtxpj: 14700,  // Downsell Upsell 1 $47 — 90-Day Sacred Activation Plan
+  plan_7joUxTbjpFkKq: 1900,   // Upsell 2 $19/mês, 7 dias grátis — Daily Sanctuary
+  plan_jKEVWsWCjYzJC: 34700,  // Upsell 3 $47 — 7 Holy Seals
+  plan_gsIkqNBHUWq8R: 114700, // VIP Blessing $147
+  plan_EzIRg1jp6AgrY: 119700, // VIP Blessing $197
+  plan_dnD4qEQ1FbluL: 129700, // VIP Blessing $297
+};
+
+export function isSacredTestUpsellPlan(planId: string | null | undefined): boolean {
+  return typeof planId === "string" && Object.hasOwn(SACRED_TEST_UPSELL_PLANS, planId);
+}
+
 /** Decoding only: never use these sister-site plans to create this site's checkouts. */
 export const WHOP_PLAN_ALIASES: Readonly<Record<string, number>> = {};
 
@@ -121,6 +136,7 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   for (const [tier, plan] of Object.entries(OFFER3_UPSELL_PLANS)) if (plan === planId) return Number(tier) * 100;
   if (Object.hasOwn(ES_PLAN_TIERS, planId)) return ES_PLAN_TIERS[planId] ?? null;
   if (Object.hasOwn(SACRED_TEST_PLANS, planId)) return SACRED_TEST_PLANS[planId]?.cents ?? null;
+  if (Object.hasOwn(SACRED_TEST_UPSELL_PLANS, planId)) return SACRED_TEST_UPSELL_PLANS[planId] ?? null;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 
