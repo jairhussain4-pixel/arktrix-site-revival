@@ -131,8 +131,8 @@ describe("Sacred Test upsell isolation", () => {
     }
     expect(SACRED_UPSELL_RETURN_PATHS["97"]).toBe("/sacred-test/upsell-2");
     expect(SACRED_UPSELL_RETURN_PATHS["147"]).toBe("/sacred-test/upsell-2");
-    expect(SACRED_UPSELL_RETURN_PATHS.sanctuary).toBe("/sacred-test/upsell-3");
-    expect(SACRED_UPSELL_RETURN_PATHS.seals).toBe("/sacred-test/members/");
+    expect(SACRED_UPSELL_RETURN_PATHS["sanctuary"]).toBe("/sacred-test/upsell-3");
+    expect(SACRED_UPSELL_RETURN_PATHS["seals"]).toBe("/sacred-test/members/");
     expect(SACRED_UPSELL_RETURN_PATHS["vip-147"]).toBe("/sacred-test/members/");
     expect(read("src/lib/sacred-test-checkout.ts")).toContain(
       "redirect_url: `${SITE}/sacred-test/upsell?seed=${seed}`",

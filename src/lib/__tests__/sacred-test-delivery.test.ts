@@ -1,11 +1,8 @@
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PDFDocument } from "pdf-lib";
 import { Route as whopRoute } from "@/routes/api/public/whop-webhook";
 import { Route as leadRoute } from "@/routes/api/public/sacred-test-lead";
-import { SACRED_BLUEPRINT_URL, SACRED_BONUSES, SACRED_SEED_GUIDES } from "@/lib/sacred-test-delivery";
+import { SACRED_BLUEPRINT_URL, SACRED_BONUSES, SACRED_NEUTRAL_SCRIPT_URL, SACRED_SEED_GUIDES } from "@/lib/sacred-test-delivery";
 import { clearSacredLeadMemoryForTests, findSacredTestLeadName, sacredLeadKey } from "@/lib/sacred-test-lead-store";
-import * as pdfGen from "@/lib/sacred-test-script-pdf";
 
 const mockLeadRows = new Map<string, Record<string, unknown>>();
 const mockUpsertSpy = vi.fn();
@@ -53,10 +50,6 @@ const SACRED_PLANS = [
   { planId: "plan_34CtENTU0Yk0j", productId: "prod_gYsumo5EfAgHZ", seed: "100" as const, price: 100, name: "Hannah" },
 ];
 
-function decodeBase64Bytes(b64: string): Uint8Array {
-  return Uint8Array.from(Buffer.from(b64, "base64"));
-}
-
 describe("The Sacred Test / Time to Flourish Whop delivery", () => {
   const fetchMock = vi.fn<typeof fetch>();
 
@@ -80,7 +73,7 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
   });
 
   it.each(SACRED_PLANS)(
-    "delivers $seed ($planId / $productId) via Brevo from support@timetoprosperity.com with personalized Script PDF and exact guide",
+    "delivers $seed ($planId / $productId) via Brevo from jairhussain4@gmail.com with personalized script link and exact guide",
     async ({ planId, seed, price, name }) => {
       const paymentId = `pay_sacred_${seed}_1`;
       const res = await postWebhook({
@@ -116,12 +109,12 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
         attachment?: { name: string; content: string }[];
       };
 
-      expect(body.sender.email).toBe("support@timetoprosperity.com");
+      expect(body.sender.email).toBe("jairhussain4@gmail.com");
       expect(body.to[0]?.email).toBe(`${name.toLowerCase()}@example.test`);
       expect(body.tags).toEqual(["sacred-test-delivery"]);
       expect(body.subject).toContain(name);
 
-      // Required links: blueprint, exact purchased seed guide only, 3 bonuses, and personalized members link
+      // Required links: blueprint, exact purchased seed guide only, 3 bonuses, script download URL, and personalized members link
       expect(body.htmlContent).toContain(SACRED_BLUEPRINT_URL);
       expect(body.htmlContent).toContain(SACRED_SEED_GUIDES[seed].url);
       for (const other of (["27", "47", "77", "100"] as const).filter((s) => s !== seed)) {
@@ -130,6 +123,7 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
       for (const bonus of SACRED_BONUSES) {
         expect(body.htmlContent).toContain(bonus.url);
       }
+      expect(body.htmlContent).toContain(`https://timetoprosperity.com/api/public/sacred-test-script?first_name=${name}`);
       expect(body.htmlContent).toContain(`https://timetoprosperity.com/sacred-test/members/?first_name=${name}&amp;seed=${seed}`);
 
       // Must never contain old checkouts
@@ -137,14 +131,7 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
         expect(body.htmlContent).not.toContain(oldId);
       }
 
-      // Personalized PDF attachment
-      expect(body.attachment).toHaveLength(1);
-      expect(body.attachment![0]!.name).toBe(`${name}'s Divine Manifestation Script.pdf`);
-      const pdfBytes = decodeBase64Bytes(body.attachment![0]!.content);
-      expect(new TextDecoder().decode(pdfBytes.slice(0, 5))).toBe("%PDF-");
-      const loaded = await PDFDocument.load(pdfBytes);
-      expect(loaded.getPageCount()).toBe(10);
-      expect(loaded.getTitle()).toBe(`${name}'s Divine Manifestation Script`);
+      expect(body.attachment).toBeUndefined();
     },
   );
 
@@ -170,13 +157,14 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
     expect(brevo).toHaveLength(1);
     const body = JSON.parse(String(brevo[0]![1]!.body)) as {
       htmlContent: string;
-      attachment?: { name: string; content: string }[];
+      attachment?: unknown[];
     };
-    expect(body.attachment![0]!.name).toBe("Pedro's Divine Manifestation Script.pdf");
+    expect(body.attachment).toBeUndefined();
+    expect(body.htmlContent).toContain("https://timetoprosperity.com/api/public/sacred-test-script?first_name=Pedro");
     expect(body.htmlContent).toContain("https://timetoprosperity.com/sacred-test/members/?first_name=Pedro&amp;seed=47");
   });
 
-  it("attaches neutral no-name PDF from /sacred-test/members/script/ when no name exists", async () => {
+  it("links neutral no-name PDF from /sacred-test/members/script/ when no name exists", async () => {
     const res = await postWebhook({
       request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
         method: "POST",
@@ -197,16 +185,14 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
     expect(brevo).toHaveLength(1);
     const body = JSON.parse(String(brevo[0]![1]!.body)) as {
       htmlContent: string;
-      attachment?: { name: string; content: string }[];
+      attachment?: unknown[];
     };
-    const expectedBytes = readFileSync("public/sacred-test/members/script/Divine-Manifestation-Script-neutral-no-name.pdf");
-    expect(body.attachment![0]!.name).toBe("Divine-Manifestation-Script-neutral-no-name.pdf");
-    expect(Buffer.from(body.attachment![0]!.content, "base64").equals(expectedBytes)).toBe(true);
+    expect(body.attachment).toBeUndefined();
+    expect(body.htmlContent).toContain(SACRED_NEUTRAL_SCRIPT_URL);
     expect(body.htmlContent).toContain("https://timetoprosperity.com/sacred-test/members/?seed=27");
   });
 
-  it("still sends the email without attachment (including My Script app link) if PDF generation fails", async () => {
-    vi.spyOn(pdfGen, "generateSacredScriptPdf").mockRejectedValueOnce(new Error("Simulated PDF error"));
+  it("delivers without PDF generation on webhook while linking both Script PDF and My Script app tab", async () => {
     const res = await postWebhook({
       request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
         method: "POST",
@@ -230,6 +216,7 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
       attachment?: unknown[];
     };
     expect(body.attachment).toBeUndefined();
+    expect(body.htmlContent).toContain("https://timetoprosperity.com/api/public/sacred-test-script?first_name=Grace");
     expect(body.htmlContent).toContain("https://timetoprosperity.com/sacred-test/members/?first_name=Grace&amp;seed=77#script");
     expect(body.htmlContent).toContain(SACRED_SEED_GUIDES["77"].url);
   });
@@ -282,9 +269,10 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
     expect(brevo).toHaveLength(1);
     const body = JSON.parse(String(brevo[0]![1]!.body)) as {
       htmlContent: string;
-      attachment?: { name: string; content: string }[];
+      attachment?: unknown[];
     };
-    expect(body.attachment![0]!.name).toBe("Helena's Divine Manifestation Script.pdf");
+    expect(body.attachment).toBeUndefined();
+    expect(body.htmlContent).toContain("https://timetoprosperity.com/api/public/sacred-test-script?first_name=Helena");
     expect(body.htmlContent).toContain("https://timetoprosperity.com/sacred-test/members/?first_name=Helena&amp;seed=47");
   });
 

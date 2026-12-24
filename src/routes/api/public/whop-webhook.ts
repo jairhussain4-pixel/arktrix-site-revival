@@ -64,16 +64,47 @@ const membershipSchema = z.object({
   member_id: z.string().nullable().optional(), metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
+const AUX_TIMEOUT_MS = 1500;
+
+async function withAuxTimeout<T>(label: string, task: () => Promise<T>, fallback: T): Promise<T> {
+  const started = Date.now();
+  const timeoutSignal = AbortSignal.timeout(AUX_TIMEOUT_MS);
+  let onAbort: (() => void) | undefined;
+  try {
+    const timeoutPromise = new Promise<T>((resolve) => {
+      onAbort = () => {
+        console.error(`${label} timed out`, { ms: Date.now() - started });
+        resolve(fallback);
+      };
+      if (timeoutSignal.aborted) onAbort();
+      else timeoutSignal.addEventListener("abort", onAbort, { once: true });
+    });
+    return await Promise.race([
+      task().catch((error: unknown) => {
+        console.error(`${label} failed`, { ms: Date.now() - started, error });
+        return fallback;
+      }),
+      timeoutPromise,
+    ]);
+  } finally {
+    if (onAbort) timeoutSignal.removeEventListener("abort", onAbort);
+  }
+}
+
 /** E-mail e nome do comprador (o evento de membership não traz o e-mail). */
 async function fetchMember(memberId: string): Promise<{ email: string | null; name: string | null } | null> {
   const key = process.env["WHOP_API_KEY"];
   if (!key || !/^mber_[A-Za-z0-9]+$/.test(memberId)) return null;
+  const started = Date.now();
   try {
-    const r = await fetch(`https://api.whop.com/api/v1/members/${memberId}`, { headers: { Authorization: `Bearer ${key}` } });
-    if (!r.ok) { console.error("Whop member fetch failed", r.status); return null; }
+    const r = await fetch(`https://api.whop.com/api/v1/members/${memberId}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(AUX_TIMEOUT_MS),
+    });
+    if (!r.ok) { console.error("Whop member fetch failed", { status: r.status, ms: Date.now() - started }); return null; }
     const j = (await r.json()) as { email?: string | null; name?: string | null };
     return { email: j.email ?? null, name: j.name ?? null };
-  } catch (e) { console.error("Whop member fetch error", e); return null; }
+  } catch (e) { console.error("Whop member fetch error", { ms: Date.now() - started, error: e }); return null; }
 }
 
 function collectPaymentPlanIds(p: Pick<Payment, "variant_id" | "plan" | "line_items">): string[] {
@@ -237,19 +268,13 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           return Response.json({ status: "duplicate_ignored" }, { status: 200 });
         }
 
-        // Comprou → pára a sequência de recuperação de checkout abandonado.
-        if (email) try {
-          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          await supabaseAdmin.from("checkout_leads").update({ purchased_at: new Date().toISOString() }).eq("email", email.toLowerCase()).is("purchased_at", null);
-        } catch (e) { console.error("checkout_leads purchase mark failed", e); }
-
         const brevoKey = process.env["BREVO_API_KEY"];
 
         let sacredFirstName = "";
         if (sacredPlanId) {
           sacredFirstName = sacredCheckoutFirstName(p);
           if (!sacredFirstName && email) {
-            sacredFirstName = await findSacredTestLeadName(email);
+            sacredFirstName = await withAuxTimeout("findSacredTestLeadName", () => findSacredTestLeadName(email), "");
           }
           if (!sacredFirstName) {
             const accountName = p.user?.name ?? p.billing_address?.name ?? (p.member_id ? (await fetchMember(p.member_id))?.name ?? null : null);
@@ -317,23 +342,32 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           ? [...new Set([...collectPaymentPlanIds(p), ...bumps.map((b) => b.planId)])]
           : undefined;
 
-        const results = await Promise.allSettled([
-          utmToken && email && sendUtmifyOrder({
+        const markCheckoutLeadPurchased = email
+          ? withAuxTimeout("checkout_leads update", async () => {
+              const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+              const { error } = await supabaseAdmin.from("checkout_leads").update({ purchased_at: new Date().toISOString() }).eq("email", email.toLowerCase()).is("purchased_at", null);
+              if (error) console.error("checkout_leads purchase mark failed", error);
+            }, undefined)
+          : undefined;
+
+        const [emailResult] = await Promise.allSettled([
+          sendEmail(),
+          markCheckoutLeadPurchased,
+          utmToken && email && withAuxTimeout("UTMify", () => sendUtmifyOrder({
             token: utmToken, orderId: p.id, createdAt: fmt(created), email, name,
             productId: `seed_${tierCents}`, productName: productTitle, cents, currency, trackingParameters: tracking,
             ...(utmifyProducts ? { products: utmifyProducts } : {}),
-          }).catch(() => undefined),
-          capiToken && sendCapiPurchase({
+          }), undefined),
+          capiToken && withAuxTimeout("Meta CAPI", () => sendCapiPurchase({
             token: capiToken, paymentId: p.id, eventName: isTrialStart ? "StartTrial" : "Purchase",
             eventTime: eventTimeFrom(p.created_at), email, name, metadata: p.metadata, cents, currency, planId,
             memberId: p.member_id ?? p.user?.id ?? null,
             billingCountry: p.billing_address?.country ?? null, billingCity: p.billing_address?.city ?? null,
             ...(allPlanIds ? { planIds: allPlanIds, numItems: 1 + bumps.length } : {}),
-          }).catch(() => undefined),
-          sendEmail(),
+          }), ""),
         ]);
         // Preserve delivery retries, but only after both tracking destinations have settled.
-        if (results[2]?.status === "rejected") return new Response("Email failed", { status: 502 });
+        if (emailResult.status === "rejected") return new Response("Email failed", { status: 502 });
         return new Response("sent", { status: 200 });
       },
     },

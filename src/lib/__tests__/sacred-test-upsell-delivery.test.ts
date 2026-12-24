@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route as whopRoute } from "@/routes/api/public/whop-webhook";
 import { EBOOKS, SITE_URL } from "@/lib/stripe-delivery";
 import { SACRED_TEST_UPSELL_PLANS, WHOP_PLANS, VIP_WHOP_PLANS, isSacredTestUpsellPlan, tierFromPlan } from "@/lib/whop";
+import { sacredUpsellCheckoutUrl, sacredUpsellPlanForSlug } from "@/routes/sacred-test.checkout.$seed";
+import { SACRED_UPSELL_CHECKOUTS } from "@/lib/sacred-test-upsell-checkout";
 import { VIP_PACKAGES } from "@/lib/vip-delivery";
 
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
@@ -187,5 +189,66 @@ describe("Sacred Test (/sacred-test) upsell & VIP Blessing Whop delivery", () =>
     const body = JSON.parse(String(brevo[0]![1]!.body)) as { htmlContent: string };
     expect(body.htmlContent).toContain(`"${SITE_URL}/members"`);
     expect(body.htmlContent).not.toContain("/sacred-test/members/");
+  });
+
+  it("delivers Brevo email even when UTMify and Meta CAPI auxiliary calls fail or reject", async () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockImplementation(async (url) => {
+      const target = String(url);
+      if (target.includes("utmify.com.br") || target.includes("graph.facebook.com")) {
+        return new Response("upstream timeout", { status: 504 });
+      }
+      return new Response("{}", { status: 201 });
+    });
+
+    const res = await postWebhook({
+      request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+        method: "POST",
+        body: JSON.stringify({
+          type: "payment.succeeded",
+          data: {
+            id: "pay_sacred_aux_fail",
+            variant_id: "plan_Ey1qBgFXZnVIF",
+            customer_email: "aux-fail@example.test",
+            presentment_total: { amount: 97, currency: "usd" },
+            metadata: { site: "ttp", utm_source: "FB" },
+          },
+        }),
+      }),
+    });
+    expect(res.status).toBe(200);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("api.brevo.com"))).toHaveLength(1);
+    expect(errSpy).toHaveBeenCalled();
+  });
+
+  it("creates tracked Whop sessions for Sacred Test upsell/VIP slugs and falls back to fixed links on failure", async () => {
+    expect(sacredUpsellPlanForSlug("97")).toBe("plan_Ey1qBgFXZnVIF");
+    expect(sacredUpsellPlanForSlug("147")).toBe("plan_ezmQ3LvJwtxpj");
+    expect(sacredUpsellPlanForSlug("sanctuary")).toBe("plan_7joUxTbjpFkKq");
+    expect(sacredUpsellPlanForSlug("seals")).toBe("plan_jKEVWsWCjYzJC");
+    expect(sacredUpsellPlanForSlug("vip-147")).toBe("plan_gsIkqNBHUWq8R");
+    expect(sacredUpsellPlanForSlug("vip-197")).toBe("plan_EzIRg1jp6AgrY");
+    expect(sacredUpsellPlanForSlug("vip-297")).toBe("plan_dnD4qEQ1FbluL");
+
+    vi.stubEnv("WHOP_API_KEY", "test-whop-key");
+    const okFetch = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ purchase_url: "https://whop.com/checkout/ch_dynamic_upsell/" }), { status: 200 }),
+    );
+    const tracked = await sacredUpsellCheckoutUrl("vip-197", { utm_source: "FB" }, { fbp: "fb.1.123" }, "Maria", okFetch);
+    expect(tracked.tracked).toBe(true);
+    expect(tracked.url).toContain("https://whop.com/checkout/ch_dynamic_upsell/");
+    const reqBody = JSON.parse(String(okFetch.mock.calls[0]?.[1]?.body)) as {
+      variant_id: string;
+      redirect_url: string;
+      metadata: Record<string, string>;
+    };
+    expect(reqBody.variant_id).toBe("plan_EzIRg1jp6AgrY");
+    expect(reqBody.redirect_url).toBe("https://timetoprosperity.com/sacred-test/members/");
+    expect(reqBody.metadata).toMatchObject({ utm_source: "FB", fbp: "fb.1.123", first_name: "Maria", slug: "vip-197", funnel: "sacred-test", site: "ttp" });
+
+    vi.stubEnv("WHOP_API_KEY", "");
+    const fallback = await sacredUpsellCheckoutUrl("sanctuary", { utm_source: "FB" }, {}, "Maria");
+    expect(fallback.tracked).toBe(false);
+    expect(fallback.url).toContain(SACRED_UPSELL_CHECKOUTS["sanctuary"]);
   });
 });

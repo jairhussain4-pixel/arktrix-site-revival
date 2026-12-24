@@ -20,9 +20,9 @@ describe("Sacred Test front checkout return", () => {
       metadata: Record<string, string>;
     };
     expect(body.redirect_url).toBe("https://timetoprosperity.com/sacred-test/upsell?seed=27");
-    expect(body.metadata.seed).toBe("27");
-    expect(body.metadata.utm_source).toBe("FB");
-    expect(body.metadata.funnel).toBe("sacred-test");
+    expect(body.metadata["seed"]).toBe("27");
+    expect(body.metadata["utm_source"]).toBe("FB");
+    expect(body.metadata["funnel"]).toBe("sacred-test");
   });
 
   it("uses backup checkouts that return to Sacred Test upsell 1 when tracked checkout creation fails", async () => {
