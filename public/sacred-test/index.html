@@ -1207,9 +1207,29 @@ async function submitEmail(){
   userEmail = v.toLowerCase();
   input.blur();
   try { localStorage.setItem('flourish_email', userEmail); } catch(e){}
+  sendSacredLead(userEmail, userName);
   // only the domain goes to the dataLayer (GA4 must not receive the address)
   qz('email_submit', { quiz_answer: userEmail.split('@')[1].slice(0, 60), quiz_ms: Date.now() - qzShownAt });
   gotoOffer();
+}
+
+function sendSacredLead(em, nm){
+  try {
+    const e = String(em || '').trim().toLowerCase();
+    const n = String(nm || '').replace(/[<>&"`{}]/g, '').trim();
+    if(!e || !n) return;
+    const payload = JSON.stringify({ email: e, name: n });
+    if(navigator.sendBeacon){
+      navigator.sendBeacon('/api/public/sacred-test-lead', new Blob([payload], { type: 'application/json' }));
+    } else {
+      fetch('/api/public/sacred-test-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true,
+      }).catch(function(){});
+    }
+  } catch(err){}
 }
 
 function gotoOffer(){
@@ -1437,6 +1457,7 @@ $('wbBtn').onclick = ()=>{
   balanceValue = Number(savedQuiz.balance) || 0;
   userEmail = savedQuiz.email || "";
   qz('quiz_return_open');
+  if(userEmail && userName) sendSacredLead(userEmail, userName);
   if(EMAIL_STEP && !userEmail) showEmailStep(); else gotoOffer();
 };
 $('wbRetake').onclick = ()=>{

@@ -2,8 +2,13 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { Route as whopRoute } from "@/routes/api/public/whop-webhook";
+import { Route as leadRoute } from "@/routes/api/public/sacred-test-lead";
 import { SACRED_BLUEPRINT_URL, SACRED_BONUSES, SACRED_SEED_GUIDES } from "@/lib/sacred-test-delivery";
+import { clearSacredLeadMemoryForTests, findSacredTestLeadName, sacredLeadKey } from "@/lib/sacred-test-lead-store";
 import * as pdfGen from "@/lib/sacred-test-script-pdf";
+
+const mockLeadRows = new Map<string, Record<string, unknown>>();
+const mockUpsertSpy = vi.fn();
 
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
 vi.mock("@/lib/whop", async (importOriginal) => ({
@@ -11,13 +16,35 @@ vi.mock("@/lib/whop", async (importOriginal) => ({
   verifyWhopSignature: vi.fn().mockResolvedValue(true),
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
-  supabaseAdmin: { from: () => ({ update: () => ({ eq: () => ({ is: vi.fn().mockResolvedValue({}) }) }) }) },
+  supabaseAdmin: {
+    from: (table: string) => {
+      if (table === "member_progress") {
+        return {
+          upsert: async (row: { email: string; data: Record<string, unknown> }) => {
+            mockUpsertSpy(row);
+            mockLeadRows.set(row.email, row.data);
+            return { error: null };
+          },
+          select: () => ({
+            eq: (_col: string, val: string) => ({
+              maybeSingle: async () => ({
+                data: mockLeadRows.has(val) ? { data: mockLeadRows.get(val) } : null,
+                error: null,
+              }),
+            }),
+          }),
+        };
+      }
+      return { update: () => ({ eq: () => ({ is: vi.fn().mockResolvedValue({}) }) }) };
+    },
+  },
 }));
 
 interface WebhookOptions {
   server: { handlers: { POST: (args: { request: Request }) => Promise<Response> } };
 }
 const postWebhook = (whopRoute as unknown as WebhookOptions).server.handlers.POST;
+const postSacredLead = (leadRoute as unknown as WebhookOptions).server.handlers.POST;
 
 const SACRED_PLANS = [
   { planId: "plan_cHNhwLBNdWVlQ", productId: "prod_Or9MrpETezyd9", seed: "27" as const, price: 27, name: "Maria" },
@@ -34,6 +61,9 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
+    mockLeadRows.clear();
+    mockUpsertSpy.mockClear();
+    clearSacredLeadMemoryForTests();
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("BREVO_API_KEY", "test-brevo-key");
     vi.stubEnv("WHOP_WEBHOOK_SECRET", "test-secret");
@@ -202,6 +232,60 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
     expect(body.attachment).toBeUndefined();
     expect(body.htmlContent).toContain("https://timetoprosperity.com/sacred-test/members/?first_name=Grace&amp;seed=77#script");
     expect(body.htmlContent).toContain(SACRED_SEED_GUIDES["77"].url);
+  });
+
+  it("saves lowercase email + latest name via /api/public/sacred-test-lead and prefers it over Whop account name", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-role");
+
+    const r1 = await postSacredLead({
+      request: new Request("https://timetoprosperity.com/api/public/sacred-test-lead", {
+        method: "POST",
+        body: JSON.stringify({ email: "  Maria.Lead@Example.COM ", name: "maria" }),
+      }),
+    });
+    expect(r1.status).toBe(200);
+    expect(mockUpsertSpy).toHaveBeenLastCalledWith(expect.objectContaining({
+      email: sacredLeadKey("maria.lead@example.com"),
+      data: expect.objectContaining({ first_name: "Maria" }),
+    }));
+
+    // Same email returns with a newer name -> latest name overwrites previous
+    const r2 = await postSacredLead({
+      request: new Request("https://timetoprosperity.com/api/public/sacred-test-lead", {
+        method: "POST",
+        body: JSON.stringify({ email: "MARIA.LEAD@example.com", name: "helena" }),
+      }),
+    });
+    expect(r2.status).toBe(200);
+    expect(await findSacredTestLeadName("maria.lead@example.com")).toBe("Helena");
+
+    // Whop purchase comes in WITHOUT checkout first_name in payload, and WITH a different Whop account name
+    const res = await postWebhook({
+      request: new Request("https://timetoprosperity.com/api/public/whop-webhook", {
+        method: "POST",
+        body: JSON.stringify({
+          type: "payment.succeeded",
+          data: {
+            id: "pay_sacred_saved_lead_1",
+            variant_id: "plan_eqgEjPzsJ5l2y",
+            customer_email: "maria.lead@example.com",
+            presentment_total: { amount: 47, currency: "usd" },
+            user: { name: "Different Account" },
+            metadata: {},
+          },
+        }),
+      }),
+    });
+    expect(res.status).toBe(200);
+    const brevo = fetchMock.mock.calls.filter(([url]) => String(url).includes("api.brevo.com"));
+    expect(brevo).toHaveLength(1);
+    const body = JSON.parse(String(brevo[0]![1]!.body)) as {
+      htmlContent: string;
+      attachment?: { name: string; content: string }[];
+    };
+    expect(body.attachment![0]!.name).toBe("Helena's Divine Manifestation Script.pdf");
+    expect(body.htmlContent).toContain("https://timetoprosperity.com/sacred-test/members/?first_name=Helena&amp;seed=47");
   });
 
   it("never sends email for failed payments or duplicate payment IDs", async () => {

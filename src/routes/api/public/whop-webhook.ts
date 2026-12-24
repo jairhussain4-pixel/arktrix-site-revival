@@ -8,6 +8,7 @@ import { isOffer3Plan, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { ES_EMAIL_TAG, esDelivery, esProductPlan, esPaymentBumps } from "@/lib/es-delivery";
 import { OFFER3_EMAIL_TAG, offer3Delivery } from "@/lib/offer-3-delivery";
 import { SACRED_TEST_EMAIL_TAG, SACRED_TEST_SENDER, sacredProductPlan, sacredTestDelivery } from "@/lib/sacred-test-delivery";
+import { findSacredTestLeadName } from "@/lib/sacred-test-lead-store";
 import { cleanSacredName } from "@/lib/sacred-test-script-pdf";
 import { FRONT_TIERS, ORDER_BUMPS, normalizeTier } from "@/lib/checkout-test-config";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
@@ -247,6 +248,9 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         let sacredFirstName = "";
         if (sacredPlanId) {
           sacredFirstName = sacredCheckoutFirstName(p);
+          if (!sacredFirstName && email) {
+            sacredFirstName = await findSacredTestLeadName(email);
+          }
           if (!sacredFirstName) {
             const accountName = p.user?.name ?? p.billing_address?.name ?? (p.member_id ? (await fetchMember(p.member_id))?.name ?? null : null);
             sacredFirstName = cleanSacredName(accountName);

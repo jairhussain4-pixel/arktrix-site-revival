@@ -780,6 +780,27 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     prefillEmail = e;
     try { $('sendTo').textContent = '📩 Your Script will be delivered to ' + e; $('sendTo').style.display = 'block'; } catch (x) {}
   };
+  function savedSacredName(){
+    try { return String((handoff && handoff.name) || localStorage.getItem('flourish_name') || '').replace(/[<>&"`]/g, '').trim().slice(0, 60); } catch (e) { return ''; }
+  }
+  function sendSacredLeadNonBlocking(em, nm){
+    try {
+      var e = String(em || '').trim().toLowerCase();
+      var n = String(nm || '').replace(/[<>&"`{}]/g, '').trim();
+      if (!e || !n) return;
+      var payload = JSON.stringify({ email: e, name: n });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/public/sacred-test-lead', new Blob([payload], { type: 'application/json' }));
+      } else {
+        fetch('/api/public/sacred-test-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(function(){});
+      }
+    } catch (err) {}
+  }
   function addParam(url, k, v){ return url + (url.indexOf('?') === -1 ? '?' : '&') + k + '=' + encodeURIComponent(v); }
   function withPrefill(url){
     if (window.__sacredTrackedUrl) url = window.__sacredTrackedUrl(url);
@@ -792,10 +813,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         url = u.toString();
       } catch (e) {}
     }
-    if (!prefillEmail) return url;
-    url = addParam(url, 'email', prefillEmail);
-    var nm = '';
-    try { nm = String((handoff && handoff.name) || localStorage.getItem('flourish_name') || '').replace(/[<>&"`]/g, '').trim().slice(0, 60); } catch (e) {}
+    if (prefillEmail) url = addParam(url, 'email', prefillEmail);
+    var nm = savedSacredName();
     return nm ? addParam(url, 'first_name', nm) : url;
   }
   // Trava do checkout (04/12/2026): o botão só sai para o nosso produto da Digistore (772944, plano do botão), sem
@@ -833,6 +852,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
       qz('seed_click', { quiz_amount: parseInt(amt, 10), quiz_answer: 'seed_' + amt,
                          quiz_ms: window.__vslTime > 0 ? Math.round(window.__vslTime * 1000) : undefined });
       if(window.__metaTrack){ window.__metaTrack('InitiateCheckout', { value: Number(amt), currency: 'USD' }); }
+      sendSacredLeadNonBlocking(prefillEmail, savedSacredName());
       if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       (window.__ttfEmb ? window.top : window).location.href = withPrefill(guard(b, amt));

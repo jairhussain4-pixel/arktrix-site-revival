@@ -101,7 +101,10 @@ describe("Time To Flourish (/sacred-test) isolation", () => {
     }
     expect(seedHtml).toContain("flourish_name");
     expect(seedHtml).toContain("addParam(url, 'first_name', nm)");
-    expect(seedHtml).toContain("addParam(url, 'email', prefillEmail)");
+    expect(seedHtml).toContain("if (prefillEmail) url = addParam(url, 'email', prefillEmail);");
+    expect(seedHtml).toContain("/api/public/sacred-test-lead");
+    expect(quizHtml).toContain("/api/public/sacred-test-lead");
+    expect(seedHtml).not.toMatch(/if\s*\(\s*!prefillEmail\s*\)\s*return url;/);
     expect(seedHtml).toContain("/sacred-test/privacy");
     expect(quizHtml).toContain("/sacred-test/privacy");
     expect(quizHtml).toContain("/sacred-test/terms");

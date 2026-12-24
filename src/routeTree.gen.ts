@@ -63,6 +63,7 @@ import { Route as ApiPublicMemberLoginRouteImport } from './routes/api/public/me
 import { Route as ApiPublicMemberSyncRouteImport } from './routes/api/public/member-sync'
 import { Route as ApiPublicMembersCounselRouteImport } from './routes/api/public/members-counsel'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
+import { Route as ApiPublicSacredTestLeadRouteImport } from './routes/api/public/sacred-test-lead'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
 import { Route as ApiPublicSupportThreadRouteImport } from './routes/api/public/support-thread'
@@ -341,6 +342,11 @@ const ApiPublicMetaCapiRoute = ApiPublicMetaCapiRouteImport.update({
   path: '/api/public/meta-capi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSacredTestLeadRoute = ApiPublicSacredTestLeadRouteImport.update({
+  id: '/api/public/sacred-test-lead',
+  path: '/api/public/sacred-test-lead',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe-webhook',
   path: '/api/public/stripe-webhook',
@@ -433,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
+  '/api/public/sacred-test-lead': typeof ApiPublicSacredTestLeadRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
@@ -496,6 +503,7 @@ export interface FileRoutesByTo {
   '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
+  '/api/public/sacred-test-lead': typeof ApiPublicSacredTestLeadRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
@@ -560,6 +568,7 @@ export interface FileRoutesById {
   '/api/public/member-sync': typeof ApiPublicMemberSyncRoute
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
+  '/api/public/sacred-test-lead': typeof ApiPublicSacredTestLeadRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
@@ -625,6 +634,7 @@ export interface FileRouteTypes {
     | '/api/public/member-sync'
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
+    | '/api/public/sacred-test-lead'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
     | '/api/public/support-thread'
@@ -688,6 +698,7 @@ export interface FileRouteTypes {
     | '/api/public/member-sync'
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
+    | '/api/public/sacred-test-lead'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
     | '/api/public/support-thread'
@@ -751,6 +762,7 @@ export interface FileRouteTypes {
     | '/api/public/member-sync'
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
+    | '/api/public/sacred-test-lead'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
     | '/api/public/support-thread'
@@ -815,6 +827,7 @@ export interface RootRouteChildren {
   ApiPublicMemberSyncRoute: typeof ApiPublicMemberSyncRoute
   ApiPublicMembersCounselRoute: typeof ApiPublicMembersCounselRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
+  ApiPublicSacredTestLeadRoute: typeof ApiPublicSacredTestLeadRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
   ApiPublicSupportThreadRoute: typeof ApiPublicSupportThreadRoute
@@ -1204,6 +1217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMetaCapiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sacred-test-lead': {
+      id: '/api/public/sacred-test-lead'
+      path: '/api/public/sacred-test-lead'
+      fullPath: '/api/public/sacred-test-lead'
+      preLoaderRoute: typeof ApiPublicSacredTestLeadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/stripe-webhook': {
       id: '/api/public/stripe-webhook'
       path: '/api/public/stripe-webhook'
@@ -1311,6 +1331,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMemberSyncRoute: ApiPublicMemberSyncRoute,
   ApiPublicMembersCounselRoute: ApiPublicMembersCounselRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
+  ApiPublicSacredTestLeadRoute: ApiPublicSacredTestLeadRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
   ApiPublicSupportThreadRoute: ApiPublicSupportThreadRoute,
