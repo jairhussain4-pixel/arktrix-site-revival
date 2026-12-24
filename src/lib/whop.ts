@@ -95,6 +95,18 @@ export const ES_PLAN_TIERS: Readonly<Record<string, number>> = {
   plan_5DlyCKXlNKXb3: 34700,
 };
 
+/** Sacred Test / Time to Flourish (/sacred-test) plans: lookup only, isolated from all other offers. */
+export const SACRED_TEST_PLANS: Readonly<Record<string, { seed: "27" | "47" | "77" | "100"; cents: number; productId: string; title: string }>> = {
+  plan_cHNhwLBNdWVlQ: { seed: "27", cents: 2700, productId: "prod_Or9MrpETezyd9", title: "First Seed — 50 Sacred Prayers & Bible Verses for Divine Abundance" },
+  plan_eqgEjPzsJ5l2y: { seed: "47", cents: 4700, productId: "prod_c6zC8t04F4A17", title: "Seed of Faith — 100 Sacred Prayers & Bible Verses for Wealth & Generational Blessing" },
+  plan_N2rItVKubU5RX: { seed: "77", cents: 7700, productId: "prod_wRbMYPconiJ0q", title: "Harvest Seed — 150 Sacred Prayers & Bible Verses of Authority & Divine Favor" },
+  plan_34CtENTU0Yk0j: { seed: "100", cents: 10000, productId: "prod_gYsumo5EfAgHZ", title: "Legacy Seed — The Complete Treasury of 200 Sacred Prayers" },
+};
+
+export function isSacredTestPlan(planId: string | null | undefined): boolean {
+  return typeof planId === "string" && Object.hasOwn(SACRED_TEST_PLANS, planId);
+}
+
 /** Decoding only: never use these sister-site plans to create this site's checkouts. */
 export const WHOP_PLAN_ALIASES: Readonly<Record<string, number>> = {};
 
@@ -108,6 +120,7 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   for (const [tier, plan] of Object.entries(OFFER3_FRONT_PLANS)) if (plan === planId) return Number(tier) * 100;
   for (const [tier, plan] of Object.entries(OFFER3_UPSELL_PLANS)) if (plan === planId) return Number(tier) * 100;
   if (Object.hasOwn(ES_PLAN_TIERS, planId)) return ES_PLAN_TIERS[planId] ?? null;
+  if (Object.hasOwn(SACRED_TEST_PLANS, planId)) return SACRED_TEST_PLANS[planId]?.cents ?? null;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 

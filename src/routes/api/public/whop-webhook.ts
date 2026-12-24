@@ -7,6 +7,8 @@ import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml, RECOVE
 import { isOffer3Plan, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { ES_EMAIL_TAG, esDelivery, esProductPlan, esPaymentBumps } from "@/lib/es-delivery";
 import { OFFER3_EMAIL_TAG, offer3Delivery } from "@/lib/offer-3-delivery";
+import { SACRED_TEST_EMAIL_TAG, SACRED_TEST_SENDER, sacredProductPlan, sacredTestDelivery } from "@/lib/sacred-test-delivery";
+import { cleanSacredName } from "@/lib/sacred-test-script-pdf";
 import { FRONT_TIERS, ORDER_BUMPS, normalizeTier } from "@/lib/checkout-test-config";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
 import { capiMetaIdentifiers, whopTracking } from "@/lib/checkout-tracking";
@@ -25,10 +27,19 @@ const paymentSchema = z.object({
   customer_email: z.string().email().nullable().optional(),
   failure_message: z.string().max(1000).nullable().optional(),
   decline_code: z.string().max(200).nullable().optional(),
+  status: z.string().max(100).nullable().optional(),
   substatus: z.string().max(100).nullable().optional(),
+  first_name: z.string().max(200).nullable().optional(),
   member_id: z.string().max(200).nullable().optional(),
   variant_id: z.string().nullable().optional(),
   plan: z.object({ id: z.string() }).nullable().optional(),
+  checkout_session: z.object({ metadata: z.record(z.string(), z.unknown()).nullable().optional() }).nullable().optional(),
+  custom_field_responses: z.array(z.object({
+    label: z.string().optional(),
+    field_name: z.string().optional(),
+    value: z.unknown().optional(),
+    response: z.unknown().optional(),
+  })).nullable().optional(),
   line_items: z.array(z.object({
     variant_id: z.string().nullable().optional(),
     plan_id: z.string().nullable().optional(),
@@ -80,6 +91,32 @@ function collectPaymentPlanIds(p: Pick<Payment, "variant_id" | "plan" | "line_it
 function paymentOrderBumps(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">) {
   const planIds = collectPaymentPlanIds(p);
   return ORDER_BUMPS.filter((b) => planIds.includes(b.planId) || p.metadata?.[b.metadataKey] === "true");
+}
+
+const deliveredSacredPayments = new Set<string>();
+function rememberSacredDelivered(paymentId: string) {
+  if (deliveredSacredPayments.size > 2000) deliveredSacredPayments.clear();
+  deliveredSacredPayments.add(paymentId);
+}
+
+function sacredCheckoutFirstName(p: Payment): string {
+  const customMatch = (p.custom_field_responses ?? []).find((item) =>
+    /first.?name|flourish.?name/i.test(`${item.field_name ?? ""} ${item.label ?? ""}`),
+  );
+  const candidates = [
+    p.metadata?.["first_name"],
+    p.metadata?.["flourish_name"],
+    p.first_name,
+    p.checkout_session?.metadata?.["first_name"],
+    p.checkout_session?.metadata?.["flourish_name"],
+    customMatch?.value,
+    customMatch?.response,
+  ];
+  for (const c of candidates) {
+    const cleaned = cleanSacredName(c);
+    if (cleaned) return cleaned;
+  }
+  return "";
 }
 
 export function whopTier(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">): number | null {
@@ -177,6 +214,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const parsed = paymentSchema.safeParse(data);
         if (!parsed.success) { console.error("Whop payload", parsed.error.message); return new Response("ignored", { status: 200 }); }
         const p = parsed.data;
+        if (p.substatus === "failed" || p.status === "failed") return Response.json({ status: "ignored_failed_payment" }, { status: 200 });
         const planId = p.variant_id ?? p.plan?.id ?? p.line_items?.[0]?.variant_id ?? null;
         const ref = typeof p.metadata?.["ref"] === "string" ? p.metadata["ref"] : null;
         if (paymentSite(p.metadata, planId, ref) === "showcase") return Response.json({ status: "ignored_other_site" });
@@ -189,6 +227,15 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const ebook = ebookForAmount(tierCents);
         if (!ebook) { console.error("Cannot deliver", { payment: p.id }); return new Response("ignored", { status: 200 }); }
 
+        const planIds = collectPaymentPlanIds(p);
+        // Offer 3 (Portugal) is recognised only by its own plans: Portuguese files and email, never for other offers.
+        const pt = planIds.some(isOffer3Plan) ? offer3Delivery(tierCents, name) : null;
+        const esPlan = esProductPlan(planIds);
+        const sacredPlanId = !pt && !esPlan ? sacredProductPlan(planIds) : undefined;
+        if (sacredPlanId && !isTrialStart && deliveredSacredPayments.has(p.id)) {
+          return Response.json({ status: "duplicate_ignored" }, { status: 200 });
+        }
+
         // Comprou → pára a sequência de recuperação de checkout abandonado.
         if (email) try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -197,34 +244,50 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
 
         const brevoKey = process.env["BREVO_API_KEY"];
 
+        let sacredFirstName = "";
+        if (sacredPlanId) {
+          sacredFirstName = sacredCheckoutFirstName(p);
+          if (!sacredFirstName) {
+            const accountName = p.user?.name ?? p.billing_address?.name ?? (p.member_id ? (await fetchMember(p.member_id))?.name ?? null : null);
+            sacredFirstName = cleanSacredName(accountName);
+          }
+        }
+        const sacred = sacredPlanId ? await sacredTestDelivery(sacredPlanId, sacredFirstName) : null;
+
         const url = SITE_URL + ebook.file;
-        const vipEmail = ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL) : null;
-        // Offer 3 (Portugal) is recognised only by its own plans: Portuguese files and email, never for other offers.
-        const pt = collectPaymentPlanIds(p).some(isOffer3Plan) ? offer3Delivery(tierCents, name) : null;
-        const esPlan = esProductPlan(collectPaymentPlanIds(p));
-        const bumps = pt ? [] : esPlan ? esPaymentBumps(collectPaymentPlanIds(p), p.metadata) : paymentOrderBumps(p);
-        const es = esPlan ? esDelivery(esPlan, name, esPaymentBumps(collectPaymentPlanIds(p), p.metadata)) : null;
-        const productTitle = es?.title ?? pt?.title ?? ebook.title;
+        const vipEmail = !sacred && ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL) : null;
+        const bumps = pt || sacred ? [] : esPlan ? esPaymentBumps(planIds, p.metadata) : paymentOrderBumps(p);
+        const es = esPlan ? esDelivery(esPlan, name, esPaymentBumps(planIds, p.metadata)) : null;
+        const productTitle = sacred?.title ?? es?.title ?? pt?.title ?? ebook.title;
         const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy, files: orderBumpFiles(b.id) }));
-        const subject = es ? es.subject : pt ? pt.subject : vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
-        const baseHtml = es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
-        const htmlContent = vipEmail || pt || es ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
+        const subject = sacred ? sacred.subject : es ? es.subject : pt ? pt.subject : vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
+        const baseHtml = sacred ? sacred.html : es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
+        const htmlContent = sacred || vipEmail || pt || es ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
         // Renovações pagas do Sanctuary ($19/mês): o e-mail de boas-vindas já saiu no início do trial.
-        const skipEmail = Boolean(ebook.sanctuary) && !isTrialStart;
+        const skipEmail = !sacred && Boolean(ebook.sanctuary) && !isTrialStart;
         const sendEmail = async () => {
           if (skipEmail || !email || !brevoKey) return;
+          const sender = sacred ? SACRED_TEST_SENDER : { name: "Time to Prosperity", email: "jairhussain4@gmail.com" };
+          const replyTo = sacred
+            ? { email: "support@timetoprosperity.com", name: "Time to Flourish Support" }
+            : { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" };
+          const recipientName = sacred ? (sacred.cleanName || name || undefined) : (name || undefined);
+          const bodyPayload: Record<string, unknown> = {
+            sender,
+            replyTo,
+            to: [{ email, ...(recipientName ? { name: recipientName } : {}) }],
+            subject,
+            htmlContent,
+            tags: [sacred ? SACRED_TEST_EMAIL_TAG : es ? ES_EMAIL_TAG : pt ? OFFER3_EMAIL_TAG : vipEmail ? "vip-blessing-delivery" : ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
+          };
+          if (sacred?.attachment) bodyPayload["attachment"] = [sacred.attachment];
           const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "api-key": brevoKey, "Idempotency-Key": p.id },
-          body: JSON.stringify({
-            sender: { name: "Time to Prosperity", email: "jairhussain4@gmail.com" },
-            replyTo: { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" },
-            to: [{ email, ...(name ? { name } : {}) }],
-            subject, htmlContent,
-            tags: [es ? ES_EMAIL_TAG : pt ? OFFER3_EMAIL_TAG : vipEmail ? "vip-blessing-delivery" : ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
-          }),
-        });
+            method: "POST",
+            headers: { "Content-Type": "application/json", "api-key": brevoKey, "Idempotency-Key": p.id },
+            body: JSON.stringify(bodyPayload),
+          });
           if (!res.ok) { console.error(`Brevo failed [${res.status}]: ${await res.text()}`); throw new Error("Email failed"); }
+          if (sacred) rememberSacredDelivered(p.id);
         };
 
         const { cents, currency } = amountOf(p);
