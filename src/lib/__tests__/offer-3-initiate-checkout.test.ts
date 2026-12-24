@@ -244,7 +244,11 @@ describe("Portugal quiz and offer events already in the recovered pages", () => 
         for (const listener of [...(listeners[type] ?? [])]) listener({ isTrusted: true });
       },
     };
-    const win: { fbq: typeof fbq; __metaTrack?: (name: string, p?: object) => void } = { fbq };
+    const win: {
+      fbq: typeof fbq;
+      location: { href: string };
+      __metaTrack?: (name: string, p?: object) => boolean | void;
+    } = { fbq, location: { href: `https://timetoprosperity.com/${pageName}` } };
     new Function("window", "navigator", "location", "document", "Blob", `${guard}\n${pixel}`)(
       win,
       { userAgent: chrome, webdriver: false, sendBeacon },
@@ -275,5 +279,71 @@ describe("Portugal quiz and offer events already in the recovered pages", () => 
     expect(page.fbq.mock.calls.some((call) => call[1] === "InitiateCheckout")).toBe(true);
     expect(readFileSync("src/site/offer-3.html", "utf8")).toContain("__metaTrack('ViewContent'");
     expect(readFileSync("src/site/offer-3.html", "utf8")).toContain("currency:'EUR'");
+  });
+
+  it("returns true from /offer-3 __metaTrack only when InitiateCheckout is actually sent", async () => {
+    const page = await runPortugalPixel("offer-3");
+    expect(page.win.__metaTrack?.("InitiateCheckout", { value: 27, currency: "EUR" })).toBeUndefined();
+    expect(page.fbq.mock.calls.some((call) => call[1] === "InitiateCheckout")).toBe(false);
+    page.doc.fire("pointerdown");
+    expect(page.win.__metaTrack?.("InitiateCheckout", { value: 27, currency: "EUR" })).toBe(true);
+    expect(page.fbq.mock.calls.some((call) => call[1] === "InitiateCheckout")).toBe(true);
+  });
+
+  it("writes ttp3_ic only after a successful /offer-3 InitiateCheckout", async () => {
+    const html = readFileSync("src/site/offer-3.html", "utf8");
+    const handler = html.match(/b\.onclick = \(\)=>\{[\s\S]*?pfWithTracking\(link\); \};/)?.[0];
+    if (!handler) throw new Error("Missing offer-3 click handler");
+    const page = await runPortugalPixel("offer-3");
+    const store = {
+      local: {} as Record<string, string>,
+      session: {} as Record<string, string>,
+    };
+    const localStorage = {
+      setItem(key: string, value: string) {
+        store.local[key] = value;
+      },
+    };
+    const sessionStorage = {
+      setItem(key: string, value: string) {
+        store.session[key] = value;
+      },
+    };
+    const button = { getAttribute: () => "27" };
+    const runClick = () => {
+      new Function(
+        "window",
+        "localStorage",
+        "sessionStorage",
+        "seedLinks",
+        "pfWithTracking",
+        "b",
+        `${handler}; b.onclick();`,
+      )(
+        page.win,
+        localStorage,
+        sessionStorage,
+        { "27": "/checkout-3?tier=starter" },
+        (link: string) => link,
+        button,
+      );
+    };
+
+    runClick();
+    expect(store.local["ttp3_ic"]).toBeUndefined();
+    expect(page.fbq.mock.calls.some((call) => call[1] === "InitiateCheckout")).toBe(false);
+
+    page.doc.fire("pointerdown");
+    runClick();
+    expect(store.local["ttp3_ic"]).toMatch(/^\d+$/);
+    expect(store.session["ttp3_ic"]).toBe(store.local["ttp3_ic"]);
+    expect(page.fbq.mock.calls.some((call) => call[1] === "InitiateCheckout")).toBe(true);
+  });
+
+  it("does not send ViewContent on /offer-3 until the VSL is unmuted", () => {
+    const offer3 = readFileSync("src/site/offer-3.html", "utf8");
+    expect(offer3).toContain("btn.onclick=function(){");
+    expect(offer3).toContain("if(window.__metaTrack) window.__metaTrack('ViewContent',{content_name:'front VSL'});");
+    expect(offer3).not.toMatch(/__metaTrack\('ViewContent'[\s\S]{0,80}PageView/);
   });
 });

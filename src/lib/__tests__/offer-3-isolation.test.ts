@@ -37,8 +37,9 @@ describe("third offer isolation", () => {
   });
 
   it("records a Portugal-only InitiateCheckout mark after the plan click", () => {
-    expect(offer3).toContain("localStorage.setItem('ttp3_ic'");
-    expect(offer3).toContain("sessionStorage.setItem('ttp3_ic'");
+    expect(offer3).toContain("sent=window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'EUR'})===true");
+    expect(offer3).toContain("if(sent){ try{ var t=String(Date.now()); localStorage.setItem('ttp3_ic', t); sessionStorage.setItem('ttp3_ic', t); }catch(e){} }");
+    expect(offer3).toContain("return true;");
     expect(read("offer")).not.toContain("ttp3_ic");
     expect(read("offer-2")).not.toContain("ttp3_ic");
   });
