@@ -82,13 +82,22 @@ describe("Time To Flourish (/sacred-test) isolation", () => {
     const seedHtml = readFileSync("public/sacred-test/seed/index.html", "utf8");
     const quizHtml = readFileSync("public/sacred-test/index.html", "utf8");
     for (const url of [
-      "https://whop.com/checkout/ch_OYupPacERLv7vAt",
-      "https://whop.com/checkout/ch_GxwcBmSZkiThaJm",
-      "https://whop.com/checkout/ch_Jhpm7jMxHQF9Qfl",
-      "https://whop.com/checkout/ch_YGOgWP7zBuSpZXu",
+      "https://whop.com/checkout/ch_kBsvCD9v1MPmEof",
+      "https://whop.com/checkout/ch_PDLKCPsYE5GC4sQ",
+      "https://whop.com/checkout/ch_XDFPBBsOfUIo9Cf",
+      "https://whop.com/checkout/ch_TYetLnsy2FMqlhe",
     ]) {
       expect(seedHtml).toContain(url);
       expect(quizHtml).toContain(url);
+    }
+    for (const oldId of [
+      "ch_OYupPacERLv7vAt",
+      "ch_GxwcBmSZkiThaJm",
+      "ch_Jhpm7jMxHQF9Qfl",
+      "ch_YGOgWP7zBuSpZXu",
+    ]) {
+      expect(seedHtml).not.toContain(oldId);
+      expect(quizHtml).not.toContain(oldId);
     }
     expect(seedHtml).toContain("flourish_name");
     expect(seedHtml).toContain("addParam(url, 'first_name', nm)");
