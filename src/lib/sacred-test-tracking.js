@@ -22,7 +22,7 @@
   try { history.replaceState(history.state, '', tracked(location.href).toString()); } catch (e) {}
   function isSacredOrWhop(target) {
     if (target.origin === location.origin) {
-      return /^\/sacred-test(?:\/(?:seed|members|privacy|terms|checkout\/(?:27|47|77|100)))?\/?$/.test(target.pathname);
+      return /^\/sacred-test(?:\/(?:seed|members|privacy|terms|upsell(?:-2|-3)?|vip-blessing|checkout\/(?:27|47|77|97|100|147|sanctuary|seals|vip-147|vip-197|vip-297)))?\/?$/.test(target.pathname);
     }
     return target.hostname === 'whop.com' && /^\/checkout\//.test(target.pathname);
   }
