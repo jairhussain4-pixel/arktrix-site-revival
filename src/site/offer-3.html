@@ -8,7 +8,7 @@ var productionHost=location.hostname==='timetoprosperity.com'||location.hostname
 if(!productionHost){window.fbq=function(){};window.__metaTrack=function(){};return;}
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 window.fbq('init', '1212348984451105', {}, {agent: 'lovable'});
-window.__metaTrack=function(n,p){var id=n+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);window.fbq('track',n,p||{},{eventID:id});try{var b=JSON.stringify({event_name:n,event_id:id,event_source_url:location.href,custom_data:p||undefined});if(navigator.sendBeacon){navigator.sendBeacon('/api/public/meta-capi',new Blob([b],{type:'application/json'}));}else{fetch('/api/public/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true});}}catch(e){}};
+window.__metaTrack=function(n,p){var id=n+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);window.fbq('track',n,p||{},{eventID:id});try{var b=JSON.stringify({event_name:n,event_id:id,event_source_url:location.href,custom_data:p||undefined});if(navigator.sendBeacon){navigator.sendBeacon('/api/public/meta-capi',new Blob([b],{type:'application/json'}));}else{fetch('/api/public/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true});}}catch(e){}return true;};
 window.__metaTrack('PageView');
 })();
 </script>
@@ -383,7 +383,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     '</article>';
   }).join('');
   document.querySelectorAll('[data-amt]').forEach(b=>{
-    b.onclick = ()=>{ const a=b.getAttribute('data-amt'); const link = seedLinks[a]; if(!link) return; if(window.__metaTrack){ window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'EUR'}); } window.location.href = pfWithTracking(link); };
+    b.onclick = ()=>{ const a=b.getAttribute('data-amt'); const link = seedLinks[a]; if(!link) return; var sent=false; if(window.__metaTrack){ sent=window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'EUR'})===true; } if(sent){ try{ var t=String(Date.now()); localStorage.setItem('ttp3_ic', t); sessionStorage.setItem('ttp3_ic', t); }catch(e){} } window.location.href = pfWithTracking(link); };
   });
 
   /* ---- data for the "from quiz" enhanced version ---- */

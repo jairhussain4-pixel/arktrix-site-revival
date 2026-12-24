@@ -10,6 +10,7 @@ import {
 } from "@whop/elements-react";
 import { Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { TTP_PIXEL_ID } from "@/lib/purchase-tracking";
+import { isAutomatedMetaVisitor } from "@/lib/meta-automation";
 import type { CheckoutCurrencyPayload } from "@/lib/currency-fx.functions";
 import { buildWhopAttribution, collectClientMetaIdentifiers, collectTrackingParams, type FrontTierKey } from "@/lib/checkout-test-config";
 import {
@@ -21,6 +22,7 @@ import {
   buildOffer3ReturnUrl,
   readOffer3QuizName,
 } from "@/lib/offer-3";
+import { trackOffer3CheckoutOpen } from "@/lib/offer-3-initiate-checkout";
 
 // Offer 3 checkout (Portugal): Portuguese copy, euro plans, no dollar add-ons, returning to the
 // Portuguese upsells. The other offers' checkout pages are never edited for this.
@@ -39,7 +41,7 @@ declare global {
 function ensureCheckoutMetaPixel(): void {
   if (typeof window === "undefined") return;
   const prod = location.hostname === "timetoprosperity.com" || location.hostname === "www.timetoprosperity.com";
-  if (!prod || window.__metaAutomation || navigator.webdriver) {
+  if (!prod || window.__metaAutomation || isAutomatedMetaVisitor(navigator.userAgent, navigator.webdriver === true)) {
     if (!window.fbq) window.fbq = () => {};
     return;
   }
@@ -99,11 +101,32 @@ export function Offer3CheckoutPage({ selectedTier, redirectStatus, prefillEmail,
   const [checkoutLoading, setCheckoutLoading] = useState(true);
   const firedPaymentsRef = useRef<Set<string>>(new Set());
   const redirectedPaymentsRef = useRef<Set<string>>(new Set());
+  const spec = OFFER3_TIERS[selectedTier];
 
   useEffect(() => {
     setHydrated(true);
     ensureCheckoutMetaPixel();
   }, []);
+
+  // Portugal checkout only: PageView on open, plus InitiateCheckout if the
+  // /offer-3 plan click did not already record a recent event.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const send = () => {
+      trackOffer3CheckoutOpen(spec.price);
+    };
+    if (!document.visibilityState || document.visibilityState === "visible") {
+      send();
+      return;
+    }
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", onVisible);
+      send();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [spec.price]);
 
   const navigateTo = useCallback(
     (url: string) => {
@@ -130,7 +153,6 @@ export function Offer3CheckoutPage({ selectedTier, redirectStatus, prefillEmail,
 
   const resolvedEmail = prefillEmail?.trim() || undefined;
   const resolvedName = prefillName?.trim() || quizName;
-  const spec = OFFER3_TIERS[selectedTier];
 
   const items = useMemo(() => buildOffer3CheckoutItems(selectedTier), [selectedTier]);
   const attribution = useMemo(() => buildWhopAttribution(trackingParams), [trackingParams]);

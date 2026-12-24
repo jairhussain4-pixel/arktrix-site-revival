@@ -36,12 +36,23 @@ describe("third offer isolation", () => {
     expect(offer3).not.toMatch(/\$'\+a|currency:'USD'/);
   });
 
+  it("records a Portugal-only InitiateCheckout mark after the plan click", () => {
+    expect(offer3).toContain("sent=window.__metaTrack('InitiateCheckout',{value:Number(a),currency:'EUR'})===true");
+    expect(offer3).toContain("if(sent){ try{ var t=String(Date.now()); localStorage.setItem('ttp3_ic', t); sessionStorage.setItem('ttp3_ic', t); }catch(e){} }");
+    expect(offer3).toContain("return true;");
+    expect(read("offer")).not.toContain("ttp3_ic");
+    expect(read("offer-2")).not.toContain("ttp3_ic");
+  });
+
   it("measures with the same Pixel as the other offers and keeps no scraped leftovers", () => {
     for (const page of [quiz3, offer3]) {
       expect(page).toContain(`fbq('init', '${TTP_PIXEL_ID}'`);
+      expect(page).toContain("__metaTrack('PageView')");
       expect(page).toContain('<html lang="pt-PT">');
       expect(page).not.toMatch(/ax-sem-rastreador|lovable-badge|__l5e\/events|pt-assets\//);
     }
+    expect(offer3).toContain("__metaTrack('ViewContent'");
+    expect(offer3).toContain("__metaTrack('InitiateCheckout'");
   });
 
   it("marks human-support requests as coming from /offer-3", () => {
@@ -58,7 +69,7 @@ describe("third offer isolation", () => {
 
   it("leaves the other offers' pages without any offer 3 link", () => {
     for (const name of ["index", "offer", "quiz-2", "offer-2", "upsell", "upsell-2", "upsell-3"]) {
-      expect(read(name)).not.toMatch(/checkout-3|offer-3|quiz-3|ttp3_offer_state/);
+      expect(read(name)).not.toMatch(/checkout-3|offer-3|quiz-3|ttp3_offer_state|ttp3_ic/);
     }
   });
 });
