@@ -56,6 +56,10 @@ import { Route as SacredTestMembersRouteImport } from './routes/sacred-test.memb
 import { Route as SacredTestPrivacyRouteImport } from './routes/sacred-test.privacy'
 import { Route as SacredTestSeedRouteImport } from './routes/sacred-test.seed'
 import { Route as SacredTestTermsRouteImport } from './routes/sacred-test.terms'
+import { Route as SacredTestUpsellRouteImport } from './routes/sacred-test.upsell'
+import { Route as SacredTestUpsell2RouteImport } from './routes/sacred-test.upsell-2'
+import { Route as SacredTestUpsell3RouteImport } from './routes/sacred-test.upsell-3'
+import { Route as SacredTestVipBlessingRouteImport } from './routes/sacred-test.vip-blessing'
 import { Route as ApiAdminResendTrackingRouteImport } from './routes/api/admin/resend-tracking'
 import { Route as ApiPublicCheckoutLeadRouteImport } from './routes/api/public/checkout-lead'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
@@ -309,6 +313,26 @@ const SacredTestTermsRoute = SacredTestTermsRouteImport.update({
   path: '/sacred-test/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SacredTestUpsellRoute = SacredTestUpsellRouteImport.update({
+  id: '/sacred-test/upsell',
+  path: '/sacred-test/upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestUpsell2Route = SacredTestUpsell2RouteImport.update({
+  id: '/sacred-test/upsell-2',
+  path: '/sacred-test/upsell-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestUpsell3Route = SacredTestUpsell3RouteImport.update({
+  id: '/sacred-test/upsell-3',
+  path: '/sacred-test/upsell-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestVipBlessingRoute = SacredTestVipBlessingRouteImport.update({
+  id: '/sacred-test/vip-blessing',
+  path: '/sacred-test/vip-blessing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminResendTrackingRoute = ApiAdminResendTrackingRouteImport.update({
   id: '/api/admin/resend-tracking',
   path: '/api/admin/resend-tracking',
@@ -440,6 +464,10 @@ export interface FileRoutesByFullPath {
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
   '/sacred-test/terms': typeof SacredTestTermsRoute
+  '/sacred-test/upsell': typeof SacredTestUpsellRoute
+  '/sacred-test/upsell-2': typeof SacredTestUpsell2Route
+  '/sacred-test/upsell-3': typeof SacredTestUpsell3Route
+  '/sacred-test/vip-blessing': typeof SacredTestVipBlessingRoute
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
@@ -506,6 +534,10 @@ export interface FileRoutesByTo {
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
   '/sacred-test/terms': typeof SacredTestTermsRoute
+  '/sacred-test/upsell': typeof SacredTestUpsellRoute
+  '/sacred-test/upsell-2': typeof SacredTestUpsell2Route
+  '/sacred-test/upsell-3': typeof SacredTestUpsell3Route
+  '/sacred-test/vip-blessing': typeof SacredTestVipBlessingRoute
   '/checkout-2': typeof Checkout2IndexRoute
   '/checkout-3': typeof Checkout3IndexRoute
   '/checkout': typeof CheckoutIndexRoute
@@ -573,6 +605,10 @@ export interface FileRoutesById {
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
   '/sacred-test/terms': typeof SacredTestTermsRoute
+  '/sacred-test/upsell': typeof SacredTestUpsellRoute
+  '/sacred-test/upsell-2': typeof SacredTestUpsell2Route
+  '/sacred-test/upsell-3': typeof SacredTestUpsell3Route
+  '/sacred-test/vip-blessing': typeof SacredTestVipBlessingRoute
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
@@ -641,6 +677,10 @@ export interface FileRouteTypes {
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
     | '/sacred-test/terms'
+    | '/sacred-test/upsell'
+    | '/sacred-test/upsell-2'
+    | '/sacred-test/upsell-3'
+    | '/sacred-test/vip-blessing'
     | '/checkout-2/'
     | '/checkout-3/'
     | '/checkout/'
@@ -707,6 +747,10 @@ export interface FileRouteTypes {
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
     | '/sacred-test/terms'
+    | '/sacred-test/upsell'
+    | '/sacred-test/upsell-2'
+    | '/sacred-test/upsell-3'
+    | '/sacred-test/vip-blessing'
     | '/checkout-2'
     | '/checkout-3'
     | '/checkout'
@@ -773,6 +817,10 @@ export interface FileRouteTypes {
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
     | '/sacred-test/terms'
+    | '/sacred-test/upsell'
+    | '/sacred-test/upsell-2'
+    | '/sacred-test/upsell-3'
+    | '/sacred-test/vip-blessing'
     | '/checkout-2/'
     | '/checkout-3/'
     | '/checkout/'
@@ -840,6 +888,10 @@ export interface RootRouteChildren {
   SacredTestPrivacyRoute: typeof SacredTestPrivacyRoute
   SacredTestSeedRoute: typeof SacredTestSeedRoute
   SacredTestTermsRoute: typeof SacredTestTermsRoute
+  SacredTestUpsellRoute: typeof SacredTestUpsellRoute
+  SacredTestUpsell2Route: typeof SacredTestUpsell2Route
+  SacredTestUpsell3Route: typeof SacredTestUpsell3Route
+  SacredTestVipBlessingRoute: typeof SacredTestVipBlessingRoute
   Checkout2IndexRoute: typeof Checkout2IndexRoute
   Checkout3IndexRoute: typeof Checkout3IndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
@@ -1195,6 +1247,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SacredTestTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sacred-test/upsell': {
+      id: '/sacred-test/upsell'
+      path: '/sacred-test/upsell'
+      fullPath: '/sacred-test/upsell'
+      preLoaderRoute: typeof SacredTestUpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/upsell-2': {
+      id: '/sacred-test/upsell-2'
+      path: '/sacred-test/upsell-2'
+      fullPath: '/sacred-test/upsell-2'
+      preLoaderRoute: typeof SacredTestUpsell2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/upsell-3': {
+      id: '/sacred-test/upsell-3'
+      path: '/sacred-test/upsell-3'
+      fullPath: '/sacred-test/upsell-3'
+      preLoaderRoute: typeof SacredTestUpsell3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/vip-blessing': {
+      id: '/sacred-test/vip-blessing'
+      path: '/sacred-test/vip-blessing'
+      fullPath: '/sacred-test/vip-blessing'
+      preLoaderRoute: typeof SacredTestVipBlessingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/resend-tracking': {
       id: '/api/admin/resend-tracking'
       path: '/api/admin/resend-tracking'
@@ -1360,6 +1440,10 @@ const rootRouteChildren: RootRouteChildren = {
   SacredTestPrivacyRoute: SacredTestPrivacyRoute,
   SacredTestSeedRoute: SacredTestSeedRoute,
   SacredTestTermsRoute: SacredTestTermsRoute,
+  SacredTestUpsellRoute: SacredTestUpsellRoute,
+  SacredTestUpsell2Route: SacredTestUpsell2Route,
+  SacredTestUpsell3Route: SacredTestUpsell3Route,
+  SacredTestVipBlessingRoute: SacredTestVipBlessingRoute,
   Checkout2IndexRoute: Checkout2IndexRoute,
   Checkout3IndexRoute: Checkout3IndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,

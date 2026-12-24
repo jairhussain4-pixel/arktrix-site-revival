@@ -8,6 +8,10 @@ const pages = [
   "public/sacred-test/members/index.html",
   "public/sacred-test/privacy/index.html",
   "public/sacred-test/terms/index.html",
+  "public/sacred-test/upsell/index.html",
+  "public/sacred-test/upsell-2/index.html",
+  "public/sacred-test/upsell-3/index.html",
+  "public/sacred-test/vip-blessing/index.html",
 ] as const;
 
 describe("Time To Flourish (/sacred-test) isolation", () => {
