@@ -4,7 +4,7 @@ import { cleanSacredName, possessiveName } from "./sacred-test-script-pdf";
 
 export const SACRED_TEST_EMAIL_TAG = "sacred-test-delivery";
 export const SACRED_TEST_SENDER = {
-  name: "Time to Flourish",
+  name: "Time to Prosperity",
   // Same Brevo-verified sender as every other offer in this project.
   email: "jairhussain4@gmail.com",
 } as const;
@@ -112,7 +112,7 @@ export function sacredTestDelivery(planId: string, rawFirstName: string | null |
 
   const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f6f1e7;font-family:Georgia,serif;color:#2b2112">
 <div style="max-width:580px;margin:0 auto;padding:32px 24px;background:#fffaf0;border:1px solid #e6d3a3">
-<p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8a6a1f">Time to Flourish &middot; The Sacred Test</p>
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8a6a1f">Time to Prosperity &middot; The Sacred Test</p>
 <h1 style="color:#7a5612;font-size:26px;margin:0 0 16px">${scriptLabel} &amp; Sacred Guides Are Ready</h1>
 <p style="font-size:16px;line-height:1.6">${hi}</p>
 <p style="font-size:15px;line-height:1.6">Thank you for planting your <strong>${esc(guide.seedName)}</strong> in faith. Everything prepared for you is unlocked below.</p>
@@ -154,7 +154,7 @@ export function sacredTestDelivery(planId: string, rawFirstName: string | null |
 </div>
 
 <p style="font-size:13px;color:#6b5a3a">Questions? Reply to this email or write to <a href="mailto:support@timetoprosperity.com" style="color:#8a6a1f">support@timetoprosperity.com</a>.</p>
-<p style="font-size:12px;color:#9a8a6a">Time to Flourish &middot; The Sacred Test &middot; timetoprosperity.com</p>
+<p style="font-size:12px;color:#9a8a6a">Time to Prosperity &middot; The Sacred Test &middot; timetoprosperity.com</p>
 </div></body></html>`;
 
   const subject = cleanName

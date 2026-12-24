@@ -300,7 +300,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           if (skipEmail || !email || !brevoKey) return;
           const sender = sacred ? SACRED_TEST_SENDER : { name: "Time to Prosperity", email: "jairhussain4@gmail.com" };
           const replyTo = sacred
-            ? { email: "support@timetoprosperity.com", name: "Time to Flourish Support" }
+            ? { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" }
             : { email: "support@timetoprosperity.com", name: "Time to Prosperity Support" };
           const recipientName = sacred ? (sacred.cleanName || name || undefined) : (name || undefined);
           const bodyPayload: Record<string, unknown> = {

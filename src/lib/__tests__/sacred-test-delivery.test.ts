@@ -50,7 +50,7 @@ const SACRED_PLANS = [
   { planId: "plan_34CtENTU0Yk0j", productId: "prod_gYsumo5EfAgHZ", seed: "100" as const, price: 100, name: "Hannah" },
 ];
 
-describe("The Sacred Test / Time to Flourish Whop delivery", () => {
+describe("The Sacred Test / Time to Prosperity Whop delivery", () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
@@ -102,6 +102,7 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
 
       const body = JSON.parse(String(init.body)) as {
         sender: { email: string; name: string };
+        replyTo: { email: string; name: string };
         to: { email: string; name?: string }[];
         subject: string;
         htmlContent: string;
@@ -110,9 +111,14 @@ describe("The Sacred Test / Time to Flourish Whop delivery", () => {
       };
 
       expect(body.sender.email).toBe("jairhussain4@gmail.com");
+      expect(body.sender.name).toBe("Time to Prosperity");
+      expect(body.replyTo).toEqual({ email: "support@timetoprosperity.com", name: "Time to Prosperity Support" });
       expect(body.to[0]?.email).toBe(`${name.toLowerCase()}@example.test`);
       expect(body.tags).toEqual(["sacred-test-delivery"]);
       expect(body.subject).toContain(name);
+      expect(body.htmlContent).toContain("Time to Prosperity &middot; The Sacred Test");
+      expect(body.htmlContent).toContain("Time to Prosperity &middot; The Sacred Test &middot; timetoprosperity.com");
+      expect(body.htmlContent).not.toContain("Time to Flourish");
 
       // Required links: blueprint, exact purchased seed guide only, 3 bonuses, script download URL, and personalized members link
       expect(body.htmlContent).toContain(SACRED_BLUEPRINT_URL);
