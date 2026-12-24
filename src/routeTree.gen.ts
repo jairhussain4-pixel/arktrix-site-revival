@@ -64,12 +64,14 @@ import { Route as ApiPublicMemberSyncRouteImport } from './routes/api/public/mem
 import { Route as ApiPublicMembersCounselRouteImport } from './routes/api/public/members-counsel'
 import { Route as ApiPublicMetaCapiRouteImport } from './routes/api/public/meta-capi'
 import { Route as ApiPublicSacredTestLeadRouteImport } from './routes/api/public/sacred-test-lead'
+import { Route as ApiPublicSacredTestScriptRouteImport } from './routes/api/public/sacred-test-script'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicSupportChatRouteImport } from './routes/api/public/support-chat'
 import { Route as ApiPublicSupportThreadRouteImport } from './routes/api/public/support-thread'
 import { Route as ApiPublicWhopWebhookRouteImport } from './routes/api/public/whop-webhook'
 import { Route as EsCheckoutIndexRouteImport } from './routes/es.checkout.index'
 import { Route as EsCheckoutTierRouteImport } from './routes/es.checkout.$tier'
+import { Route as SacredTestCheckoutSeedRouteImport } from './routes/sacred-test.checkout.$seed'
 import { Route as ApiPublicJobsAbandonRecoveryRouteImport } from './routes/api/public/jobs/abandon-recovery'
 
 const IndexRoute = IndexRouteImport.update({
@@ -347,6 +349,12 @@ const ApiPublicSacredTestLeadRoute = ApiPublicSacredTestLeadRouteImport.update({
   path: '/api/public/sacred-test-lead',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSacredTestScriptRoute =
+  ApiPublicSacredTestScriptRouteImport.update({
+    id: '/api/public/sacred-test-script',
+    path: '/api/public/sacred-test-script',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe-webhook',
   path: '/api/public/stripe-webhook',
@@ -375,6 +383,11 @@ const EsCheckoutIndexRoute = EsCheckoutIndexRouteImport.update({
 const EsCheckoutTierRoute = EsCheckoutTierRouteImport.update({
   id: '/es/checkout/$tier',
   path: '/es/checkout/$tier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestCheckoutSeedRoute = SacredTestCheckoutSeedRouteImport.update({
+  id: '/sacred-test/checkout/$seed',
+  path: '/sacred-test/checkout/$seed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicJobsAbandonRecoveryRoute =
@@ -440,11 +453,13 @@ export interface FileRoutesByFullPath {
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/sacred-test-lead': typeof ApiPublicSacredTestLeadRoute
+  '/api/public/sacred-test-script': typeof ApiPublicSacredTestScriptRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
   '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/sacred-test/checkout/$seed': typeof SacredTestCheckoutSeedRoute
   '/es/checkout/': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
@@ -504,11 +519,13 @@ export interface FileRoutesByTo {
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/sacred-test-lead': typeof ApiPublicSacredTestLeadRoute
+  '/api/public/sacred-test-script': typeof ApiPublicSacredTestScriptRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
   '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/sacred-test/checkout/$seed': typeof SacredTestCheckoutSeedRoute
   '/es/checkout': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
@@ -569,11 +586,13 @@ export interface FileRoutesById {
   '/api/public/members-counsel': typeof ApiPublicMembersCounselRoute
   '/api/public/meta-capi': typeof ApiPublicMetaCapiRoute
   '/api/public/sacred-test-lead': typeof ApiPublicSacredTestLeadRoute
+  '/api/public/sacred-test-script': typeof ApiPublicSacredTestScriptRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/support-chat': typeof ApiPublicSupportChatRoute
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
   '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/sacred-test/checkout/$seed': typeof SacredTestCheckoutSeedRoute
   '/es/checkout/': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
 }
@@ -635,11 +654,13 @@ export interface FileRouteTypes {
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/sacred-test-lead'
+    | '/api/public/sacred-test-script'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
     | '/es/checkout/$tier'
+    | '/sacred-test/checkout/$seed'
     | '/es/checkout/'
     | '/api/public/jobs/abandon-recovery'
   fileRoutesByTo: FileRoutesByTo
@@ -699,11 +720,13 @@ export interface FileRouteTypes {
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/sacred-test-lead'
+    | '/api/public/sacred-test-script'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
     | '/es/checkout/$tier'
+    | '/sacred-test/checkout/$seed'
     | '/es/checkout'
     | '/api/public/jobs/abandon-recovery'
   id:
@@ -763,11 +786,13 @@ export interface FileRouteTypes {
     | '/api/public/members-counsel'
     | '/api/public/meta-capi'
     | '/api/public/sacred-test-lead'
+    | '/api/public/sacred-test-script'
     | '/api/public/stripe-webhook'
     | '/api/public/support-chat'
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
     | '/es/checkout/$tier'
+    | '/sacred-test/checkout/$seed'
     | '/es/checkout/'
     | '/api/public/jobs/abandon-recovery'
   fileRoutesById: FileRoutesById
@@ -828,11 +853,13 @@ export interface RootRouteChildren {
   ApiPublicMembersCounselRoute: typeof ApiPublicMembersCounselRoute
   ApiPublicMetaCapiRoute: typeof ApiPublicMetaCapiRoute
   ApiPublicSacredTestLeadRoute: typeof ApiPublicSacredTestLeadRoute
+  ApiPublicSacredTestScriptRoute: typeof ApiPublicSacredTestScriptRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicSupportChatRoute: typeof ApiPublicSupportChatRoute
   ApiPublicSupportThreadRoute: typeof ApiPublicSupportThreadRoute
   ApiPublicWhopWebhookRoute: typeof ApiPublicWhopWebhookRoute
   EsCheckoutTierRoute: typeof EsCheckoutTierRoute
+  SacredTestCheckoutSeedRoute: typeof SacredTestCheckoutSeedRoute
   EsCheckoutIndexRoute: typeof EsCheckoutIndexRoute
   ApiPublicJobsAbandonRecoveryRoute: typeof ApiPublicJobsAbandonRecoveryRoute
 }
@@ -1224,6 +1251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSacredTestLeadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sacred-test-script': {
+      id: '/api/public/sacred-test-script'
+      path: '/api/public/sacred-test-script'
+      fullPath: '/api/public/sacred-test-script'
+      preLoaderRoute: typeof ApiPublicSacredTestScriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/stripe-webhook': {
       id: '/api/public/stripe-webhook'
       path: '/api/public/stripe-webhook'
@@ -1264,6 +1298,13 @@ declare module '@tanstack/react-router' {
       path: '/es/checkout/$tier'
       fullPath: '/es/checkout/$tier'
       preLoaderRoute: typeof EsCheckoutTierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/checkout/$seed': {
+      id: '/sacred-test/checkout/$seed'
+      path: '/sacred-test/checkout/$seed'
+      fullPath: '/sacred-test/checkout/$seed'
+      preLoaderRoute: typeof SacredTestCheckoutSeedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/jobs/abandon-recovery': {
@@ -1332,11 +1373,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMembersCounselRoute: ApiPublicMembersCounselRoute,
   ApiPublicMetaCapiRoute: ApiPublicMetaCapiRoute,
   ApiPublicSacredTestLeadRoute: ApiPublicSacredTestLeadRoute,
+  ApiPublicSacredTestScriptRoute: ApiPublicSacredTestScriptRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicSupportChatRoute: ApiPublicSupportChatRoute,
   ApiPublicSupportThreadRoute: ApiPublicSupportThreadRoute,
   ApiPublicWhopWebhookRoute: ApiPublicWhopWebhookRoute,
   EsCheckoutTierRoute: EsCheckoutTierRoute,
+  SacredTestCheckoutSeedRoute: SacredTestCheckoutSeedRoute,
   EsCheckoutIndexRoute: EsCheckoutIndexRoute,
   ApiPublicJobsAbandonRecoveryRoute: ApiPublicJobsAbandonRecoveryRoute,
 }

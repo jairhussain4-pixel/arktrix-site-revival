@@ -256,7 +256,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
             sacredFirstName = cleanSacredName(accountName);
           }
         }
-        const sacred = sacredPlanId ? await sacredTestDelivery(sacredPlanId, sacredFirstName) : null;
+        const sacred = sacredPlanId ? sacredTestDelivery(sacredPlanId, sacredFirstName) : null;
 
         const url = SITE_URL + ebook.file;
         const vipEmail = !sacred && ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL) : null;
@@ -284,7 +284,6 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
             htmlContent,
             tags: [sacred ? SACRED_TEST_EMAIL_TAG : es ? ES_EMAIL_TAG : pt ? OFFER3_EMAIL_TAG : vipEmail ? "vip-blessing-delivery" : ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
           };
-          if (sacred?.attachment) bodyPayload["attachment"] = [sacred.attachment];
           const res = await fetch("https://api.brevo.com/v3/smtp/email", {
             method: "POST",
             headers: { "Content-Type": "application/json", "api-key": brevoKey, "Idempotency-Key": p.id },

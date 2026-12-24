@@ -244,7 +244,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     d.ritual.forEach(function(r){ h += '<li><b>' + esc(r[0]) + '</b> — ' + r[1] + '</li>'; });
     h += '</ol><p><b>Every morning · 7 minutes · 7 days in a row · Read out loud, in your name</b></p>';
     document.getElementById("scriptBody").innerHTML = h;
-    var pdf = name ? "/sacred-test/members/script/Divine-Manifestation-Script-" + name.replace(/[^A-Za-z0-9]+/g,"-") + ".pdf" : "/sacred-test/members/script/Divine-Manifestation-Script-neutral-no-name.pdf";
+    var pdf = name ? "/api/public/sacred-test-script?first_name=" + encodeURIComponent(name) : "/sacred-test/members/script/Divine-Manifestation-Script-neutral-no-name.pdf";
     ["scriptPdfBtn","scriptPdfBtn2"].forEach(function(id){ var a = document.getElementById(id); a.href = pdf; a.setAttribute("download", ""); a.dataset.pdf = pdf; });
     // If a PDF generated for this exact name is not on the server, fall back to the printable view.
     fetch(pdf, {method:"HEAD"}).then(function(r){

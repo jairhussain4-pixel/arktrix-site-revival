@@ -1,12 +1,23 @@
 import { SACRED_TEST_PLANS } from "./whop";
 import { SITE_URL } from "./stripe-delivery";
-import { cleanSacredName, generateSacredScriptPdf, possessiveName } from "./sacred-test-script-pdf";
+import { cleanSacredName, possessiveName } from "./sacred-test-script-pdf";
 
 export const SACRED_TEST_EMAIL_TAG = "sacred-test-delivery";
 export const SACRED_TEST_SENDER = {
   name: "Time to Flourish",
-  email: "support@timetoprosperity.com",
+  // Same Brevo-verified sender as every other offer in this project.
+  email: "jairhussain4@gmail.com",
 } as const;
+
+export const SACRED_NEUTRAL_SCRIPT_URL =
+  `${SITE_URL}/sacred-test/members/script/Divine-Manifestation-Script-neutral-no-name.pdf`;
+
+/** Link to the buyer's Script PDF, built on demand so the payment webhook never generates files. */
+export function sacredScriptPdfUrl(cleanName: string): string {
+  return cleanName
+    ? `${SITE_URL}/api/public/sacred-test-script?first_name=${encodeURIComponent(cleanName)}`
+    : SACRED_NEUTRAL_SCRIPT_URL;
+}
 
 export const SACRED_BLUEPRINT_URL =
   `${SITE_URL}/sacred-test/members/files/05-Faith-and-Abundance-Blueprint-ALL-SEEDS-Complete-Treasury-of-200-Sacred-Prayers-EN.pdf`;
@@ -52,11 +63,6 @@ export const SACRED_SEED_GUIDES: Readonly<Record<"27" | "47" | "77" | "100", { s
   },
 };
 
-export interface SacredBrevoAttachment {
-  name: string;
-  content: string;
-}
-
 export interface SacredDeliveryPayload {
   planId: string;
   seed: "27" | "47" | "77" | "100";
@@ -66,7 +72,7 @@ export interface SacredDeliveryPayload {
   membersUrl: string;
   guideUrl: string;
   cleanName: string;
-  attachment: SacredBrevoAttachment | null;
+  scriptPdfUrl: string;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -82,69 +88,19 @@ export function sacredMembersUrl(seed: "27" | "47" | "77" | "100", cleanName: st
   return `${SITE_URL}/sacred-test/members/?${q.toString()}`;
 }
 
-export function uint8ToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
-}
-
-async function loadNeutralScriptPdfBytes(): Promise<Uint8Array | null> {
-  try {
-    const { readFile } = await import("node:fs/promises");
-    const buf = await readFile("public/sacred-test/members/script/Divine-Manifestation-Script-neutral-no-name.pdf");
-    return new Uint8Array(buf);
-  } catch {
-    // Edge runtime (Cloudflare Workers) has no local filesystem; fetch from public assets URL below.
-  }
-  try {
-    const res = await fetch(`${SITE_URL}/sacred-test/members/script/Divine-Manifestation-Script-neutral-no-name.pdf`);
-    if (res.ok && (res.headers.get("content-type") ?? "").toLowerCase().includes("pdf")) {
-      return new Uint8Array(await res.arrayBuffer());
-    }
-  } catch {
-    // Ignore and fall back to JS generator below.
-  }
-  return null;
-}
-
-export async function buildSacredScriptAttachment(cleanName: string): Promise<SacredBrevoAttachment | null> {
-  try {
-    if (cleanName) {
-      const pdfBytes = await generateSacredScriptPdf(cleanName);
-      return {
-        name: `${possessiveName(cleanName)} Divine Manifestation Script.pdf`,
-        content: uint8ToBase64(pdfBytes),
-      };
-    }
-    const neutralBytes = (await loadNeutralScriptPdfBytes()) ?? (await generateSacredScriptPdf(""));
-    return {
-      name: "Divine-Manifestation-Script-neutral-no-name.pdf",
-      content: uint8ToBase64(neutralBytes),
-    };
-  } catch (err) {
-    console.error("Sacred script PDF attachment skipped; sending email with app link only", err);
-    return null;
-  }
-}
-
-export async function sacredTestDelivery(planId: string, rawFirstName: string | null | undefined): Promise<SacredDeliveryPayload | null> {
+export function sacredTestDelivery(planId: string, rawFirstName: string | null | undefined): SacredDeliveryPayload | null {
   const plan = SACRED_TEST_PLANS[planId];
   if (!plan) return null;
   const guide = SACRED_SEED_GUIDES[plan.seed];
   const cleanName = cleanSacredName(rawFirstName);
   const membersUrl = sacredMembersUrl(plan.seed, cleanName);
-  const attachment = await buildSacredScriptAttachment(cleanName);
+  const scriptPdfUrl = sacredScriptPdfUrl(cleanName);
 
   const hi = cleanName ? `Dear ${esc(cleanName)},` : "Dear friend,";
   const scriptLabel = cleanName
     ? `${esc(possessiveName(cleanName))} Divine Manifestation Script`
     : "Your Divine Manifestation Script";
-  const scriptNote = attachment
-    ? "Your personalized <strong>Divine Manifestation Script</strong> PDF is attached directly to this email — and is also ready to read or print anytime inside your Members Area under <strong>My Script</strong>."
-    : "Your personalized <strong>Divine Manifestation Script</strong> is ready to read and print anytime inside your Members Area under the <strong>My Script</strong> tab.";
+  const scriptNote = "Download your <strong>Divine Manifestation Script</strong> as a PDF with the button below. It is also ready to read or print anytime inside your Members Area under the <strong>My Script</strong> tab.";
 
   const bonusRows = SACRED_BONUSES.map(
     (b) => `<tr><td style="padding:12px 0;border-bottom:1px solid #e6d3a3">
@@ -166,6 +122,7 @@ export async function sacredTestDelivery(planId: string, rawFirstName: string | 
 <p style="margin:0 0 6px;font-size:12px;font-weight:bold;letter-spacing:1.2px;color:#8a6a1f">1. PERSONALIZED SCRIPT</p>
 <p style="margin:0 0 10px;font-size:17px;font-weight:bold;color:#2b2112">${scriptLabel}</p>
 <p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#4a3510">${scriptNote}</p>
+<a href="${esc(scriptPdfUrl)}" style="background:#b8902f;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold;font-size:14px;display:inline-block;margin:0 8px 8px 0">Download My Script (PDF) &rarr;</a>
 <a href="${esc(`${membersUrl}#script`)}" style="background:#141a2e;color:#f3d98b;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold;font-size:14px;display:inline-block">Open My Script in App &rarr;</a>
 </td></tr>
 </table>
@@ -213,6 +170,6 @@ export async function sacredTestDelivery(planId: string, rawFirstName: string | 
     membersUrl,
     guideUrl: guide.url,
     cleanName,
-    attachment,
+    scriptPdfUrl,
   };
 }

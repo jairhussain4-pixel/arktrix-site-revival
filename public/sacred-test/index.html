@@ -776,7 +776,7 @@ const unlocked = [];
 
 
 
-const seedLinks = {"27":"https://whop.com/checkout/ch_kBsvCD9v1MPmEof","47":"https://whop.com/checkout/ch_PDLKCPsYE5GC4sQ","77":"https://whop.com/checkout/ch_XDFPBBsOfUIo9Cf","100":"https://whop.com/checkout/ch_TYetLnsy2FMqlhe"};
+const seedLinks = {"27":"/sacred-test/checkout/27","47":"/sacred-test/checkout/47","77":"/sacred-test/checkout/77","100":"/sacred-test/checkout/100"};
 
 const winners = [];
 
@@ -1279,7 +1279,7 @@ function wireSeeds(){
     btn.onclick = ()=>{
       const amt = btn.getAttribute('data-amt');
       const link = seedLinks[amt];
-      if(link && link !== "#"){ window.location.href = link; }
+      if(link && link !== "#"){ window.location.href = window.__sacredTrackedUrl ? window.__sacredTrackedUrl(link) : link; }
       else { alert("Checkout link for $"+amt+" not set yet (edit seedLinks in the code)."); }
     };
   });
@@ -1400,7 +1400,7 @@ function buildOffer(){
     btn.onclick = ()=>{
       const amt = btn.getAttribute('data-amt');
       const link = seedLinks[amt];
-      if(link && link !== "#"){ window.location.href = link; }
+      if(link && link !== "#"){ window.location.href = window.__sacredTrackedUrl ? window.__sacredTrackedUrl(link) : link; }
       else { alert("Checkout link for $"+amt+" not set yet (edit seedLinks in the code)."); }
     };
   });
