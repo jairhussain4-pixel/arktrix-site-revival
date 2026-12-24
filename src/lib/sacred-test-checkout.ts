@@ -10,10 +10,10 @@ export type SacredSeed = "27" | "47" | "77" | "100";
  * are only the safety net when a tracked checkout cannot be created.
  */
 export const SACRED_FALLBACK_CHECKOUTS: Readonly<Record<SacredSeed, string>> = {
-  "27": "https://whop.com/checkout/ch_kBsvCD9v1MPmEof",
-  "47": "https://whop.com/checkout/ch_PDLKCPsYE5GC4sQ",
-  "77": "https://whop.com/checkout/ch_XDFPBBsOfUIo9Cf",
-  "100": "https://whop.com/checkout/ch_TYetLnsy2FMqlhe",
+  "27": "https://whop.com/checkout/ch_7qyIiX725jz8vOo/",
+  "47": "https://whop.com/checkout/ch_19gNopZ94yKYVNR/",
+  "77": "https://whop.com/checkout/ch_qjzP0Z9YDjAucdj/",
+  "100": "https://whop.com/checkout/ch_xBFtN0DWPAubj1S/",
 };
 
 export function isSacredSeed(value: string): value is SacredSeed {

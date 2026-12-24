@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SACRED_FALLBACK_CHECKOUTS } from "@/lib/sacred-test-checkout";
 import { sacredHtmlResponse } from "@/lib/sacred-test-page";
 
 const pages = [
@@ -82,19 +83,24 @@ describe("Time To Flourish (/sacred-test) isolation", () => {
     }
   });
 
-  it("wires the 4 new Whop ch_ checkout URLs, preserves flourish_name, email/first_name prefill, and rewrites internal links under /sacred-test/", () => {
+  it("wires the 4 seed checkouts, preserves flourish_name, email/first_name prefill, and rewrites internal links under /sacred-test/", () => {
     const seedHtml = readFileSync("public/sacred-test/seed/index.html", "utf8");
     const quizHtml = readFileSync("public/sacred-test/index.html", "utf8");
-    for (const url of [
-      "https://whop.com/checkout/ch_kBsvCD9v1MPmEof",
-      "https://whop.com/checkout/ch_PDLKCPsYE5GC4sQ",
-      "https://whop.com/checkout/ch_XDFPBBsOfUIo9Cf",
-      "https://whop.com/checkout/ch_TYetLnsy2FMqlhe",
-    ]) {
-      expect(seedHtml).toContain(url);
-      expect(quizHtml).toContain(url);
+    expect(SACRED_FALLBACK_CHECKOUTS).toEqual({
+      "27": "https://whop.com/checkout/ch_7qyIiX725jz8vOo/",
+      "47": "https://whop.com/checkout/ch_19gNopZ94yKYVNR/",
+      "77": "https://whop.com/checkout/ch_qjzP0Z9YDjAucdj/",
+      "100": "https://whop.com/checkout/ch_xBFtN0DWPAubj1S/",
+    });
+    for (const seed of ["27", "47", "77", "100"] as const) {
+      expect(seedHtml).toContain(`/sacred-test/checkout/${seed}`);
+      expect(quizHtml).toContain(`/sacred-test/checkout/${seed}`);
     }
     for (const oldId of [
+      "ch_kBsvCD9v1MPmEof",
+      "ch_PDLKCPsYE5GC4sQ",
+      "ch_XDFPBBsOfUIo9Cf",
+      "ch_TYetLnsy2FMqlhe",
       "ch_OYupPacERLv7vAt",
       "ch_GxwcBmSZkiThaJm",
       "ch_Jhpm7jMxHQF9Qfl",
