@@ -51,6 +51,11 @@ import { Route as EsTermsRouteImport } from './routes/es.terms'
 import { Route as EsUpsellRouteImport } from './routes/es.upsell'
 import { Route as EsUpsell2RouteImport } from './routes/es.upsell-2'
 import { Route as EsUpsell3RouteImport } from './routes/es.upsell-3'
+import { Route as SacredTestIndexRouteImport } from './routes/sacred-test.index'
+import { Route as SacredTestMembersRouteImport } from './routes/sacred-test.members'
+import { Route as SacredTestPrivacyRouteImport } from './routes/sacred-test.privacy'
+import { Route as SacredTestSeedRouteImport } from './routes/sacred-test.seed'
+import { Route as SacredTestTermsRouteImport } from './routes/sacred-test.terms'
 import { Route as ApiAdminResendTrackingRouteImport } from './routes/api/admin/resend-tracking'
 import { Route as ApiPublicCheckoutLeadRouteImport } from './routes/api/public/checkout-lead'
 import { Route as ApiPublicHumanSupportRouteImport } from './routes/api/public/human-support'
@@ -276,6 +281,31 @@ const EsUpsell3Route = EsUpsell3RouteImport.update({
   path: '/es/upsell-3',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SacredTestIndexRoute = SacredTestIndexRouteImport.update({
+  id: '/sacred-test/',
+  path: '/sacred-test/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestMembersRoute = SacredTestMembersRouteImport.update({
+  id: '/sacred-test/members',
+  path: '/sacred-test/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestPrivacyRoute = SacredTestPrivacyRouteImport.update({
+  id: '/sacred-test/privacy',
+  path: '/sacred-test/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestSeedRoute = SacredTestSeedRouteImport.update({
+  id: '/sacred-test/seed',
+  path: '/sacred-test/seed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SacredTestTermsRoute = SacredTestTermsRouteImport.update({
+  id: '/sacred-test/terms',
+  path: '/sacred-test/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminResendTrackingRoute = ApiAdminResendTrackingRouteImport.update({
   id: '/api/admin/resend-tracking',
   path: '/api/admin/resend-tracking',
@@ -387,10 +417,15 @@ export interface FileRoutesByFullPath {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/sacred-test/members': typeof SacredTestMembersRoute
+  '/sacred-test/privacy': typeof SacredTestPrivacyRoute
+  '/sacred-test/seed': typeof SacredTestSeedRoute
+  '/sacred-test/terms': typeof SacredTestTermsRoute
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/es/': typeof EsIndexRoute
+  '/sacred-test/': typeof SacredTestIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
@@ -445,10 +480,15 @@ export interface FileRoutesByTo {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/sacred-test/members': typeof SacredTestMembersRoute
+  '/sacred-test/privacy': typeof SacredTestPrivacyRoute
+  '/sacred-test/seed': typeof SacredTestSeedRoute
+  '/sacred-test/terms': typeof SacredTestTermsRoute
   '/checkout-2': typeof Checkout2IndexRoute
   '/checkout-3': typeof Checkout3IndexRoute
   '/checkout': typeof CheckoutIndexRoute
   '/es': typeof EsIndexRoute
+  '/sacred-test': typeof SacredTestIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
@@ -504,10 +544,15 @@ export interface FileRoutesById {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/sacred-test/members': typeof SacredTestMembersRoute
+  '/sacred-test/privacy': typeof SacredTestPrivacyRoute
+  '/sacred-test/seed': typeof SacredTestSeedRoute
+  '/sacred-test/terms': typeof SacredTestTermsRoute
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/es/': typeof EsIndexRoute
+  '/sacred-test/': typeof SacredTestIndexRoute
   '/api/admin/resend-tracking': typeof ApiAdminResendTrackingRoute
   '/api/public/checkout-lead': typeof ApiPublicCheckoutLeadRoute
   '/api/public/human-support': typeof ApiPublicHumanSupportRoute
@@ -564,10 +609,15 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/sacred-test/members'
+    | '/sacred-test/privacy'
+    | '/sacred-test/seed'
+    | '/sacred-test/terms'
     | '/checkout-2/'
     | '/checkout-3/'
     | '/checkout/'
     | '/es/'
+    | '/sacred-test/'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
@@ -622,10 +672,15 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/sacred-test/members'
+    | '/sacred-test/privacy'
+    | '/sacred-test/seed'
+    | '/sacred-test/terms'
     | '/checkout-2'
     | '/checkout-3'
     | '/checkout'
     | '/es'
+    | '/sacred-test'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
@@ -680,10 +735,15 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/sacred-test/members'
+    | '/sacred-test/privacy'
+    | '/sacred-test/seed'
+    | '/sacred-test/terms'
     | '/checkout-2/'
     | '/checkout-3/'
     | '/checkout/'
     | '/es/'
+    | '/sacred-test/'
     | '/api/admin/resend-tracking'
     | '/api/public/checkout-lead'
     | '/api/public/human-support'
@@ -739,10 +799,15 @@ export interface RootRouteChildren {
   EsUpsellRoute: typeof EsUpsellRoute
   EsUpsell2Route: typeof EsUpsell2Route
   EsUpsell3Route: typeof EsUpsell3Route
+  SacredTestMembersRoute: typeof SacredTestMembersRoute
+  SacredTestPrivacyRoute: typeof SacredTestPrivacyRoute
+  SacredTestSeedRoute: typeof SacredTestSeedRoute
+  SacredTestTermsRoute: typeof SacredTestTermsRoute
   Checkout2IndexRoute: typeof Checkout2IndexRoute
   Checkout3IndexRoute: typeof Checkout3IndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
   EsIndexRoute: typeof EsIndexRoute
+  SacredTestIndexRoute: typeof SacredTestIndexRoute
   ApiAdminResendTrackingRoute: typeof ApiAdminResendTrackingRoute
   ApiPublicCheckoutLeadRoute: typeof ApiPublicCheckoutLeadRoute
   ApiPublicHumanSupportRoute: typeof ApiPublicHumanSupportRoute
@@ -1055,6 +1120,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsUpsell3RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sacred-test/': {
+      id: '/sacred-test/'
+      path: '/sacred-test'
+      fullPath: '/sacred-test/'
+      preLoaderRoute: typeof SacredTestIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/members': {
+      id: '/sacred-test/members'
+      path: '/sacred-test/members'
+      fullPath: '/sacred-test/members'
+      preLoaderRoute: typeof SacredTestMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/privacy': {
+      id: '/sacred-test/privacy'
+      path: '/sacred-test/privacy'
+      fullPath: '/sacred-test/privacy'
+      preLoaderRoute: typeof SacredTestPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/seed': {
+      id: '/sacred-test/seed'
+      path: '/sacred-test/seed'
+      fullPath: '/sacred-test/seed'
+      preLoaderRoute: typeof SacredTestSeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacred-test/terms': {
+      id: '/sacred-test/terms'
+      path: '/sacred-test/terms'
+      fullPath: '/sacred-test/terms'
+      preLoaderRoute: typeof SacredTestTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/resend-tracking': {
       id: '/api/admin/resend-tracking'
       path: '/api/admin/resend-tracking'
@@ -1195,10 +1295,15 @@ const rootRouteChildren: RootRouteChildren = {
   EsUpsellRoute: EsUpsellRoute,
   EsUpsell2Route: EsUpsell2Route,
   EsUpsell3Route: EsUpsell3Route,
+  SacredTestMembersRoute: SacredTestMembersRoute,
+  SacredTestPrivacyRoute: SacredTestPrivacyRoute,
+  SacredTestSeedRoute: SacredTestSeedRoute,
+  SacredTestTermsRoute: SacredTestTermsRoute,
   Checkout2IndexRoute: Checkout2IndexRoute,
   Checkout3IndexRoute: Checkout3IndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
   EsIndexRoute: EsIndexRoute,
+  SacredTestIndexRoute: SacredTestIndexRoute,
   ApiAdminResendTrackingRoute: ApiAdminResendTrackingRoute,
   ApiPublicCheckoutLeadRoute: ApiPublicCheckoutLeadRoute,
   ApiPublicHumanSupportRoute: ApiPublicHumanSupportRoute,
