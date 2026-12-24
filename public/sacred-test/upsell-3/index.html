@@ -126,6 +126,7 @@ v.addEventListener('timeupdate',function(){if(v.currentTime>=REVEAL_SECONDS)reve
 v.addEventListener('ended',revealLive);
 /* Salvaguarda invisível: se o vídeo não avançar, a oferta aparece pelo tempo de permanência */
 setTimeout(revealLive,(REVEAL_SECONDS+10)*1000);
-document.querySelectorAll('.up-yes').forEach(function(a){a.href=a.getAttribute('href')+location.search;a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:'holy_seals_47'})})});
+document.querySelectorAll('.up-yes, a.no').forEach(function(a){a.href=a.getAttribute('href')+location.search});
+document.querySelectorAll('.up-yes').forEach(function(a){a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:'holy_seals_47'})})});
 </script>
 </body></html>

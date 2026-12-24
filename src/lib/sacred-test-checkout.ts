@@ -42,10 +42,16 @@ export async function sacredCheckoutUrl(
   firstName: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<SacredCheckout> {
-  const fallback: SacredCheckout = { url: withCheckoutTracking(SACRED_FALLBACK_CHECKOUTS[seed], tracking), tracked: false };
+  const fallback: SacredCheckout = {
+    url: withCheckoutTracking(SACRED_FALLBACK_CHECKOUTS[seed], tracking),
+    tracked: false,
+  };
   const plan = sacredPlanForSeed(seed);
   const key = process.env["WHOP_API_KEY"];
-  if (!plan || !key) { console.error("Sacred Test checkout: plan or WHOP_API_KEY missing", { seed }); return fallback; }
+  if (!plan || !key) {
+    console.error("Sacred Test checkout: plan or WHOP_API_KEY missing", { seed });
+    return fallback;
+  }
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const r = await fetchImpl("https://api.whop.com/api/v1/checkout_configurations", {
@@ -53,8 +59,15 @@ export async function sacredCheckoutUrl(
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           variant_id: plan,
-          metadata: { ...tracking, ...identifiers, ...(firstName ? { first_name: firstName } : {}), seed, funnel: "sacred-test", site: "ttp" },
-          redirect_url: `${SITE}/sacred-test/members/?seed=${seed}`,
+          metadata: {
+            ...tracking,
+            ...identifiers,
+            ...(firstName ? { first_name: firstName } : {}),
+            seed,
+            funnel: "sacred-test",
+            site: "ttp",
+          },
+          redirect_url: `${SITE}/sacred-test/upsell?seed=${seed}`,
         }),
         signal: AbortSignal.timeout(4000),
       });
@@ -68,7 +81,9 @@ export async function sacredCheckoutUrl(
       }
       console.error("Sacred Test checkout failed", r.status, await r.text());
       if (r.status < 500) return fallback;
-    } catch (e) { console.error("Sacred Test checkout error", e); }
+    } catch (e) {
+      console.error("Sacred Test checkout error", e);
+    }
   }
   return fallback;
 }

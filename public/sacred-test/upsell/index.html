@@ -121,6 +121,7 @@ setTimeout(revealLive,(REVEAL_SECONDS+10)*1000);
 function track(a,n){a.addEventListener('click',function(){if(window.__metaTrack)window.__metaTrack('InitiateCheckout',{content_name:n})})}
 /* Mantém as UTMs até à Stripe */
 ['up-yes','down-yes','give'].forEach(function(id){var a=document.getElementById(id);a.href=a.getAttribute('href')+location.search});
+document.querySelectorAll('a.x').forEach(function(a){a.href=a.getAttribute('href')+location.search});
 track(document.getElementById('up-yes'),'upsell_97');track(document.getElementById('down-yes'),'downsell_47');
 /* Roleta: cai sempre nos 50% */
 var seg=['10%','25%','50%','15%','30%','5%','40%','20%'],cols=['#2b1a0b','#9a6a2c'],w=document.getElementById('wheel'),n=seg.length,a=360/n,h='';

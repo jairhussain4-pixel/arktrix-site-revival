@@ -67,6 +67,8 @@ describe("Sacred Test upsell isolation", () => {
     expect(sacred.vip).toContain("window.pfWithTracking('/sacred-test/checkout/' + tier)");
     expect(sacred.vip).toContain('href="/sacred-test/members/"');
     expect(sacred.members).toContain('href="/sacred-test/vip-blessing"');
+    expect(sacred.upsell3).toContain("document.querySelectorAll('.up-yes, a.no')");
+    expect(sacred.upsell).toContain("document.querySelectorAll('a.x')");
   });
 
   it("never sends Sacred Test buyers to Offer 1 checkout or upsell routes", () => {
@@ -136,7 +138,7 @@ describe("Sacred Test upsell isolation", () => {
     expect(SACRED_UPSELL_RETURN_PATHS.seals).toBe("/sacred-test/members/");
     expect(SACRED_UPSELL_RETURN_PATHS["vip-147"]).toBe("/sacred-test/members/");
     expect(read("src/lib/sacred-test-checkout.ts")).toContain(
-      "redirect_url: `${SITE}/sacred-test/members/?seed=${seed}`",
+      "redirect_url: `${SITE}/sacred-test/upsell?seed=${seed}`",
     );
   });
 });

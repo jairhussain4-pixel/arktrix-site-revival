@@ -312,6 +312,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         }
       }
       try{if(localStorage.getItem(SEEN_KEY)==='1')reveal(false);}catch(e){}
+      if(backTop) backTop.href=backTop.getAttribute('href')+location.search;
+      if(backFoot) backFoot.href=backFoot.getAttribute('href')+location.search;
       try{v.play().catch(function(){});}catch(e){}
       btn.onclick=function(){
         started=true; btn.style.display='none';
