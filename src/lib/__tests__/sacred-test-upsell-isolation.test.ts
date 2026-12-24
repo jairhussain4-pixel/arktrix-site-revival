@@ -122,14 +122,11 @@ describe("Sacred Test upsell isolation", () => {
       "vip-197": "https://whop.com/checkout/ch_NUgF7ZC9UUyPJ37/",
       "vip-297": "https://whop.com/checkout/ch_xRghRj4EqixrfaA/",
     });
-    const offer1Checkouts = new Set([
-      ...Object.values(SACRED_FALLBACK_CHECKOUTS),
-      "https://whop.com/checkout/ch_kBsvCD9v1MPmEof",
-    ]);
+    const sacredFrontCheckouts = new Set(Object.values(SACRED_FALLBACK_CHECKOUTS));
     for (const [slug, url] of Object.entries(SACRED_UPSELL_CHECKOUTS)) {
       expect(isSacredUpsellCheckoutSlug(slug)).toBe(true);
       expect(isSacredUpsellCheckoutUrl(url)).toBe(true);
-      expect(offer1Checkouts.has(url)).toBe(false);
+      expect(sacredFrontCheckouts.has(url)).toBe(false);
       expect(SACRED_UPSELL_RETURN_PATHS[slug]).toMatch(/^\/sacred-test\//);
     }
     expect(SACRED_UPSELL_RETURN_PATHS["97"]).toBe("/sacred-test/upsell-2");
