@@ -14,4 +14,10 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches isolated pages for /quiz-4 and /offer-4", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/quiz-4").at(-1)?.routeId).toBe("/quiz-4");
+    expect(router.matchRoutes("/offer-4").at(-1)?.routeId).toBe("/offer-4");
+  });
 });

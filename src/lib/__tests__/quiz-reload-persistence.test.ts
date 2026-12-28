@@ -11,11 +11,12 @@ import { TTP_PIXEL_ID } from "../purchase-tracking";
 const read = (path: string) => readFileSync(path, "utf8");
 
 const quizzes = [
-  { path: "src/site/index.html", progress: "planfaith_quiz_progress", offer: "planfaith_offer", foreign: ["ttt_quiz_progress", "ttp3_quiz_progress", "planfaith_es_quiz_progress", "flourish_classic_prog"] },
-  { path: "src/site/quiz-2.html", progress: "ttt_quiz_progress", offer: "ttt_offer_state", foreign: ["planfaith_quiz_progress", "ttp3_quiz_progress", "planfaith_es_quiz_progress", "flourish_classic_prog"] },
-  { path: "src/site/quiz-3.html", progress: "ttp3_quiz_progress", offer: "ttp3_offer_state", foreign: ["planfaith_quiz_progress", "ttt_quiz_progress", "planfaith_es_quiz_progress", "flourish_classic_prog"] },
-  { path: "src/site/es/quiz.html", progress: "planfaith_es_quiz_progress", offer: "planfaith_es_offer", foreign: ["planfaith_quiz_progress", "ttt_quiz_progress", "ttp3_quiz_progress", "flourish_classic_prog"] },
-  { path: "public/sacred-test/index.html", progress: "flourish_classic_prog", offer: "flourish_offer", foreign: ["planfaith_quiz_progress", "ttt_quiz_progress", "ttp3_quiz_progress", "planfaith_es_quiz_progress"] },
+  { path: "src/site/index.html", progress: "planfaith_quiz_progress", offer: "planfaith_offer", foreign: ["ttt_quiz_progress", "ttp3_quiz_progress", "ttp4_quiz_progress", "planfaith_es_quiz_progress", "flourish_classic_prog"] },
+  { path: "src/site/quiz-2.html", progress: "ttt_quiz_progress", offer: "ttt_offer_state", foreign: ["planfaith_quiz_progress", "ttp3_quiz_progress", "ttp4_quiz_progress", "planfaith_es_quiz_progress", "flourish_classic_prog"] },
+  { path: "src/site/quiz-3.html", progress: "ttp3_quiz_progress", offer: "ttp3_offer_state", foreign: ["planfaith_quiz_progress", "ttt_quiz_progress", "ttp4_quiz_progress", "planfaith_es_quiz_progress", "flourish_classic_prog"] },
+  { path: "src/site/quiz-4.html", progress: "ttp4_quiz_progress", offer: "ttp4_offer_state", foreign: ["planfaith_quiz_progress", "ttt_quiz_progress", "ttp3_quiz_progress", "planfaith_es_quiz_progress", "flourish_classic_prog"] },
+  { path: "src/site/es/quiz.html", progress: "planfaith_es_quiz_progress", offer: "planfaith_es_offer", foreign: ["planfaith_quiz_progress", "ttt_quiz_progress", "ttp3_quiz_progress", "ttp4_quiz_progress", "flourish_classic_prog"] },
+  { path: "public/sacred-test/index.html", progress: "flourish_classic_prog", offer: "flourish_offer", foreign: ["planfaith_quiz_progress", "ttt_quiz_progress", "ttp3_quiz_progress", "ttp4_quiz_progress", "planfaith_es_quiz_progress"] },
 ] as const;
 
 function stubMedia(dom: JSDOM) {
