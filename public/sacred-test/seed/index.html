@@ -769,7 +769,10 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   
   
   let handoff = null;
-  try { handoff = JSON.parse(sessionStorage.getItem('flourish_offer') || 'null'); } catch(e){}
+  try { handoff = JSON.parse(sessionStorage.getItem('flourish_offer') || localStorage.getItem('flourish_offer') || 'null'); } catch(e){}
+  if(handoff && typeof handoff === 'object'){
+    handoff = { fromQuiz: !!handoff.fromQuiz, name: typeof handoff.name === 'string' ? handoff.name : '', email: typeof handoff.email === 'string' ? handoff.email : '', answers: Array.isArray(handoff.answers) ? handoff.answers : [], unlocked: Array.isArray(handoff.unlocked) ? handoff.unlocked : [], balance: Number(handoff.balance) || 0, p1: typeof handoff.p1 === 'string' ? handoff.p1 : '' };
+  } else { handoff = null; }
   let prefillEmail = "";
   try { prefillEmail = String(sessionStorage.getItem('ttf_go_email') || (handoff && handoff.email) || localStorage.getItem('flourish_email') || "").trim(); } catch(e){}
   if(!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,24}$/i.test(prefillEmail)) prefillEmail = "";
@@ -899,7 +902,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 
   
   let state = null;
-  try { state = JSON.parse(sessionStorage.getItem('flourish_offer') || 'null'); } catch(e){}
+  try { state = JSON.parse(sessionStorage.getItem('flourish_offer') || localStorage.getItem('flourish_offer') || 'null'); } catch(e){}
+  if(!(state && typeof state === 'object')) state = null;
   const fromQuiz = !!(state && state.fromQuiz);
   qz('offer_view', { quiz_answer: fromQuiz ? 'from_quiz' : 'direct' });
 

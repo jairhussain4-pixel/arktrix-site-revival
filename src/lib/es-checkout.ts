@@ -148,14 +148,17 @@ export function buildEsOfferBackUrl(origin: string, search: string, params: Reco
   return url.toString();
 }
 
-export function readEsQuizOfferState(storage: Storage | undefined): { fromQuiz: boolean; name?: string } {
-  if (!storage) return { fromQuiz: false };
-  try {
-    const parsed = JSON.parse(storage.getItem("planfaith_es_offer") || "null") as { fromQuiz?: unknown; name?: unknown } | null;
-    if (!parsed || typeof parsed !== "object") return { fromQuiz: false };
-    const name = typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim().slice(0, 200) : undefined;
-    return { fromQuiz: Boolean(parsed.fromQuiz), ...(name ? { name } : {}) };
-  } catch {
-    return { fromQuiz: false };
+export function readEsQuizOfferState(storage: Storage | undefined, local?: Storage): { fromQuiz: boolean; name?: string } {
+  for (const store of [storage, local]) {
+    if (!store) continue;
+    try {
+      const parsed = JSON.parse(store.getItem("planfaith_es_offer") || "null") as { fromQuiz?: unknown; name?: unknown } | null;
+      if (!parsed || typeof parsed !== "object") continue;
+      const name = typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim().slice(0, 200) : undefined;
+      return { fromQuiz: Boolean(parsed.fromQuiz), ...(name ? { name } : {}) };
+    } catch {
+      // ignore unreadable storage or invalid JSON
+    }
   }
+  return { fromQuiz: false };
 }

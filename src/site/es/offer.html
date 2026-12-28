@@ -295,12 +295,34 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     (function(){
       var v=document.getElementById('vsl-video'),btn=document.getElementById('vsl-unmute'),
           pz=document.getElementById('vsl-paused'),fill=document.getElementById('vsl-fill'),started=false;
+      var VSL_KEY='planfaith_es_vsl_progress';
+      function readVsl(){
+        try {
+          var p=JSON.parse(localStorage.getItem(VSL_KEY)||'null');
+          if(p && p.v===1 && p.started && isFinite(p.t) && p.t>=0 && p.t<36000) return p;
+        } catch(e){}
+        return null;
+      }
+      function saveVsl(){
+        try { localStorage.setItem(VSL_KEY, JSON.stringify({v:1, started:!!started, t:Number(v.currentTime)||0})); } catch(e){}
+      }
       v.play().catch(function(){});
       btn.onclick=function(){
         started=true; btn.style.display='none';
         v.muted=false; v.currentTime=0; v.play().catch(function(){});
+        saveVsl();
         if(window.__metaTrack) window.__metaTrack('ViewContent',{content_name:'front VSL'});
       };
+      var last=0;
+      var savedVsl=readVsl();
+      if(savedVsl){
+        started=true; btn.style.display='none';
+        var applyVsl=function(){
+          try { if(savedVsl.t>0){ v.currentTime=savedVsl.t; last=savedVsl.t; } } catch(e){}
+          v.play().catch(function(){});
+        };
+        if(v.readyState>=1) applyVsl(); else v.addEventListener('loadedmetadata', applyVsl, {once:true});
+      }
       v.onclick=function(){
         if(!started){ btn.click(); return; }
         if(v.paused){ v.play(); } else { v.pause(); }
@@ -313,8 +335,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         fill.style.width=(Math.pow(v.currentTime/v.duration,0.5)*100)+'%';
       };
       // no seeking
-      var last=0;
-      setInterval(function(){ if(!v.seeking) last=v.currentTime; },500);
+      setInterval(function(){ if(!v.seeking) last=v.currentTime; if(started) saveVsl(); },500);
       v.addEventListener('seeking',function(){ if(started && Math.abs(v.currentTime-last)>1.5 && v.currentTime!==0) v.currentTime=last; });
       v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
     })();
@@ -433,7 +454,13 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 
   /* ---- read hand-off from the quiz ---- */
   let state = null;
-  try { state = JSON.parse(sessionStorage.getItem('planfaith_es_offer') || 'null'); } catch(e){}
+  try {
+    var rawOffer = sessionStorage.getItem('planfaith_es_offer') || localStorage.getItem('planfaith_es_offer');
+    state = JSON.parse(rawOffer || 'null');
+    if(state && typeof state === 'object'){
+      state = { fromQuiz: !!state.fromQuiz, name: typeof state.name === 'string' ? state.name : '' };
+    } else { state = null; }
+  } catch(e){ state = null; }
   const fromQuiz = !!(state && state.fromQuiz);
 
   /* ---- headline above the video: personalized whenever we know the name ---- */

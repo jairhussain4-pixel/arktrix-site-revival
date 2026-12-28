@@ -19,7 +19,7 @@ window.__metaTrack('PageView');
 <title>TEMPO DE PROSPERAR</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:#000}
+  html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior-y:none}
   body{font-family:Georgia,'Times New Roman',serif;color:#fff7e6;-webkit-font-smoothing:antialiased}
 
   /* o app inteiro é uma coluna 9:16; no desktop fica centralizado.
@@ -413,6 +413,43 @@ const CLIPS = { entrance:'v1', affirm:'v2', q0:'v3', q1:'v4', q6:'v5', q9:'v6', 
 
 let current = 0, userName = "", balanceValue = 0;
 const answers = [], unlocked = [];
+
+const PROGRESS_KEY = 'ttp3_quiz_progress';
+const PROGRESS_TTL_MS = 7 * 24 * 3600 * 1000;
+const PROGRESS_SCREENS = { entrance:1, affirmation:1, question:1, loading:1 };
+function saveQuizProgress(screen){
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      v:1, ts:Date.now(), screen:screen, name:userName, current:current,
+      answers:answers.slice(), unlocked:unlocked.slice(), balance:balanceValue
+    }));
+  } catch(e){}
+}
+function readQuizProgress(){
+  try {
+    const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+    if(!p || typeof p !== 'object' || p.v !== 1 || !PROGRESS_SCREENS[p.screen]) return null;
+    if(Date.now() - (Number(p.ts) || 0) > PROGRESS_TTL_MS) return null;
+    const step = Number(p.current);
+    if(!Number.isInteger(step) || step < 0 || step > questions.length) return null;
+    if(!Array.isArray(p.answers) || !Array.isArray(p.unlocked)) return null;
+    const name = typeof p.name === 'string' ? p.name.replace(/[<>]/g, '').trim().slice(0, 80) : '';
+    if((p.screen === 'affirmation' || p.screen === 'question' || p.screen === 'loading') && !name) return null;
+    const safeAnswers = p.answers.slice(0, questions.length).map(a => (typeof a === 'number' && isFinite(a)) ? a : (typeof a === 'string' ? a.slice(0, 200) : null));
+    const safeUnlocked = [];
+    p.unlocked.forEach(k => { if(typeof k === 'string' && ACH[k] && safeUnlocked.indexOf(k) < 0) safeUnlocked.push(k); });
+    const balance = Number(p.balance);
+    return { screen:p.screen, name:name, current:step, answers:safeAnswers, unlocked:safeUnlocked, balance: isFinite(balance) ? balance : 0 };
+  } catch(e){ return null; }
+}
+function clearQuizProgress(){ try { localStorage.removeItem(PROGRESS_KEY); } catch(e){} }
+function resumeQuizMedia(){
+  $('gate').style.display = 'none';
+  $('soundBtn').hidden = false;
+  loopVid.play().catch(()=>{});
+  musStart();
+}
+
 const vids = [$('speechVid'), $('speechVid2')];
 const loopVid = $('loopVid');
 let vi = 0;                 // qual player entra em cena na próxima fala
@@ -586,6 +623,7 @@ function renderQuestion(){
       if(input.value === ""){ input.focus(); return; }
       const v = parseFloat(input.value) || 0;
       answers[current] = v; balanceValue = v * 101;
+      saveQuizProgress('question');
       input.blur();
       afterAnswer();
     };
@@ -597,7 +635,7 @@ function renderQuestion(){
     const w = document.createElement('div'); w.className = "options";
     q.options.forEach(opt=>{
       const b = document.createElement('button'); b.className = "opt"; b.textContent = opt;
-      b.onclick = ()=>{ answers[current] = opt; afterAnswer(); };
+      b.onclick = ()=>{ answers[current] = opt; saveQuizProgress('question'); afterAnswer(); };
       w.appendChild(b);
     });
     body.appendChild(w);
@@ -611,6 +649,7 @@ function afterAnswer(){
 }
 function advance(){
   current++;
+  saveQuizProgress(current >= questions.length ? 'loading' : 'question');
   if(current >= questions.length) startLoading(); else renderQuestion();
 }
 
@@ -631,6 +670,7 @@ function showUnlock(key, done){
     '<button class="cta" id="modalBtn">'+a.btn+'</button>');
   $('modalBtn').onclick = ()=>{
     if(!unlocked.includes(key)) unlocked.push(key);
+    saveQuizProgress('question');
     if(key === "abundance"){ showMoneyBox(done); } else { closeOverlay(); done(); }
   };
 }
@@ -643,6 +683,7 @@ function showMoneyBox(done){
 
 /* ---------- carregamento ---------- */
 function startLoading(){
+  saveQuizProgress('loading');
   $('progressBar').style.width = "100%";
   $('hud').classList.remove('on');
   $('loadTitle').textContent = userName + ", o teu Guião Divino de Manifestação está a ser criado...";
@@ -669,7 +710,11 @@ function startLoading(){
   }, 160);
 }
 function gotoOffer(){
-  try{ sessionStorage.setItem('ttp3_offer_state', JSON.stringify({ fromQuiz:true, name:userName })); }catch(e){}
+  try{
+    var s = JSON.stringify({ fromQuiz:true, name:userName });
+    sessionStorage.setItem('ttp3_offer_state', s); localStorage.setItem('ttp3_offer_state', s);
+  }catch(e){}
+  clearQuizProgress();
   /* Oferta 3: o quiz termina sempre em /offer-3. */
   window.location.href = '/offer-3' + window.location.search;
 }
@@ -680,6 +725,7 @@ $('gateBtn').onclick = ()=>{
   $('soundBtn').hidden = false;
   loopVid.play().catch(()=>{});
   musStart();
+  saveQuizProgress('entrance');
   playClip(CLIPS.entrance, null);
 };
 /* o primeiro clipe já vai carregando enquanto a pessoa lê a tela inicial */
@@ -696,12 +742,42 @@ $('startBtn').onclick = ()=>{
   const v = $('nameInput').value.trim();
   if(v === ""){ $('nameInput').focus(); return; }
   userName = v; $('nameInput').blur();
+  saveQuizProgress('affirmation');
   show('affirmation');
   playClip(CLIPS.affirm, null);
 };
 $('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('startBtn').click(); } });
 $('startBtn').addEventListener('mousedown', e=> e.preventDefault());
-$('affBtn').onclick = ()=>{ current = 0; show('questionScreen'); renderQuestion(); };
+$('affBtn').onclick = ()=>{ current = 0; saveQuizProgress('question'); show('questionScreen'); renderQuestion(); };
+
+(function restoreQuizProgress(){
+  const saved = readQuizProgress();
+  if(!saved) return;
+  userName = saved.name;
+  current = saved.current;
+  answers.length = 0; saved.answers.forEach(a => answers.push(a));
+  unlocked.length = 0; saved.unlocked.forEach(k => unlocked.push(k));
+  balanceValue = saved.balance;
+  resumeQuizMedia();
+  if(saved.screen === 'entrance'){
+    if(userName) $('nameInput').value = userName;
+    show('entrance');
+    return;
+  }
+  if(saved.screen === 'affirmation'){
+    show('affirmation');
+    return;
+  }
+  if(saved.screen === 'loading' || current >= questions.length){
+    startLoading();
+    return;
+  }
+  if(current < 0) current = 0;
+  if(current >= questions.length) current = questions.length - 1;
+  show('questionScreen');
+  renderQuestion();
+})();
+
 </script>
 
 
