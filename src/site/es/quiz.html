@@ -19,7 +19,7 @@ window.__metaTrack('PageView');
 <title>TIEMPO DE PROSPERAR</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:#000}
+  html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior-y:none}
   body{font-family:Georgia,'Times New Roman',serif;color:#fff7e6;-webkit-font-smoothing:antialiased}
 
   /* o app inteiro é uma coluna 9:16; no desktop fica centralizado.
@@ -431,6 +431,43 @@ const CLIPS = { entrance:'v1', affirm:'v2', q0:'v3', q1:'v4', q6:'v5', q9:'v6', 
 
 let current = 0, userName = "", balanceValue = 0;
 const answers = [], unlocked = [];
+
+const PROGRESS_KEY = 'planfaith_es_quiz_progress';
+const PROGRESS_TTL_MS = 7 * 24 * 3600 * 1000;
+const PROGRESS_SCREENS = { entrance:1, affirmation:1, question:1, loading:1 };
+function saveQuizProgress(screen){
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      v:1, ts:Date.now(), screen:screen, name:userName, current:current,
+      answers:answers.slice(), unlocked:unlocked.slice(), balance:balanceValue
+    }));
+  } catch(e){}
+}
+function readQuizProgress(){
+  try {
+    const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+    if(!p || typeof p !== 'object' || p.v !== 1 || !PROGRESS_SCREENS[p.screen]) return null;
+    if(Date.now() - (Number(p.ts) || 0) > PROGRESS_TTL_MS) return null;
+    const step = Number(p.current);
+    if(!Number.isInteger(step) || step < 0 || step > questions.length) return null;
+    if(!Array.isArray(p.answers) || !Array.isArray(p.unlocked)) return null;
+    const name = typeof p.name === 'string' ? p.name.replace(/[<>]/g, '').trim().slice(0, 80) : '';
+    if((p.screen === 'affirmation' || p.screen === 'question' || p.screen === 'loading') && !name) return null;
+    const safeAnswers = p.answers.slice(0, questions.length).map(a => (typeof a === 'number' && isFinite(a)) ? a : (typeof a === 'string' ? a.slice(0, 200) : null));
+    const safeUnlocked = [];
+    p.unlocked.forEach(k => { if(typeof k === 'string' && ACH[k] && safeUnlocked.indexOf(k) < 0) safeUnlocked.push(k); });
+    const balance = Number(p.balance);
+    return { screen:p.screen, name:name, current:step, answers:safeAnswers, unlocked:safeUnlocked, balance: isFinite(balance) ? balance : 0 };
+  } catch(e){ return null; }
+}
+function clearQuizProgress(){ try { localStorage.removeItem(PROGRESS_KEY); } catch(e){} }
+function resumeQuizMedia(){
+  $('gate').style.display = 'none';
+  $('soundBtn').hidden = false;
+  loopVid.play().catch(()=>{});
+  musStart();
+}
+
 const vids = [$('speechVid'), $('speechVid2')];
 const loopVid = $('loopVid');
 let vi = 0;                 // qual player entra em cena na próxima fala
@@ -604,6 +641,7 @@ function renderQuestion(){
       if(input.value === ""){ input.focus(); return; }
       const v = parseFloat(input.value) || 0;
       answers[current] = v; balanceValue = v * 101;
+      saveQuizProgress('question');
       input.blur();
       afterAnswer();
     };
@@ -615,7 +653,7 @@ function renderQuestion(){
     const w = document.createElement('div'); w.className = "options";
     q.options.forEach(opt=>{
       const b = document.createElement('button'); b.className = "opt"; b.textContent = opt;
-      b.onclick = ()=>{ answers[current] = opt; afterAnswer(); };
+      b.onclick = ()=>{ answers[current] = opt; saveQuizProgress('question'); afterAnswer(); };
       w.appendChild(b);
     });
     body.appendChild(w);
@@ -629,6 +667,7 @@ function afterAnswer(){
 }
 function advance(){
   current++;
+  saveQuizProgress(current >= questions.length ? 'loading' : 'question');
   if(current >= questions.length) startLoading(); else renderQuestion();
 }
 
@@ -649,6 +688,7 @@ function showUnlock(key, done){
     '<button class="cta" id="modalBtn">'+a.btn+'</button>');
   $('modalBtn').onclick = ()=>{
     if(!unlocked.includes(key)) unlocked.push(key);
+    saveQuizProgress('question');
     if(key === "abundance"){ showMoneyBox(done); } else { closeOverlay(); done(); }
   };
 }
@@ -661,6 +701,7 @@ function showMoneyBox(done){
 
 /* ---------- carregamento ---------- */
 function startLoading(){
+  saveQuizProgress('loading');
   $('progressBar').style.width = "100%";
   $('hud').classList.remove('on');
   $('loadTitle').textContent = userName + ", tu Guion Divino de Manifestación se está creando...";
@@ -687,7 +728,11 @@ function startLoading(){
   }, 160);
 }
 function gotoOffer(){
-  try{ sessionStorage.setItem('planfaith_es_offer', JSON.stringify({ fromQuiz:true, name:userName })); }catch(e){}
+  try{
+    var s = JSON.stringify({ fromQuiz:true, name:userName });
+    sessionStorage.setItem('planfaith_es_offer', s); localStorage.setItem('planfaith_es_offer', s);
+  }catch(e){}
+  clearQuizProgress();
   window.location.href = '/es/offer' + window.location.search;
 }
 
@@ -697,6 +742,7 @@ $('gateBtn').onclick = ()=>{
   $('soundBtn').hidden = false;
   loopVid.play().catch(()=>{});
   musStart();
+  saveQuizProgress('entrance');
   playClip(CLIPS.entrance, null);
 };
 /* o primeiro clipe já vai carregando enquanto a pessoa lê a tela inicial */
@@ -713,12 +759,42 @@ $('startBtn').onclick = ()=>{
   const v = $('nameInput').value.trim();
   if(v === ""){ $('nameInput').focus(); return; }
   userName = v; $('nameInput').blur();
+  saveQuizProgress('affirmation');
   show('affirmation');
   playClip(CLIPS.affirm, null);
 };
 $('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('startBtn').click(); } });
 $('startBtn').addEventListener('mousedown', e=> e.preventDefault());
-$('affBtn').onclick = ()=>{ current = 0; show('questionScreen'); renderQuestion(); };
+$('affBtn').onclick = ()=>{ current = 0; saveQuizProgress('question'); show('questionScreen'); renderQuestion(); };
+
+(function restoreQuizProgress(){
+  const saved = readQuizProgress();
+  if(!saved) return;
+  userName = saved.name;
+  current = saved.current;
+  answers.length = 0; saved.answers.forEach(a => answers.push(a));
+  unlocked.length = 0; saved.unlocked.forEach(k => unlocked.push(k));
+  balanceValue = saved.balance;
+  resumeQuizMedia();
+  if(saved.screen === 'entrance'){
+    if(userName) $('nameInput').value = userName;
+    show('entrance');
+    return;
+  }
+  if(saved.screen === 'affirmation'){
+    show('affirmation');
+    return;
+  }
+  if(saved.screen === 'loading' || current >= questions.length){
+    startLoading();
+    return;
+  }
+  if(current < 0) current = 0;
+  if(current >= questions.length) current = questions.length - 1;
+  show('questionScreen');
+  renderQuestion();
+})();
+
 </script>
 
 <script data-ax-sem-rastreador>(function(){var F=['fbq','gtag','ttq','kwaiq','pintrk','clarity','hj','snaptr','lintrk','twq'],L=['uetq','_tfa','dataLayer'],Q=[/bat\.js/,/libtrc/,/gtm\.js|gtag\/js/],M=['push','track','page','load','instance','identify','event','init','config','set','ready','on','off','once'],C=['event_callback','eventCallback','callback'];function aviso(x,k){var g=x[k],f=g.__axOrig;if(!f){f=g;g=function(){if(g.__axDeve>0){g.__axDeve--;return}return f.apply(this,arguments)};g.__axOrig=f;g.__axDeve=0;try{x[k]=g}catch(e){}}g.__axDeve++;return function(){return f.apply(this,arguments)}}function avisar(a,d){try{for(var i=0;i<a.length&&i<50;i++){var x=a[i];if(!x||typeof x!=='object')continue;for(var j=0;j<C.length;j++)if(typeof x[C[j]]==='function')setTimeout(aviso(x,C[j]),0);if(!d&&typeof x.length==='number')avisar(x,1)}}catch(e){}}function vazia(){var f=function(){avisar(arguments,0);return f};for(var j=0;j<M.length;j++)f[M[j]]=f;f.__axVazia=1;return f}function ligar(l){var p=function(){avisar(arguments,0);return Array.prototype.push.apply(l,arguments)};p.__axVazia=1;l.push=p}function carregando(i){try{for(var s=document.getElementsByTagName('script'),k=0;k<s.length;k++)if(Q[i].test(s[k].src||''))return 1}catch(e){}return 0}function abrindo(l){try{for(var k=0;k<l.length&&k<300;k++){var x=l[k];if(x&&typeof x==='object'&&x.event==='gtm.js')return Date.now()-x['gtm.start']<8000?1:0}}catch(e){}return 0}window.addEventListener('click',function(){try{var i,v,postas=[],listas=[];for(i=0;i<F.length;i++)if(typeof window[F[i]]==='undefined'){window[F[i]]=vazia();postas.push(F[i])}for(i=0;i<L.length;i++){v=window[L[i]];if(typeof v==='undefined'){v=window[L[i]]=[];v.__axLista=1}if(v&&!Object.prototype.hasOwnProperty.call(v,'push')&&(v.__axLista||(Array.isArray(v)&&!carregando(i)))&&!abrindo(v)){ligar(v);listas.push(v)}}if(postas.length||listas.length)setTimeout(function(){for(var k=0;k<postas.length;k++){var n=postas[k],v=window[n];if(v&&v.__axVazia){try{delete window[n]}catch(e){}if(window[n]===v)window[n]=void 0}}for(k=0;k<listas.length;k++)if(listas[k].push&&listas[k].push.__axVazia)delete listas[k].push},0)}catch(e){}},true)})()</script></body></html>

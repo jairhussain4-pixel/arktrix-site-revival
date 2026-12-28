@@ -195,7 +195,7 @@ export function EsCheckoutPage({
 
   const quizState = useMemo(() => {
     if (typeof window === "undefined") return { fromQuiz: false };
-    return readEsQuizOfferState(window.sessionStorage);
+    return readEsQuizOfferState(window.sessionStorage, window.localStorage);
   }, [hydrated]);
 
   const resolvedEmail = prefillEmail?.trim() || undefined;

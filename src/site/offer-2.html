@@ -204,6 +204,17 @@ $('portals').innerHTML = list.map(function(k){ var p = PORTALS[k]; return '<div 
 
 /* ---------- vídeo de vendas ---------- */
 var v = $('vsl'), started = false;
+var VSL_KEY = 'ttt_vsl_progress';
+function readVsl(){
+  try{
+    var p = JSON.parse(localStorage.getItem(VSL_KEY) || 'null');
+    if(p && p.v === 1 && p.started && isFinite(p.t) && p.t >= 0 && p.t < 36000) return p;
+  }catch(e){}
+  return null;
+}
+function saveVsl(){
+  try{ localStorage.setItem(VSL_KEY, JSON.stringify({ v:1, started:!!started, t:Number(v.currentTime) || 0 })); }catch(e){}
+}
 function syncVsl(){
   $('vslStart').hidden = started;
   $('vslResume').hidden = !(started && v.paused);
@@ -212,7 +223,7 @@ function syncVsl(){
   $('vslSound').setAttribute('aria-label', v.muted ? 'Unmute video' : 'Mute video');
 }
 function startWithSound(){
-  v.muted = false; v.defaultMuted = false; v.currentTime = 0; started = true; syncVsl();
+  v.muted = false; v.defaultMuted = false; v.currentTime = 0; started = true; saveVsl(); syncVsl();
   var p = v.play();
   if(p && p.catch) p.catch(function(){ v.muted = true; syncVsl(); v.play().catch(function(){}); });
 }
@@ -229,12 +240,19 @@ v.addEventListener('timeupdate', function(){
   var d = v.duration, pct = 0;
   if(isFinite(d) && d > 0) pct = Math.min(100, Math.pow(Math.max(0, Math.min(1, v.currentTime / d)), 0.65) * 100);
   $('vslFill').style.width = pct + '%';
+  if(started) saveVsl();
 });
-v.addEventListener('ended', function(){ $('vslFill').style.width = '100%'; syncVsl(); });
+v.addEventListener('ended', function(){ $('vslFill').style.width = '100%'; saveVsl(); syncVsl(); });
 $('vslFrame').addEventListener('contextmenu', function(e){ e.preventDefault(); });
 $('vslStart').onclick = startWithSound;
 $('vslResume').onclick = toggleVsl;
-$('vslSound').onclick = function(e){ e.stopPropagation(); v.muted = !v.muted; if(!v.muted) started = true; syncVsl(); };
+$('vslSound').onclick = function(e){ e.stopPropagation(); v.muted = !v.muted; if(!v.muted) started = true; saveVsl(); syncVsl(); };
+var savedVsl = readVsl();
+if(savedVsl){
+  started = true;
+  var applyVsl = function(){ try{ if(savedVsl.t > 0) v.currentTime = savedVsl.t; }catch(e){} v.play().catch(function(){}); syncVsl(); };
+  if(v.readyState >= 1) applyVsl(); else v.addEventListener('loadedmetadata', applyVsl, { once:true });
+}
 syncVsl();
 
 /* ---------- escolha da semente ---------- */

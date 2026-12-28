@@ -156,7 +156,7 @@ export function EmbeddedCheckoutPage({
 
   const quizState = useMemo(() => {
     if (typeof window === "undefined") return { fromQuiz: false };
-    return readQuizOfferState(window.sessionStorage);
+    return readQuizOfferState(window.sessionStorage, window.localStorage);
   }, [hydrated]);
 
   const resolvedEmail = prefillEmail?.trim() || undefined;

@@ -429,7 +429,7 @@ document.documentElement.style.visibility="hidden";location.replace("/sacred-tes
 
 <script>
 (function () {
-  try { if (/[?&]novo=1(&|$)/.test(location.search)) { localStorage.removeItem('flourish_done'); localStorage.removeItem('flourish_prog'); } } catch (e) {}
+  try { if (/[?&]novo=1(&|$)/.test(location.search)) { localStorage.removeItem('flourish_done'); localStorage.removeItem('flourish_prog'); localStorage.removeItem('flourish_classic_prog'); } } catch (e) {}
   var KEY = 'ttf_quiz_ab', BASE = 'voz', arm = 'classico', como = 'fora', ligado = false, forca = null;
   try { if (window.__ttfAB && typeof window.__ttfAB.quiz_voz !== 'undefined') ligado = !!window.__ttfAB.quiz_voz; } catch (e) {}
   try { forca = new URLSearchParams(location.search).get('voz'); } catch (e) {}
@@ -774,6 +774,41 @@ let p1Key = "";          // P1 range key (analytics), e.g. "lt100"
 const answers = [];
 const unlocked = [];
 
+const CLASSIC_PROGRESS_KEY = 'flourish_classic_prog';
+const CLASSIC_PROGRESS_TTL_MS = 7 * 24 * 3600 * 1000;
+const CLASSIC_SCREENS = { entrance:1, affirmation:1, question:1, loading:1, preview:1, email:1 };
+function saveClassicProgress(screen){
+  if(window.__quizArm === 'voz') return;
+  try {
+    localStorage.setItem(CLASSIC_PROGRESS_KEY, JSON.stringify({
+      v:1, ts:Date.now(), screen:screen, name:userName, current:current, answers:answers.slice(),
+      unlocked:unlocked.slice(), balance:balanceValue, p1:p1Key, email: typeof userEmail === 'string' ? userEmail : ''
+    }));
+  } catch(e){}
+}
+function readClassicProgress(){
+  try {
+    const p = JSON.parse(localStorage.getItem(CLASSIC_PROGRESS_KEY) || 'null');
+    if(!p || typeof p !== 'object' || p.v !== 1 || !CLASSIC_SCREENS[p.screen]) return null;
+    if(Date.now() - (Number(p.ts) || 0) > CLASSIC_PROGRESS_TTL_MS) return null;
+    const step = Number(p.current);
+    if(!Number.isInteger(step) || step < 0 || step > questions.length) return null;
+    if(!Array.isArray(p.answers) || !Array.isArray(p.unlocked)) return null;
+    const name = typeof p.name === 'string' ? p.name.replace(/[<>&"`]/g, '').trim().slice(0, 80) : '';
+    if(p.screen !== 'entrance' && !name) return null;
+    const safeAnswers = p.answers.slice(0, questions.length);
+    const safeUnlocked = [];
+    p.unlocked.forEach(k => { if(typeof k === 'string' && ACH[k] && safeUnlocked.indexOf(k) < 0) safeUnlocked.push(k); });
+    return {
+      screen:p.screen, name:name, current:step, answers:safeAnswers, unlocked:safeUnlocked,
+      balance: Number(p.balance) || 0, p1: typeof p.p1 === 'string' ? p.p1.slice(0, 40) : '',
+      email: typeof p.email === 'string' ? p.email.slice(0, 120) : ''
+    };
+  } catch(e){ return null; }
+}
+function clearClassicProgress(){ try { localStorage.removeItem(CLASSIC_PROGRESS_KEY); } catch(e){} }
+
+
 
 
 const seedLinks = {"27":"/sacred-test/checkout/27","47":"/sacred-test/checkout/47","77":"/sacred-test/checkout/77","100":"/sacred-test/checkout/100"};
@@ -851,6 +886,7 @@ function updateProgress(){
 
 
 function renderQuestion(){
+  saveClassicProgress('question');
   qzShownAt = Date.now();
   const q = questions[current];
   renderHeader();
@@ -924,6 +960,7 @@ function afterAnswer(){
 }
 function advance(){
   current++;
+  saveClassicProgress(current >= questions.length ? 'loading' : 'question');
   if(current >= questions.length){ startLoading(); }
   else { renderQuestion(); }
 }
@@ -1016,6 +1053,7 @@ function showInsight(kind, done){
 
 
 function startLoading(){
+  saveClassicProgress('loading');
   qz('quiz_loading');
   // finished all questions
   $('progressBar').style.width = "100%";
@@ -1148,6 +1186,7 @@ function showPreview(){
     previewFocus().map(f=>'<div class="pv-fitem">✦ <b>' + esc(f[0]) + '</b> — for ' + esc(f[1]) + '</div>').join('');
   $('pvBtn').textContent = userEmail ? "SEE HOW TO UNLOCK IT ✦" : "SEND ME MY COMPLETE SCRIPT ✦";
   qzShownAt = Date.now();
+  saveClassicProgress('preview');
   show('previewScreen');
   qz('preview_view');
 }
@@ -1156,6 +1195,7 @@ function showEmailStep(){
   $('emName').textContent = userName + ", your Script is ready ✦";
   try { const e = localStorage.getItem('flourish_email'); if(e && !$('emailInput').value) $('emailInput').value = e; } catch(e){}
   $('emHint').textContent = "";
+  saveClassicProgress('email');
   show('emailScreen');
   qz('email_view');
   if(!isAppShell()) $('emailInput').focus();
@@ -1243,8 +1283,10 @@ function gotoOffer(){
     p1: p1Key,
   };
   try { sessionStorage.setItem('flourish_offer', JSON.stringify(offer)); } catch(e){}
+  try { localStorage.setItem('flourish_offer', JSON.stringify(offer)); } catch(e){}
   // the finished quiz stays in this browser: whoever comes back skips the 20 questions
   try { localStorage.setItem(DONE_KEY, JSON.stringify(Object.assign({ v: 1, ts: Date.now(), answers: answers.slice() }, offer))); } catch(e){}
+  clearClassicProgress();
   window.location.href = '/sacred-test/seed' + (window.__funnelSearch ? window.__funnelSearch() : '');
 }
 
@@ -1412,6 +1454,7 @@ function buildOffer(){
 $('readyBtn').onclick = ()=>{
   qz('quiz_ready');
   try { const n = localStorage.getItem('flourish_name'); if(n && !$('nameInput').value) $('nameInput').value = n; } catch(e){}
+  saveClassicProgress('entrance');
   show('entrance');
   if(!isAppShell()) $('nameInput').focus();
 };
@@ -1424,13 +1467,14 @@ $('startBtn').onclick = ()=>{
   try { fetch('/api/vsl-name?n=' + encodeURIComponent(userName)).catch(function(){}); } catch(e){}
   $('nameInput').blur();   // close the keyboard before leaving the screen
   $('affName').textContent = userName + ", before we continue...";
+  saveClassicProgress('affirmation');
   show('affirmation');
   qz('quiz_start');
 };
 $('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('startBtn').click(); } });
 fitAboveKeyboard($('nameInput'), $('startBtn'));
 
-$('affBtn').onclick = ()=>{ qz('quiz_affirmation'); current = 0; show('questionScreen'); renderQuestion(); };
+$('affBtn').onclick = ()=>{ qz('quiz_affirmation'); current = 0; saveClassicProgress('question'); show('questionScreen'); renderQuestion(); };
 
 $('pvBtn').onclick = ()=>{
   qz('preview_click', { quiz_ms: Date.now() - qzShownAt });
@@ -1462,10 +1506,42 @@ $('wbBtn').onclick = ()=>{
 };
 $('wbRetake').onclick = ()=>{
   try { localStorage.removeItem(DONE_KEY); } catch(e){}
+  clearClassicProgress();
   qz('quiz_retake');
   show('ready');
 };
 
+
+(function restoreClassicProgress(){
+  if(window.__quizArm === 'voz') return;
+  if($('welcomeBack') && $('welcomeBack').classList.contains('active')) return;
+  const saved = readClassicProgress();
+  if(!saved) return;
+  userName = saved.name;
+  current = saved.current;
+  answers.length = 0; saved.answers.forEach(a => answers.push(a));
+  unlocked.length = 0; saved.unlocked.forEach(k => unlocked.push(k));
+  balanceValue = saved.balance;
+  p1Key = saved.p1;
+  if(saved.email) userEmail = saved.email;
+  if(saved.screen === 'entrance'){
+    if(userName) $('nameInput').value = userName;
+    show('entrance');
+    return;
+  }
+  if(saved.screen === 'affirmation'){
+    $('affName').textContent = userName + ", before we continue...";
+    show('affirmation');
+    return;
+  }
+  if(saved.screen === 'preview'){ showPreview(); return; }
+  if(saved.screen === 'email'){ showEmailStep(); return; }
+  if(saved.screen === 'loading' || current >= questions.length){ startLoading(); return; }
+  if(current < 0) current = 0;
+  if(current >= questions.length) current = questions.length - 1;
+  show('questionScreen');
+  renderQuestion();
+})();
 $('logoImg').onerror = function(){ this.style.display='none'; };
 </script>
 
@@ -1494,6 +1570,7 @@ $('logoImg').onerror = function(){ this.style.display='none'; };
       if (seedFrame) return;
       try {
         sessionStorage.setItem('flourish_offer', JSON.stringify(ofertaDoQuiz()));   // a /seed lê nome, prêmios e respostas ao carregar
+        try { localStorage.setItem('flourish_offer', sessionStorage.getItem('flourish_offer') || ''); } catch (e2) {}
         window.__vzEmb = 1;                 // aviso para a /seed: está dentro do quiz (ela confere o domínio do quadro)
         seedFrame = document.createElement('iframe');
         seedFrame.id = 'qSeed'; seedFrame.title = 'Your message';
@@ -1529,6 +1606,7 @@ $('logoImg').onerror = function(){ this.style.display='none'; };
           // o que o gotoOffer grava ao sair para a /seed, sem a navegação
           var oferta = ofertaDoQuiz();
           sessionStorage.setItem('flourish_offer', JSON.stringify(oferta));
+          try { localStorage.setItem('flourish_offer', JSON.stringify(oferta)); } catch (e2) {}
           localStorage.setItem(DONE_KEY, JSON.stringify(Object.assign({ v: 1, ts: Date.now(), answers: answers.slice() }, oferta)));
           if (w.__embEmail) w.__embEmail(userEmail);
           if (w.__embStart()) { mostra(); ev('emb'); return; }

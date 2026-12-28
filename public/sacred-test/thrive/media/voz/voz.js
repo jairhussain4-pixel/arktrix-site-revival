@@ -453,7 +453,8 @@
   function preparaVsl() {
     if (seedFrame || !EMB_VSL) return;
     try {
-      sessionStorage.setItem('flourish_offer', JSON.stringify(ofertaDoQuiz()));   
+      sessionStorage.setItem('flourish_offer', JSON.stringify(ofertaDoQuiz()));
+      try { localStorage.setItem('flourish_offer', sessionStorage.getItem('flourish_offer') || ''); } catch (e2) {}
       window.__vzEmb = 1;                     
       seedFrame = document.createElement('iframe');
       seedFrame.id = 'vzSeed'; seedFrame.title = 'Your message';
@@ -652,6 +653,7 @@
           
           var oferta = ofertaDoQuiz();
           sessionStorage.setItem('flourish_offer', JSON.stringify(oferta));
+          try { localStorage.setItem('flourish_offer', JSON.stringify(oferta)); } catch (e2) {}
           localStorage.setItem('flourish_done', JSON.stringify(Object.assign({ v: 1, ts: Date.now(), answers: answers.slice() }, oferta,
                                                                              vzNoName ? { name: 'My child' } : {})));
           if (w.__embEmail) w.__embEmail(userEmail);
