@@ -20,4 +20,16 @@ describe("App routing", () => {
     expect(router.matchRoutes("/quiz-4").at(-1)?.routeId).toBe("/quiz-4");
     expect(router.matchRoutes("/offer-4").at(-1)?.routeId).toBe("/offer-4");
   });
+
+  it("matches Offer 4 checkout and cloned upsell pages", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/checkout-4").at(-1)?.routeId).toBe("/checkout-4/");
+    expect(router.matchRoutes("/checkout-4/97").at(-1)?.routeId).toBe("/checkout-4/$tier");
+    expect(router.matchRoutes("/offer-4/upsell").at(-1)?.routeId).toBe("/offer-4/upsell");
+    expect(router.matchRoutes("/offer-4/upsell-2").at(-1)?.routeId).toBe("/offer-4/upsell-2");
+    expect(router.matchRoutes("/offer-4/upsell-3").at(-1)?.routeId).toBe("/offer-4/upsell-3");
+    expect(router.matchRoutes("/offer-4/vip-blessing").at(-1)?.routeId).toBe(
+      "/offer-4/vip-blessing",
+    );
+  });
 });

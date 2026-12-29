@@ -172,8 +172,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <script>
 (function(){
 var $ = function(id){ return document.getElementById(id); };
-/* Offer 4 uses the existing Offer 2 Whop checkout, with UTMs and the quiz name preserved. */
-var seedLinks = { "27": "/checkout-2?tier=starter", "47": "/checkout-2?tier=core", "77": "/checkout-2?tier=abundance", "100": "/checkout-2?tier=covenant" };
+/* Offer 4 uses its own Whop checkout (/checkout-4), with UTMs and the quiz name preserved. */
+var seedLinks = { "27": "/checkout-4?tier=starter", "47": "/checkout-4?tier=core", "77": "/checkout-4?tier=abundance", "100": "/checkout-4?tier=covenant" };
 var PORTALS = {"mult": {"name": "100x Multiplication", "img": "/offer-4/offer/100X-god.jpg"}, "future": {"name": "I Choose My Future", "img": "/offer-4/offer/I-choose-my-future.jpg"}, "faith": {"name": "Faith Decision", "img": "/offer-4/offer/Faith.jpg"}, "home": {"name": "Dream Home", "img": "/offer-4/offer/dream-house.jpg"}, "car": {"name": "Dream Car", "img": "/offer-4/offer/Dream-car.jpg"}, "family": {"name": "Happy Family", "img": "/offer-4/offer/family.jpg"}, "health": {"name": "Perfect Health", "img": "/offer-4/offer/health.jpg"}, "abundance": {"name": "Abundance", "img": "/offer-4/offer/abundance.jpg"}, "boost": {"name": "100x Boost", "img": "/offer-4/offer/100x-boost.jpg"}, "blocks": {"name": "Blocks Broken", "img": "/offer-4/offer/blocks-broken.jpg"}};
 var FINAL_ORDER = ["future","faith","home","car","family","health","abundance","boost","blocks","mult"];
 

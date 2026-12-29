@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { confirmedMemberVip } from "../member-vip.server";
 import { signMember } from "../member-session.server";
-import { VIP_WHOP_PLANS } from "../whop";
+import { OFFER4_VIP_PLANS, VIP_WHOP_PLANS } from "../whop";
 
 const fetchMock = vi.fn<typeof fetch>();
 const email = "vip@example.test";
@@ -17,7 +17,7 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); fetchMock.mockReset(); });
 
 describe("VIP purchase confirmation", () => {
-  it.each(Object.values(VIP_WHOP_PLANS).map(({ plan }) => plan))("confirms a paid VIP plan %s", async (plan) => {
+  it.each([...Object.values(VIP_WHOP_PLANS).map(({ plan }) => plan), ...Object.values(OFFER4_VIP_PLANS)])("confirms a paid VIP plan %s", async (plan) => {
     fetchMock.mockResolvedValue(respond([payment(plan)]));
     expect(await confirmedMemberVip(await signMember(email))).toEqual({ purchased: true });
   });

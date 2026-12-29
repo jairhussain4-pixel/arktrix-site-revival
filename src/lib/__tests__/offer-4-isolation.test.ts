@@ -8,7 +8,12 @@ import { TTP_PIXEL_ID } from "../purchase-tracking";
 const read = (path: string) => readFileSync(path, "utf8");
 const quiz4 = read("src/site/quiz-4.html");
 const offer4 = read("src/site/offer-4.html");
+const upsell4 = read("src/site/offer-4-upsell.html");
+const upsell42 = read("src/site/offer-4-upsell-2.html");
+const upsell43 = read("src/site/offer-4-upsell-3.html");
+const vip4 = read("src/site/offer-4-vip-blessing.html");
 const pages = [quiz4, offer4];
+const upsellPages = [upsell4, upsell42, upsell43, vip4];
 
 const FORBIDDEN = [
   "mylightguide.com",
@@ -31,8 +36,16 @@ function funnelLinks(html: string): string[] {
     .filter((link) => !link.startsWith("/offer-4/"));
 }
 
+function offer4FunnelLinks(html: string): string[] {
+  return [
+    ...html.matchAll(/["'](\/(?:checkout-4(?:\/[^"'\s]*)?|offer-4\/upsell(?:-[23])?))["']/g),
+  ].map((m) => m[1] ?? "");
+}
+
 function mediaPaths(html: string): string[] {
-  return [...html.matchAll(/\/offer-4\/[^"'?\s]+/g)].map((m) => m[0] ?? "");
+  return [...html.matchAll(/\/offer-4\/[^"'?\s]+\.(?:mp4|mp3|jpg|jpeg|png|webp)/g)].map(
+    (m) => m[0] ?? "",
+  );
 }
 
 function hostedFiles(dir: string): string[] {
@@ -57,23 +70,60 @@ describe("fourth offer isolation", () => {
     expect(offer4).toContain("ttp4_offer_state");
     expect(offer4).toContain("ttp4_vsl_progress");
     for (const page of pages) {
-      expect(page).not.toMatch(/planfaith_offer|ttt_offer_state|ttp3_offer_state|planfaith_quiz_progress|ttt_quiz_progress|ttp3_quiz_progress/);
+      expect(page).not.toMatch(
+        /planfaith_offer|ttt_offer_state|ttp3_offer_state|planfaith_quiz_progress|ttt_quiz_progress|ttp3_quiz_progress/,
+      );
     }
     expect(funnelLinks(quiz4)).toEqual(["/offer-4"]);
   });
 
-  it("links the four seed buttons to the existing Offer 2 Whop checkout", () => {
-    expect(offer4).toContain('"/checkout-2?tier=starter"');
-    expect(offer4).toContain('"/checkout-2?tier=core"');
-    expect(offer4).toContain('"/checkout-2?tier=abundance"');
-    expect(offer4).toContain('"/checkout-2?tier=covenant"');
+  it("links the four seed buttons to Offer 4's own Whop checkout", () => {
+    expect(offer4).toContain('"/checkout-4?tier=starter"');
+    expect(offer4).toContain('"/checkout-4?tier=core"');
+    expect(offer4).toContain('"/checkout-4?tier=abundance"');
+    expect(offer4).toContain('"/checkout-4?tier=covenant"');
     expect(offer4).toContain("encodeURIComponent(st.name.trim())");
-    expect(funnelLinks(offer4).filter((link) => link.startsWith("/checkout")).sort()).toEqual([
-      "/checkout-2?tier=abundance",
-      "/checkout-2?tier=core",
-      "/checkout-2?tier=covenant",
-      "/checkout-2?tier=starter",
+    expect(
+      funnelLinks(offer4)
+        .filter((link) => link.startsWith("/checkout"))
+        .sort(),
+    ).toEqual([
+      "/checkout-4?tier=abundance",
+      "/checkout-4?tier=core",
+      "/checkout-4?tier=covenant",
+      "/checkout-4?tier=starter",
     ]);
+    expect(offer4).not.toContain("/checkout-2");
+  });
+
+  it("chains the cloned upsells 1 → 2 → 3 → members, like the first offer", () => {
+    expect(offer4FunnelLinks(upsell4).sort()).toEqual([
+      "/checkout-4/147",
+      "/checkout-4/97",
+      "/offer-4/upsell-2",
+    ]);
+    expect([...new Set(offer4FunnelLinks(upsell42))].sort()).toEqual([
+      "/checkout-4/sanctuary",
+      "/offer-4/upsell-3",
+    ]);
+    expect(offer4FunnelLinks(upsell43)).toEqual(["/checkout-4/seals"]);
+    expect(upsell43).toContain('href="/members"');
+    expect(vip4).toContain("window.pfWithTracking('/checkout-4/' + tier)");
+    expect(upsell4).toContain("/offer-4/upsells/upsell_vsl.mp4");
+    expect(upsell42).toContain("/offer-4/upsells/upsell2_vsl.mp4");
+    expect(upsell42).toContain("/offer-4/upsells/sanctuary_phone.jpg");
+    expect(upsell43).toContain("/offer-4/upsells/upsell3_vsl.mp4");
+    expect(vip4).toContain("/offer-4/upsells/vip-vsl.mp4");
+    for (const page of [upsell4, upsell42, upsell43, vip4]) {
+      expect(page).not.toMatch(/\/checkout\/(?:97|147|sanctuary|seals|vip-)/);
+      expect(page).not.toContain("__l5e/assets-v1");
+      expect(page).not.toMatch(/ttp_up_seen|ttp_up2_seen|ttp_up3_seen|ttp_vip_blessing_seen/);
+    }
+    expect(upsell4).toContain("ttp4_up_seen");
+    expect(upsell4).toContain("ttp4_up_vsl_progress");
+    expect(upsell42).toContain("ttp4_up2_seen");
+    expect(upsell43).toContain("ttp4_up3_seen");
+    expect(vip4).toContain("ttp4_vip_blessing_seen");
   });
 
   it("uses the Jesus gate, native VSL, and this site's Pixel", () => {
@@ -82,7 +132,7 @@ describe("fourth offer isolation", () => {
     expect(offer4).toContain('<video id="vsl"');
     expect(offer4).toContain("/offer-4/vsl/vsl-offer.mp4");
     expect(offer4).not.toMatch(/<vturb|smartplayer|converteai/i);
-    for (const page of pages) {
+    for (const page of [...pages, ...upsellPages]) {
       expect(page).toContain(`fbq('init', '${TTP_PIXEL_ID}'`);
       expect(page).toContain("__metaTrack('PageView')");
     }
@@ -90,12 +140,20 @@ describe("fourth offer isolation", () => {
 
   it("contains none of the competitor trackers, domains, or clone locks", () => {
     for (const page of pages) {
-      for (const marker of FORBIDDEN) expect(page.toLowerCase()).not.toContain(marker.toLowerCase());
+      for (const marker of FORBIDDEN)
+        expect(page.toLowerCase()).not.toContain(marker.toLowerCase());
     }
   });
 
   it("resolves every referenced media file from the isolated public folder", () => {
-    const referenced = new Set([...mediaPaths(quiz4), ...mediaPaths(offer4)]);
+    const referenced = new Set([
+      ...mediaPaths(quiz4),
+      ...mediaPaths(offer4),
+      ...mediaPaths(upsell4),
+      ...mediaPaths(upsell42),
+      ...mediaPaths(upsell43),
+      ...mediaPaths(vip4),
+    ]);
     expect(referenced.size).toBeGreaterThan(20);
     for (const url of referenced) {
       const file = join("public", url);
@@ -103,14 +161,18 @@ describe("fourth offer isolation", () => {
       expect(statSync(file).size).toBeGreaterThan(0);
     }
     const hosted = hostedFiles("public/offer-4");
-    expect(hosted.length).toBeGreaterThanOrEqual(45);
+    expect(hosted.length).toBeGreaterThanOrEqual(53);
     for (const file of hosted) expect(statSync(file).size).toBeGreaterThan(0);
   });
 
   it("serves /quiz-4 and /offer-4 through htmlResponse with Pixel, UTMify persistence, and pull-to-refresh containment", async () => {
     expect(read("src/routes/quiz-4.tsx")).toContain("htmlResponse(html)");
     expect(read("src/routes/offer-4.tsx")).toContain("htmlResponse(html)");
-    for (const page of pages) {
+    expect(read("src/routes/offer-4.upsell.tsx")).toContain("htmlResponse(html)");
+    expect(read("src/routes/offer-4.upsell-2.tsx")).toContain("htmlResponse(html)");
+    expect(read("src/routes/offer-4.upsell-3.tsx")).toContain("htmlResponse(html)");
+    expect(read("src/routes/offer-4.vip-blessing.tsx")).toContain("htmlResponse(html)");
+    for (const page of [...pages, ...upsellPages]) {
       const response = htmlResponse(page);
       expect(response.status).toBe(200);
       const html = await response.text();
@@ -180,9 +242,22 @@ describe("fourth offer isolation", () => {
   });
 
   it("leaves the other offers' pages without any offer 4 link or storage key", () => {
-    for (const name of ["index", "offer", "quiz-2", "offer-2", "quiz-3", "offer-3", "upsell", "upsell-2", "upsell-3"]) {
+    for (const name of [
+      "index",
+      "offer",
+      "quiz-2",
+      "offer-2",
+      "quiz-3",
+      "offer-3",
+      "upsell",
+      "upsell-2",
+      "upsell-3",
+      "vip-blessing",
+    ]) {
       const html = read(`src/site/${name}.html`);
-      expect(html).not.toMatch(/quiz-4|offer-4|ttp4_quiz_progress|ttp4_offer_state|ttp4_vsl_progress/);
+      expect(html).not.toMatch(
+        /quiz-4|offer-4|checkout-4|ttp4_quiz_progress|ttp4_offer_state|ttp4_vsl_progress|ttp4_up_seen/,
+      );
     }
   });
 });

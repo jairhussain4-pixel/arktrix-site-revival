@@ -4,7 +4,7 @@ import { SITE_URL, deliveryEmailHtml, sanctuaryEmailHtml, sealsEmailHtml, ebookF
 import { vipEmailForTier } from "@/lib/vip-delivery";
 import { orderBumpFiles } from "@/lib/order-bump-delivery";
 import { recoveryProduct, recoveryUrl, isFirstFailure, recoveryEmailHtml, RECOVERY_SUBJECT } from "@/lib/payment-recovery";
-import { isOffer3Plan, isSacredTestUpsellPlan, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
+import { isOffer3Plan, isSacredTestUpsellPlan, OFFER4_BUMP_PLANS, OFFER4_FRONT_PLANS, OFFER4_UPSELL_PLANS, OFFER4_VIP_PLANS, tierFromPlan, verifyWhopSignature } from "@/lib/whop";
 import { ES_EMAIL_TAG, esDelivery, esProductPlan, esPaymentBumps } from "@/lib/es-delivery";
 import { OFFER3_EMAIL_TAG, offer3Delivery } from "@/lib/offer-3-delivery";
 import { SACRED_TEST_EMAIL_TAG, SACRED_TEST_SENDER, sacredProductPlan, sacredTestDelivery } from "@/lib/sacred-test-delivery";
@@ -120,9 +120,30 @@ function collectPaymentPlanIds(p: Pick<Payment, "variant_id" | "plan" | "line_it
   return [...seen];
 }
 
+const OFFER4_PLAN_IDS: ReadonlySet<string> = new Set([
+  ...Object.values(OFFER4_FRONT_PLANS),
+  ...Object.values(OFFER4_BUMP_PLANS),
+  ...Object.values(OFFER4_UPSELL_PLANS),
+  ...Object.values(OFFER4_VIP_PLANS),
+]);
+
+function isOffer4Payment(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">): boolean {
+  if (p.metadata?.["offer"] === "4") return true;
+  return collectPaymentPlanIds(p).some((id) => OFFER4_PLAN_IDS.has(id));
+}
+
 function paymentOrderBumps(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">) {
   const planIds = collectPaymentPlanIds(p);
-  return ORDER_BUMPS.filter((b) => planIds.includes(b.planId) || p.metadata?.[b.metadataKey] === "true");
+  const offer4 = isOffer4Payment(p);
+  return ORDER_BUMPS.flatMap((b) => {
+    const offer4Plan = OFFER4_BUMP_PLANS[b.id];
+    const matchedOffer4 = Boolean(offer4Plan && planIds.includes(offer4Plan));
+    const matchedOffer1 = planIds.includes(b.planId);
+    if (!matchedOffer4 && !matchedOffer1 && p.metadata?.[b.metadataKey] !== "true") return [];
+    // Keep offer 1/2 UTMify plan IDs unchanged; offer 4 reports the plan that was actually charged.
+    const planId = matchedOffer4 || (offer4 && !matchedOffer1) ? (offer4Plan ?? b.planId) : b.planId;
+    return [{ ...b, planId }];
+  });
 }
 
 const deliveredSacredPayments = new Set<string>();
@@ -152,10 +173,15 @@ function sacredCheckoutFirstName(p: Payment): string {
 }
 
 export function whopTier(p: Pick<Payment, "variant_id" | "plan" | "line_items" | "metadata">): number | null {
+  let bumpTier: number | null = null;
   for (const id of collectPaymentPlanIds(p)) {
     const resolved = tierFromPlan(id);
-    if (resolved !== null) return resolved;
+    if (resolved === null) continue;
+    // Offer 4 bump plans decode to 1700/1400; prefer a deliverable product tier on mixed carts.
+    if (ebookForAmount(resolved)) return resolved;
+    if (bumpTier === null) bumpTier = resolved;
   }
+  if (bumpTier !== null) return bumpTier;
   const ref = typeof p.metadata?.["ref"] === "string" ? (p.metadata["ref"] as string) : null;
   const fromRef = decodeTier(ref);
   if (fromRef !== null) return fromRef;
