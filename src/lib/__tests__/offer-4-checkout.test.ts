@@ -215,10 +215,10 @@ describe("fourth offer checkout plans", () => {
     ["97", "97", "/offer-4/upsell-2"],
     ["147", "147", "/offer-4/upsell-2"],
     ["sanctuary", "19", "/offer-4/upsell-3"],
-    ["seals", "347", "/members"],
-    ["vip-147", "1147", "/members"],
-    ["vip-197", "1197", "/members"],
-    ["vip-297", "1297", "/members"],
+    ["seals", "347", "/offer-4/members"],
+    ["vip-147", "1147", "/offer-4/members"],
+    ["vip-197", "1197", "/offer-4/members"],
+    ["vip-297", "1297", "/offer-4/members"],
   ] as const)(
     "upsell %s charges its dedicated plan and returns to the offer 4 chain",
     async (slug, tier, next) => {

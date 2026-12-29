@@ -10,7 +10,7 @@ import {
 import { OFFER4_BUMP_PLANS, OFFER4_FRONT_PLANS } from "./whop";
 
 /**
- * Offer 4 (Jesus quiz): /quiz-4 → /offer-4 → /checkout-4 → /offer-4/upsell → /offer-4/upsell-2 → /offer-4/upsell-3 → /members.
+ * Offer 4 (Jesus quiz): /quiz-4 → /offer-4 → /checkout-4 → /offer-4/upsell → /offer-4/upsell-2 → /offer-4/upsell-3 → /offer-4/members.
  * Browser-safe. Everything here is offer 4's own; offer 1's maps and pages are only read, never changed.
  */
 export const OFFER4_PATHS = {
@@ -20,7 +20,7 @@ export const OFFER4_PATHS = {
   upsell2: "/offer-4/upsell-2",
   upsell3: "/offer-4/upsell-3",
   vip: "/offer-4/vip-blessing",
-  members: "/members",
+  members: "/offer-4/members",
 } as const;
 
 /** Front tier → price key of OFFER4_FRONT_PLANS (same four prices as offer 1). */

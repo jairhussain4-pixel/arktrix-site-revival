@@ -26,7 +26,7 @@
     if (!href || href.charAt(0) === '#') return;
     try {
       var target = new URL(href, location.href);
-      if (target.origin !== location.origin || !/^\/(?:$|quiz\/?$|quiz-4\/?$|start\/?$|offer\/?$|offer-4(?:\/(?:upsell(?:-[23])?|vip-blessing))?\/?$|upsell(?:-[23])?\/?$|privacy\/?$|terms\/?$|refund\/?$|support\/?$|members\/?$|checkout(?:\/|$)|checkout-4(?:\/|$))/.test(target.pathname)) return;
+      if (target.origin !== location.origin || !/^\/(?:$|quiz\/?$|quiz-4\/?$|start\/?$|offer\/?$|offer-4(?:\/(?:upsell(?:-[23])?|vip-blessing|members))?\/?$|upsell(?:-[23])?\/?$|privacy\/?$|terms\/?$|refund\/?$|support\/?$|members\/?$|checkout(?:\/|$)|checkout-4(?:\/|$))/.test(target.pathname)) return;
       link.href = tracked(target.toString()).toString();
     } catch (e) {}
   }

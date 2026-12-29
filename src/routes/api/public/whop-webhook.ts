@@ -310,13 +310,14 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const sacred = sacredPlanId ? sacredTestDelivery(sacredPlanId, sacredFirstName) : null;
 
         const url = SITE_URL + ebook.file;
-        const vipEmail = !sacred && ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL) : null;
+        const membersPath = isOffer4Payment(p) ? "/offer-4/members" : "/members";
+        const vipEmail = !sacred && ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL, membersPath) : null;
         const bumps = pt || sacred ? [] : esPlan ? esPaymentBumps(planIds, p.metadata) : paymentOrderBumps(p);
         const es = esPlan ? esDelivery(esPlan, name, esPaymentBumps(planIds, p.metadata)) : null;
         const productTitle = sacred?.title ?? es?.title ?? pt?.title ?? ebook.title;
         const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy, files: orderBumpFiles(b.id) }));
         const subject = sacred ? sacred.subject : es ? es.subject : pt ? pt.subject : vipEmail ? vipEmail.subject : ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
-        const baseHtml = sacred ? sacred.html : es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url) : ebook.sanctuary ? sanctuaryEmailHtml(name) : deliveryEmailHtml(name, ebook.title, url, ebook.plan);
+        const baseHtml = sacred ? sacred.html : es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : ebook.seals ? sealsEmailHtml(name, url, membersPath) : ebook.sanctuary ? sanctuaryEmailHtml(name, membersPath) : deliveryEmailHtml(name, ebook.title, url, ebook.plan, membersPath);
         const isSacredUpsell = !pt && !esPlan && !sacredPlanId && planIds.some(isSacredTestUpsellPlan);
         const rawHtmlContent = sacred || vipEmail || pt || es ? baseHtml : withOrderBumpsEmailHtml(baseHtml, bumpDeliveries);
         const htmlContent = isSacredUpsell ? rawHtmlContent.replaceAll(`${SITE_URL}/members`, `${SITE_URL}/sacred-test/members/`) : rawHtmlContent;

@@ -76,6 +76,8 @@ describe("offer 4 webhook delivery", () => {
     const brevo = fetchMock.mock.calls.find(([url]) => String(url).includes("api.brevo.com"));
     const payload = JSON.parse(String(brevo?.[1]?.body)) as { htmlContent: string };
     expect(payload.htmlContent).toContain("/downloads/Seed_of_Faith_100_Prayers_7c806620bf71.pdf");
+    expect(payload.htmlContent).toContain(`${SITE_URL}/offer-4/members`);
+    expect(payload.htmlContent).not.toContain(`${SITE_URL}/members"`);
     for (const file of [...orderBumpFiles("chains_broken"), ...orderBumpFiles("restored_hearts")]) {
       expect(payload.htmlContent).toContain(new URL(file.url, SITE_URL).href);
     }
@@ -115,6 +117,7 @@ describe("offer 4 webhook delivery", () => {
       ),
     ) as { htmlContent: string };
     expect(email.htmlContent).toContain(SITE_URL + ebook.file);
+    expect(email.htmlContent).toContain(`${SITE_URL}/offer-4/members`);
   });
 
   it("welcomes an offer 4 Sanctuary trial and stays silent on the paid renewal", async () => {
@@ -140,6 +143,11 @@ describe("offer 4 webhook delivery", () => {
     expect(
       fetchMock.mock.calls.filter(([url]) => String(url).includes("api.brevo.com")),
     ).toHaveLength(1);
+    const welcome = JSON.parse(
+      String(fetchMock.mock.calls.find(([url]) => String(url).includes("api.brevo.com"))?.[1]?.body),
+    ) as { htmlContent: string };
+    expect(welcome.htmlContent).toContain(`${SITE_URL}/offer-4/members`);
+    expect(welcome.htmlContent).not.toContain(`${SITE_URL}/members"`);
     const trialCapi = fetchMock.mock.calls.filter(([url]) =>
       String(url).includes("graph.facebook.com"),
     );
@@ -183,6 +191,8 @@ describe("offer 4 webhook delivery", () => {
       ),
     ) as { htmlContent: string; tags: string[] };
     expect(email.tags).toEqual(["vip-blessing-delivery"]);
-    expect(email.htmlContent).toBe(vipEmailForTier(cents, null, SITE_URL)?.html);
+    expect(email.htmlContent).toBe(vipEmailForTier(cents, null, SITE_URL, "/offer-4/members")?.html);
+    expect(email.htmlContent).toContain(`${SITE_URL}/offer-4/members`);
+    expect(vipEmailForTier(cents, null, SITE_URL)?.html).toContain(`${SITE_URL}/members`);
   });
 });

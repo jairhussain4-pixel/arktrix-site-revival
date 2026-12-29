@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { verifyMember } from "@/lib/member-session.server";
-import { MEMBER_PT_SYNC_KEYS, MEMBER_SYNC_KEYS } from "@/lib/member-sync-keys";
+import { MEMBER_O4_SYNC_KEYS, MEMBER_PT_SYNC_KEYS, MEMBER_SYNC_KEYS } from "@/lib/member-sync-keys";
 
 const bodySchema = z.object({
   token: z.string().max(600),
   data: z.record(z.string(), z.unknown()),
 });
 
-const ALLOWED_SYNC_KEYS = [...MEMBER_SYNC_KEYS, ...MEMBER_PT_SYNC_KEYS] as const;
+const ALLOWED_SYNC_KEYS = [...MEMBER_SYNC_KEYS, ...MEMBER_PT_SYNC_KEYS, ...MEMBER_O4_SYNC_KEYS] as const;
 
 /** Saves the member's progress (streak, prosperity, guide chat, favourites). */
 export const Route = createFileRoute("/api/public/member-sync")({

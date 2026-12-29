@@ -107,7 +107,12 @@ describe("fourth offer isolation", () => {
       "/offer-4/upsell-3",
     ]);
     expect(offer4FunnelLinks(upsell43)).toEqual(["/checkout-4/seals"]);
-    expect(upsell43).toContain('href="/members"');
+    expect(upsell4).toContain('href="/offer-4/members"');
+    expect(upsell43).toContain('href="/offer-4/members"');
+    expect(vip4).toContain('href="/offer-4/members"');
+    expect(upsell4).not.toContain('href="/members"');
+    expect(upsell43).not.toContain('href="/members"');
+    expect(vip4).not.toContain('href="/members"');
     expect(vip4).toContain("window.pfWithTracking('/checkout-4/' + tier)");
     expect(upsell4).toContain("/offer-4/upsells/upsell_vsl.mp4");
     expect(upsell42).toContain("/offer-4/upsells/upsell2_vsl.mp4");

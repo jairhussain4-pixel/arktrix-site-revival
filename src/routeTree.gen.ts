@@ -55,6 +55,7 @@ import { Route as EsTermsRouteImport } from './routes/es.terms'
 import { Route as EsUpsellRouteImport } from './routes/es.upsell'
 import { Route as EsUpsell2RouteImport } from './routes/es.upsell-2'
 import { Route as EsUpsell3RouteImport } from './routes/es.upsell-3'
+import { Route as Offer4MembersRouteImport } from './routes/offer-4.members'
 import { Route as Offer4UpsellRouteImport } from './routes/offer-4.upsell'
 import { Route as Offer4Upsell2RouteImport } from './routes/offer-4.upsell-2'
 import { Route as Offer4Upsell3RouteImport } from './routes/offer-4.upsell-3'
@@ -316,6 +317,11 @@ const EsUpsell3Route = EsUpsell3RouteImport.update({
   path: '/es/upsell-3',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Offer4MembersRoute = Offer4MembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => Offer4Route,
+} as any)
 const Offer4UpsellRoute = Offer4UpsellRouteImport.update({
   id: '/upsell',
   path: '/upsell',
@@ -511,6 +517,7 @@ export interface FileRoutesByFullPath {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/offer-4/members': typeof Offer4MembersRoute
   '/offer-4/upsell': typeof Offer4UpsellRoute
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
   '/offer-4/upsell-3': typeof Offer4Upsell3Route
@@ -589,6 +596,7 @@ export interface FileRoutesByTo {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/offer-4/members': typeof Offer4MembersRoute
   '/offer-4/upsell': typeof Offer4UpsellRoute
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
   '/offer-4/upsell-3': typeof Offer4Upsell3Route
@@ -668,6 +676,7 @@ export interface FileRoutesById {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/offer-4/members': typeof Offer4MembersRoute
   '/offer-4/upsell': typeof Offer4UpsellRoute
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
   '/offer-4/upsell-3': typeof Offer4Upsell3Route
@@ -748,6 +757,7 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/offer-4/members'
     | '/offer-4/upsell'
     | '/offer-4/upsell-2'
     | '/offer-4/upsell-3'
@@ -826,6 +836,7 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/offer-4/members'
     | '/offer-4/upsell'
     | '/offer-4/upsell-2'
     | '/offer-4/upsell-3'
@@ -904,6 +915,7 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/offer-4/members'
     | '/offer-4/upsell'
     | '/offer-4/upsell-2'
     | '/offer-4/upsell-3'
@@ -1340,6 +1352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsUpsell3RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/offer-4/members': {
+      id: '/offer-4/members'
+      path: '/members'
+      fullPath: '/offer-4/members'
+      preLoaderRoute: typeof Offer4MembersRouteImport
+      parentRoute: typeof Offer4Route
+    }
     '/offer-4/upsell': {
       id: '/offer-4/upsell'
       path: '/upsell'
@@ -1554,6 +1573,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface Offer4RouteChildren {
+  Offer4MembersRoute: typeof Offer4MembersRoute
   Offer4UpsellRoute: typeof Offer4UpsellRoute
   Offer4Upsell2Route: typeof Offer4Upsell2Route
   Offer4Upsell3Route: typeof Offer4Upsell3Route
@@ -1561,6 +1581,7 @@ interface Offer4RouteChildren {
 }
 
 const Offer4RouteChildren: Offer4RouteChildren = {
+  Offer4MembersRoute: Offer4MembersRoute,
   Offer4UpsellRoute: Offer4UpsellRoute,
   Offer4Upsell2Route: Offer4Upsell2Route,
   Offer4Upsell3Route: Offer4Upsell3Route,

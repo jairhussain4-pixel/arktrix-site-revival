@@ -31,5 +31,7 @@ describe("App routing", () => {
     expect(router.matchRoutes("/offer-4/vip-blessing").at(-1)?.routeId).toBe(
       "/offer-4/vip-blessing",
     );
+    expect(router.matchRoutes("/offer-4/members").at(-1)?.routeId).toBe("/offer-4/members");
+    expect(router.matchRoutes("/members").at(-1)?.routeId).toBe("/members");
   });
 });
