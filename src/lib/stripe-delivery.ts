@@ -94,8 +94,8 @@ ${packages}`;
   return organized.includes(anchor) ? organized.replace(anchor, `${section}\n${anchor}`) : organized.replace("</div></body>", `${section}</div></body>`);
 }
 
-export function deliveryEmailHtml(name: string | null, title: string, url: string, plan = false): string {
-  if (plan) return planEmailHtml(name, title, url);
+export function deliveryEmailHtml(name: string | null, title: string, url: string, plan = false, membersPath = "/members"): string {
+  if (plan) return planEmailHtml(name, title, url, membersPath);
   const hi = name ? `Hi ${esc(name.split(" ")[0] ?? name)},` : "Hi,";
   return `<!doctype html><html><body style="margin:0;background:#f6f1e7;font-family:Georgia,serif;color:#2b2112">
 <div style="max-width:560px;margin:0 auto;padding:32px 24px;background:#fffaf0;border:1px solid #e6d3a3">
@@ -103,7 +103,7 @@ export function deliveryEmailHtml(name: string | null, title: string, url: strin
 <p>${hi}</p>
 <p>Thank you for your purchase. Your e-book <strong>${esc(title)}</strong> is ready.</p>
 <p style="text-align:center;margin:28px 0"><a href="${esc(url)}" style="background:#b8902f;color:#fff;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:bold">Download your e-book</a></p>
-<p style="text-align:center;margin:0 0 28px"><a href="${SITE_URL}/members" style="background:#141a2e;color:#f3d98b;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:bold">Open your Members Area</a></p>
+<p style="text-align:center;margin:0 0 28px"><a href="${SITE_URL}${membersPath}" style="background:#141a2e;color:#f3d98b;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:bold">Open your Members Area</a></p>
 <p style="font-size:13px">If the button doesn't work, copy this link:<br><a href="${esc(url)}">${esc(url)}</a></p>
 <p style="font-size:13px;color:#6b5a3a">Questions? Reply to this email or write to support@timetoprosperity.com.</p>
 <p style="font-size:12px;color:#9a8a6a">JARIK.CO · timetoprosperity.com</p>
@@ -111,7 +111,7 @@ export function deliveryEmailHtml(name: string | null, title: string, url: strin
 }
 
 /** E-mail de agradecimento e bênção do plano de 90 dias (upsell/downsell). */
-export function planEmailHtml(name: string | null, title: string, url: string): string {
+export function planEmailHtml(name: string | null, title: string, url: string, membersPath = "/members"): string {
   const hi = name ? `Dear ${esc(name.split(" ")[0] ?? name)},` : "Dear friend,";
   return `<!doctype html><html><body style="margin:0;background:#0b1020;font-family:Georgia,serif;color:#e9e2cf">
 <div style="max-width:560px;margin:0 auto;padding:36px 26px;background:#121a33;border:1px solid #c9a24a">
@@ -122,7 +122,7 @@ export function planEmailHtml(name: string | null, title: string, url: string): 
 <p>Over the next 90 days, three waves of blessing will move through your life: <strong>Wealth</strong>, <strong>Health</strong> and <strong>Love</strong>. Each day brings a verse, a morning decree, a simple action and an evening prayer.</p>
 <p style="font-style:italic;color:#f3d98b;border-left:3px solid #c9a24a;padding-left:12px">"The Lord bless you and keep you; the Lord make His face shine on you and be gracious to you." — Numbers 6:24-25</p>
 <p style="text-align:center;margin:28px 0 14px"><a href="${esc(url)}" style="background:#c9a24a;color:#0b1020;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:bold">Download ${esc(title)}</a></p>
-<p style="text-align:center;margin:0 0 26px"><a href="${SITE_URL}/members" style="border:1px solid #c9a24a;color:#f3d98b;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold">Open your Members Area</a></p>
+<p style="text-align:center;margin:0 0 26px"><a href="${SITE_URL}${membersPath}" style="border:1px solid #c9a24a;color:#f3d98b;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold">Open your Members Area</a></p>
 <p>May prosperity overflow in your home, may peace guard your family, and may every door that was closed open in His name.</p>
 <p>With blessings,<br>The Time to Prosperity team</p>
 <p style="font-size:13px;color:#a99f86">Link not working? Copy this: <a style="color:#f3d98b" href="${esc(url)}">${esc(url)}</a><br>Questions? Reply to this email or write to support@timetoprosperity.com.</p>
@@ -131,7 +131,7 @@ export function planEmailHtml(name: string | null, title: string, url: string): 
 }
 
 /** Welcome email for the Sanctuary subscription (dark + gold). */
-export function sanctuaryEmailHtml(name: string | null): string {
+export function sanctuaryEmailHtml(name: string | null, membersPath = "/members"): string {
   const first = (name ?? "").trim().split(/\s+/)[0] || "Beloved";
   const safe = first.replace(/[<>&"]/g, "");
   const item = (t: string, d: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #3a2c1d"><b style="color:#e9b84f">${t}</b><br><span style="color:#bda98b;font-size:14px">${d}</span></td></tr>`;
@@ -142,14 +142,14 @@ export function sanctuaryEmailHtml(name: string | null): string {
 <tr><td align="center"><h1 style="color:#fff;font-size:28px;margin:10px 0">Welcome to your Daily Sanctuary, ${safe}</h1>
 <p style="color:#bda98b;font-size:16px;line-height:1.6">Your 7 free days have begun. Every morning, a quiet place with God is waiting for you.</p></td></tr>
 <tr><td><table width="100%">${item("🌅 Sunrise Word", "A new verse and reflection every morning.")}${item("🕊️ Sanctuary SOS", "Prayers for the hard moments, whenever you need them.")}${item("📖 Answered-Prayer Journal", "Write your prayers and remember every answer.")}${item("🎧 Your Private Vault", "Prayer audios for peace, family and provision.")}</table></td></tr>
-<tr><td align="center" style="padding:26px 0 10px"><a href="${SITE_URL}/members" style="background:#e9b84f;color:#1a1006;text-decoration:none;font-weight:bold;padding:15px 30px;border-radius:10px;display:inline-block;font-family:Arial,sans-serif">Enter my Sanctuary</a></td></tr>
+<tr><td align="center" style="padding:26px 0 10px"><a href="${SITE_URL}${membersPath}" style="background:#e9b84f;color:#1a1006;text-decoration:none;font-weight:bold;padding:15px 30px;border-radius:10px;display:inline-block;font-family:Arial,sans-serif">Enter my Sanctuary</a></td></tr>
 <tr><td align="center" style="color:#e9b84f;font-style:italic;font-size:15px;padding-top:14px">"Come to me, all you who are weary and burdened, and I will give you rest." — Matthew 11:28</td></tr>
 <tr><td align="center" style="color:#8d7b62;font-size:12px;padding-top:20px;font-family:Arial,sans-serif">$0 today, then $19/month. Cancel anytime before day 7 and pay nothing. Questions? Reply to this email or write to support@timetoprosperity.com.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 /** E-mail de bênção e proteção do Upsell 3 (7 Holy Seals). */
-export function sealsEmailHtml(name: string | null, url: string): string {
+export function sealsEmailHtml(name: string | null, url: string, membersPath = "/members"): string {
   const hi = name ? `Dear ${esc(name.split(" ")[0] ?? name)},` : "Dear beloved,";
   return `<!doctype html><html><body style="margin:0;background:#130c06;font-family:Georgia,serif;color:#e9dcc6">
 <div style="max-width:560px;margin:0 auto;padding:36px 26px;background:#1c130b;border:1px solid #e9b84f;border-radius:16px">
@@ -160,7 +160,7 @@ export function sealsEmailHtml(name: string | null, url: string): string {
 <p>Thank you for your faith. From today, the 7 Holy Seals of Divine Protection stand over you, your home and your family.</p>
 <p style="font-style:italic;color:#e9b84f;border-left:3px solid #e9b84f;padding-left:12px">"He will cover you with His feathers, and under His wings you will find refuge; His faithfulness will be your shield." — Psalm 91:4</p>
 <p style="text-align:center;margin:28px 0 14px"><a href="${esc(url)}" style="background:#e9b84f;color:#1a1006;text-decoration:none;padding:14px 26px;border-radius:8px;font-weight:bold">Download The 7 Holy Seals</a></p>
-<p style="text-align:center;margin:0 0 26px"><a href="${SITE_URL}/members" style="border:1px solid #e9b84f;color:#e9b84f;text-decoration:none;padding:13px 24px;border-radius:8px;font-weight:bold">Enter my Sanctuary</a></p>
+<p style="text-align:center;margin:0 0 26px"><a href="${SITE_URL}${membersPath}" style="border:1px solid #e9b84f;color:#e9b84f;text-decoration:none;padding:13px 24px;border-radius:8px;font-weight:bold">Enter my Sanctuary</a></p>
 <p>May every seal guard your steps, may no weapon formed against you prosper, and may His peace rest upon your house.</p>
 <p>With blessings,<br>The Time to Prosperity team</p>
 <p style="font-size:13px;color:#8d7b62">Link not working? Copy this: <a style="color:#e9b84f" href="${esc(url)}">${esc(url)}</a><br>Questions? Reply to this email or write to support@timetoprosperity.com.</p>

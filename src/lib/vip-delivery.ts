@@ -176,6 +176,7 @@ export function vipEmailForTier(
   tierCents: number,
   name: string | null,
   siteUrl: string,
+  membersPath = "/members",
 ): { subject: string; html: string } | null {
   const pkg = VIP_PACKAGES[tierCents];
   if (!pkg) return null;
@@ -192,7 +193,7 @@ export function vipEmailForTier(
           <strong>How to save your files:</strong> Tap any <em>Download</em> button below. PDFs open in any reader or browser; MP3 audios play in any music app (on iPhone, tap Share &rarr; <em>Save to Files</em>).
         </div>
         ${sections}
-        <p style="margin:22px 0 6px;font-size:14px;line-height:1.6">You can also return anytime to your <a href="${esc(siteUrl)}/members" style="color:#b45309;font-weight:700">Members Area</a>.</p>
+        <p style="margin:22px 0 6px;font-size:14px;line-height:1.6">You can also return anytime to your <a href="${esc(siteUrl)}${membersPath}" style="color:#b45309;font-weight:700">Members Area</a>.</p>
         <p style="font-size:13px;color:#666;line-height:1.5">Need any help? Reply to this email or write to <a href="mailto:support@timetoprosperity.com" style="color:#1f2a44">support@timetoprosperity.com</a>.</p>
         <p style="margin:18px 0 0;font-size:14px">With love and prayer,<br><strong>Time to Prosperity</strong></p>
       </div>

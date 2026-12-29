@@ -41,6 +41,8 @@ import { Route as Checkout2IndexRouteImport } from './routes/checkout-2.index'
 import { Route as Checkout2TierRouteImport } from './routes/checkout-2.$tier'
 import { Route as Checkout3IndexRouteImport } from './routes/checkout-3.index'
 import { Route as Checkout3TierRouteImport } from './routes/checkout-3.$tier'
+import { Route as Checkout4IndexRouteImport } from './routes/checkout-4.index'
+import { Route as Checkout4TierRouteImport } from './routes/checkout-4.$tier'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutTierRouteImport } from './routes/checkout.$tier'
 import { Route as EsIndexRouteImport } from './routes/es.index'
@@ -53,6 +55,11 @@ import { Route as EsTermsRouteImport } from './routes/es.terms'
 import { Route as EsUpsellRouteImport } from './routes/es.upsell'
 import { Route as EsUpsell2RouteImport } from './routes/es.upsell-2'
 import { Route as EsUpsell3RouteImport } from './routes/es.upsell-3'
+import { Route as Offer4MembersRouteImport } from './routes/offer-4.members'
+import { Route as Offer4UpsellRouteImport } from './routes/offer-4.upsell'
+import { Route as Offer4Upsell2RouteImport } from './routes/offer-4.upsell-2'
+import { Route as Offer4Upsell3RouteImport } from './routes/offer-4.upsell-3'
+import { Route as Offer4VipBlessingRouteImport } from './routes/offer-4.vip-blessing'
 import { Route as SacredTestIndexRouteImport } from './routes/sacred-test.index'
 import { Route as SacredTestMembersRouteImport } from './routes/sacred-test.members'
 import { Route as SacredTestPrivacyRouteImport } from './routes/sacred-test.privacy'
@@ -240,6 +247,16 @@ const Checkout3TierRoute = Checkout3TierRouteImport.update({
   path: '/checkout-3/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Checkout4IndexRoute = Checkout4IndexRouteImport.update({
+  id: '/checkout-4/',
+  path: '/checkout-4/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Checkout4TierRoute = Checkout4TierRouteImport.update({
+  id: '/checkout-4/$tier',
+  path: '/checkout-4/$tier',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
   id: '/checkout/',
   path: '/checkout/',
@@ -299,6 +316,31 @@ const EsUpsell3Route = EsUpsell3RouteImport.update({
   id: '/es/upsell-3',
   path: '/es/upsell-3',
   getParentRoute: () => rootRouteImport,
+} as any)
+const Offer4MembersRoute = Offer4MembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => Offer4Route,
+} as any)
+const Offer4UpsellRoute = Offer4UpsellRouteImport.update({
+  id: '/upsell',
+  path: '/upsell',
+  getParentRoute: () => Offer4Route,
+} as any)
+const Offer4Upsell2Route = Offer4Upsell2RouteImport.update({
+  id: '/upsell-2',
+  path: '/upsell-2',
+  getParentRoute: () => Offer4Route,
+} as any)
+const Offer4Upsell3Route = Offer4Upsell3RouteImport.update({
+  id: '/upsell-3',
+  path: '/upsell-3',
+  getParentRoute: () => Offer4Route,
+} as any)
+const Offer4VipBlessingRoute = Offer4VipBlessingRouteImport.update({
+  id: '/vip-blessing',
+  path: '/vip-blessing',
+  getParentRoute: () => Offer4Route,
 } as any)
 const SacredTestIndexRoute = SacredTestIndexRouteImport.update({
   id: '/sacred-test/',
@@ -442,7 +484,7 @@ export interface FileRoutesByFullPath {
   '/offer': typeof OfferRoute
   '/offer-2': typeof Offer2Route
   '/offer-3': typeof Offer3Route
-  '/offer-4': typeof Offer4Route
+  '/offer-4': typeof Offer4RouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/quiz-2': typeof Quiz2Route
@@ -464,6 +506,7 @@ export interface FileRoutesByFullPath {
   '/vip-blessing': typeof VipBlessingRoute
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout-3/$tier': typeof Checkout3TierRoute
+  '/checkout-4/$tier': typeof Checkout4TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/es/members': typeof EsMembersRoute
   '/es/offer': typeof EsOfferRoute
@@ -474,6 +517,11 @@ export interface FileRoutesByFullPath {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/offer-4/members': typeof Offer4MembersRoute
+  '/offer-4/upsell': typeof Offer4UpsellRoute
+  '/offer-4/upsell-2': typeof Offer4Upsell2Route
+  '/offer-4/upsell-3': typeof Offer4Upsell3Route
+  '/offer-4/vip-blessing': typeof Offer4VipBlessingRoute
   '/sacred-test/members': typeof SacredTestMembersRoute
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
@@ -484,6 +532,7 @@ export interface FileRoutesByFullPath {
   '/sacred-test/vip-blessing': typeof SacredTestVipBlessingRoute
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
+  '/checkout-4/': typeof Checkout4IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/es/': typeof EsIndexRoute
   '/sacred-test/': typeof SacredTestIndexRoute
@@ -514,7 +563,7 @@ export interface FileRoutesByTo {
   '/offer': typeof OfferRoute
   '/offer-2': typeof Offer2Route
   '/offer-3': typeof Offer3Route
-  '/offer-4': typeof Offer4Route
+  '/offer-4': typeof Offer4RouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/quiz-2': typeof Quiz2Route
@@ -536,6 +585,7 @@ export interface FileRoutesByTo {
   '/vip-blessing': typeof VipBlessingRoute
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout-3/$tier': typeof Checkout3TierRoute
+  '/checkout-4/$tier': typeof Checkout4TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/es/members': typeof EsMembersRoute
   '/es/offer': typeof EsOfferRoute
@@ -546,6 +596,11 @@ export interface FileRoutesByTo {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/offer-4/members': typeof Offer4MembersRoute
+  '/offer-4/upsell': typeof Offer4UpsellRoute
+  '/offer-4/upsell-2': typeof Offer4Upsell2Route
+  '/offer-4/upsell-3': typeof Offer4Upsell3Route
+  '/offer-4/vip-blessing': typeof Offer4VipBlessingRoute
   '/sacred-test/members': typeof SacredTestMembersRoute
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
@@ -556,6 +611,7 @@ export interface FileRoutesByTo {
   '/sacred-test/vip-blessing': typeof SacredTestVipBlessingRoute
   '/checkout-2': typeof Checkout2IndexRoute
   '/checkout-3': typeof Checkout3IndexRoute
+  '/checkout-4': typeof Checkout4IndexRoute
   '/checkout': typeof CheckoutIndexRoute
   '/es': typeof EsIndexRoute
   '/sacred-test': typeof SacredTestIndexRoute
@@ -587,7 +643,7 @@ export interface FileRoutesById {
   '/offer': typeof OfferRoute
   '/offer-2': typeof Offer2Route
   '/offer-3': typeof Offer3Route
-  '/offer-4': typeof Offer4Route
+  '/offer-4': typeof Offer4RouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/quiz-2': typeof Quiz2Route
@@ -609,6 +665,7 @@ export interface FileRoutesById {
   '/vip-blessing': typeof VipBlessingRoute
   '/checkout-2/$tier': typeof Checkout2TierRoute
   '/checkout-3/$tier': typeof Checkout3TierRoute
+  '/checkout-4/$tier': typeof Checkout4TierRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/es/members': typeof EsMembersRoute
   '/es/offer': typeof EsOfferRoute
@@ -619,6 +676,11 @@ export interface FileRoutesById {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/offer-4/members': typeof Offer4MembersRoute
+  '/offer-4/upsell': typeof Offer4UpsellRoute
+  '/offer-4/upsell-2': typeof Offer4Upsell2Route
+  '/offer-4/upsell-3': typeof Offer4Upsell3Route
+  '/offer-4/vip-blessing': typeof Offer4VipBlessingRoute
   '/sacred-test/members': typeof SacredTestMembersRoute
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
@@ -629,6 +691,7 @@ export interface FileRoutesById {
   '/sacred-test/vip-blessing': typeof SacredTestVipBlessingRoute
   '/checkout-2/': typeof Checkout2IndexRoute
   '/checkout-3/': typeof Checkout3IndexRoute
+  '/checkout-4/': typeof Checkout4IndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/es/': typeof EsIndexRoute
   '/sacred-test/': typeof SacredTestIndexRoute
@@ -683,6 +746,7 @@ export interface FileRouteTypes {
     | '/vip-blessing'
     | '/checkout-2/$tier'
     | '/checkout-3/$tier'
+    | '/checkout-4/$tier'
     | '/checkout/$tier'
     | '/es/members'
     | '/es/offer'
@@ -693,6 +757,11 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/offer-4/members'
+    | '/offer-4/upsell'
+    | '/offer-4/upsell-2'
+    | '/offer-4/upsell-3'
+    | '/offer-4/vip-blessing'
     | '/sacred-test/members'
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
@@ -703,6 +772,7 @@ export interface FileRouteTypes {
     | '/sacred-test/vip-blessing'
     | '/checkout-2/'
     | '/checkout-3/'
+    | '/checkout-4/'
     | '/checkout/'
     | '/es/'
     | '/sacred-test/'
@@ -755,6 +825,7 @@ export interface FileRouteTypes {
     | '/vip-blessing'
     | '/checkout-2/$tier'
     | '/checkout-3/$tier'
+    | '/checkout-4/$tier'
     | '/checkout/$tier'
     | '/es/members'
     | '/es/offer'
@@ -765,6 +836,11 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/offer-4/members'
+    | '/offer-4/upsell'
+    | '/offer-4/upsell-2'
+    | '/offer-4/upsell-3'
+    | '/offer-4/vip-blessing'
     | '/sacred-test/members'
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
@@ -775,6 +851,7 @@ export interface FileRouteTypes {
     | '/sacred-test/vip-blessing'
     | '/checkout-2'
     | '/checkout-3'
+    | '/checkout-4'
     | '/checkout'
     | '/es'
     | '/sacred-test'
@@ -827,6 +904,7 @@ export interface FileRouteTypes {
     | '/vip-blessing'
     | '/checkout-2/$tier'
     | '/checkout-3/$tier'
+    | '/checkout-4/$tier'
     | '/checkout/$tier'
     | '/es/members'
     | '/es/offer'
@@ -837,6 +915,11 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/offer-4/members'
+    | '/offer-4/upsell'
+    | '/offer-4/upsell-2'
+    | '/offer-4/upsell-3'
+    | '/offer-4/vip-blessing'
     | '/sacred-test/members'
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
@@ -847,6 +930,7 @@ export interface FileRouteTypes {
     | '/sacred-test/vip-blessing'
     | '/checkout-2/'
     | '/checkout-3/'
+    | '/checkout-4/'
     | '/checkout/'
     | '/es/'
     | '/sacred-test/'
@@ -878,7 +962,7 @@ export interface RootRouteChildren {
   OfferRoute: typeof OfferRoute
   Offer2Route: typeof Offer2Route
   Offer3Route: typeof Offer3Route
-  Offer4Route: typeof Offer4Route
+  Offer4Route: typeof Offer4RouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   QuizRoute: typeof QuizRoute
   Quiz2Route: typeof Quiz2Route
@@ -900,6 +984,7 @@ export interface RootRouteChildren {
   VipBlessingRoute: typeof VipBlessingRoute
   Checkout2TierRoute: typeof Checkout2TierRoute
   Checkout3TierRoute: typeof Checkout3TierRoute
+  Checkout4TierRoute: typeof Checkout4TierRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   EsMembersRoute: typeof EsMembersRoute
   EsOfferRoute: typeof EsOfferRoute
@@ -920,6 +1005,7 @@ export interface RootRouteChildren {
   SacredTestVipBlessingRoute: typeof SacredTestVipBlessingRoute
   Checkout2IndexRoute: typeof Checkout2IndexRoute
   Checkout3IndexRoute: typeof Checkout3IndexRoute
+  Checkout4IndexRoute: typeof Checkout4IndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
   EsIndexRoute: typeof EsIndexRoute
   SacredTestIndexRoute: typeof SacredTestIndexRoute
@@ -1168,6 +1254,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Checkout3TierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout-4/': {
+      id: '/checkout-4/'
+      path: '/checkout-4'
+      fullPath: '/checkout-4/'
+      preLoaderRoute: typeof Checkout4IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout-4/$tier': {
+      id: '/checkout-4/$tier'
+      path: '/checkout-4/$tier'
+      fullPath: '/checkout-4/$tier'
+      preLoaderRoute: typeof Checkout4TierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/': {
       id: '/checkout/'
       path: '/checkout'
@@ -1251,6 +1351,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/es/upsell-3'
       preLoaderRoute: typeof EsUpsell3RouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/offer-4/members': {
+      id: '/offer-4/members'
+      path: '/members'
+      fullPath: '/offer-4/members'
+      preLoaderRoute: typeof Offer4MembersRouteImport
+      parentRoute: typeof Offer4Route
+    }
+    '/offer-4/upsell': {
+      id: '/offer-4/upsell'
+      path: '/upsell'
+      fullPath: '/offer-4/upsell'
+      preLoaderRoute: typeof Offer4UpsellRouteImport
+      parentRoute: typeof Offer4Route
+    }
+    '/offer-4/upsell-2': {
+      id: '/offer-4/upsell-2'
+      path: '/upsell-2'
+      fullPath: '/offer-4/upsell-2'
+      preLoaderRoute: typeof Offer4Upsell2RouteImport
+      parentRoute: typeof Offer4Route
+    }
+    '/offer-4/upsell-3': {
+      id: '/offer-4/upsell-3'
+      path: '/upsell-3'
+      fullPath: '/offer-4/upsell-3'
+      preLoaderRoute: typeof Offer4Upsell3RouteImport
+      parentRoute: typeof Offer4Route
+    }
+    '/offer-4/vip-blessing': {
+      id: '/offer-4/vip-blessing'
+      path: '/vip-blessing'
+      fullPath: '/offer-4/vip-blessing'
+      preLoaderRoute: typeof Offer4VipBlessingRouteImport
+      parentRoute: typeof Offer4Route
     }
     '/sacred-test/': {
       id: '/sacred-test/'
@@ -1437,6 +1572,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface Offer4RouteChildren {
+  Offer4MembersRoute: typeof Offer4MembersRoute
+  Offer4UpsellRoute: typeof Offer4UpsellRoute
+  Offer4Upsell2Route: typeof Offer4Upsell2Route
+  Offer4Upsell3Route: typeof Offer4Upsell3Route
+  Offer4VipBlessingRoute: typeof Offer4VipBlessingRoute
+}
+
+const Offer4RouteChildren: Offer4RouteChildren = {
+  Offer4MembersRoute: Offer4MembersRoute,
+  Offer4UpsellRoute: Offer4UpsellRoute,
+  Offer4Upsell2Route: Offer4Upsell2Route,
+  Offer4Upsell3Route: Offer4Upsell3Route,
+  Offer4VipBlessingRoute: Offer4VipBlessingRoute,
+}
+
+const Offer4RouteWithChildren =
+  Offer4Route._addFileChildren(Offer4RouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -1446,7 +1600,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfferRoute: OfferRoute,
   Offer2Route: Offer2Route,
   Offer3Route: Offer3Route,
-  Offer4Route: Offer4Route,
+  Offer4Route: Offer4RouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   QuizRoute: QuizRoute,
   Quiz2Route: Quiz2Route,
@@ -1468,6 +1622,7 @@ const rootRouteChildren: RootRouteChildren = {
   VipBlessingRoute: VipBlessingRoute,
   Checkout2TierRoute: Checkout2TierRoute,
   Checkout3TierRoute: Checkout3TierRoute,
+  Checkout4TierRoute: Checkout4TierRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   EsMembersRoute: EsMembersRoute,
   EsOfferRoute: EsOfferRoute,
@@ -1488,6 +1643,7 @@ const rootRouteChildren: RootRouteChildren = {
   SacredTestVipBlessingRoute: SacredTestVipBlessingRoute,
   Checkout2IndexRoute: Checkout2IndexRoute,
   Checkout3IndexRoute: Checkout3IndexRoute,
+  Checkout4IndexRoute: Checkout4IndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
   EsIndexRoute: EsIndexRoute,
   SacredTestIndexRoute: SacredTestIndexRoute,
