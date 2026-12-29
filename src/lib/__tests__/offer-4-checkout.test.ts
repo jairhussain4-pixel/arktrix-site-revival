@@ -53,12 +53,12 @@ describe("fourth offer checkout plans", () => {
       "97": "plan_nNjdraV9aejt5",
       "147": "plan_M79zz37lxx83L",
       "19": "plan_b2SKnnY9rWwXB",
-      "347": "plan_wBjWa7IGiJIRE",
+      "347": "plan_IQUc80CtXnh9o",
     });
     expect(OFFER4_VIP_PLANS).toEqual({
-      "1147": "plan_kmO6DWKwV7uyO",
-      "1197": "plan_znxmYa1lPJjB8",
-      "1297": "plan_uwbiCLgPvO8SP",
+      "1147": "plan_Gn16tGnf8eBJv",
+      "1197": "plan_C1zC7xHvHNhls",
+      "1297": "plan_DMyGtp9UyHKpK",
     });
     const plans = [
       ...Object.values(OFFER4_FRONT_PLANS),
@@ -86,10 +86,10 @@ describe("fourth offer checkout plans", () => {
     ["plan_nNjdraV9aejt5", 9700],
     ["plan_M79zz37lxx83L", 14700],
     ["plan_b2SKnnY9rWwXB", 1900],
-    ["plan_wBjWa7IGiJIRE", 34700],
-    ["plan_kmO6DWKwV7uyO", 114700],
-    ["plan_znxmYa1lPJjB8", 119700],
-    ["plan_uwbiCLgPvO8SP", 129700],
+    ["plan_IQUc80CtXnh9o", 34700],
+    ["plan_Gn16tGnf8eBJv", 114700],
+    ["plan_C1zC7xHvHNhls", 119700],
+    ["plan_DMyGtp9UyHKpK", 129700],
   ] as const)("tierFromPlan maps offer 4 plan %s to %s", (plan, cents) => {
     expect(tierFromPlan(plan)).toBe(cents);
   });

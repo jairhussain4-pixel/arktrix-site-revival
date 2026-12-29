@@ -85,14 +85,14 @@ export const OFFER4_UPSELL_PLANS: Readonly<Record<string, string>> = {
   "97": "plan_nNjdraV9aejt5",
   "147": "plan_M79zz37lxx83L",
   "19": "plan_b2SKnnY9rWwXB",
-  "347": "plan_wBjWa7IGiJIRE",
+  "347": "plan_IQUc80CtXnh9o",
 };
 
 /** Offer 4 VIP Blessing plans; same delivery tiers as offer 1 (1147/1197/1297). */
 export const OFFER4_VIP_PLANS: Readonly<Record<string, string>> = {
-  "1147": "plan_kmO6DWKwV7uyO",
-  "1197": "plan_znxmYa1lPJjB8",
-  "1297": "plan_uwbiCLgPvO8SP",
+  "1147": "plan_Gn16tGnf8eBJv",
+  "1197": "plan_C1zC7xHvHNhls",
+  "1297": "plan_DMyGtp9UyHKpK",
 };
 
 /** Decoding-only bump amounts so every offer 4 plan ID is recognised; delivery still keys off bump IDs. */
