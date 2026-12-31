@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Namdhinggo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/guardian/assets/ad245b_uk-mEGe3rbgg8Xzoy5-TPnKp5w.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Namdhinggo';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/guardian/assets/83af77_uk-lEGe3rbgg8Xzoy5-TNoGK9yNQ9g.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Namdhinggo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/guardian/assets/959bbc_uk-lEGe3rbgg8Xzoy5-TNq2N9yNQ9g.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Namdhinggo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/guardian/assets/742b52_uk-lEGe3rbgg8Xzoy5-TNsmM9yNQ9g.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Namdhinggo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/guardian/assets/74cf19_uk-lEGe3rbgg8Xzoy5-TNtWP9yNQ9g.ttf') format('truetype');
+}

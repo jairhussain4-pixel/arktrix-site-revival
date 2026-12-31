@@ -1,0 +1,5 @@
+/* Guardian VSL UI helpers */
+function runDelayedFunctions(t){try{document.querySelectorAll(".atomicat-delay").forEach(function(e){e.classList.remove("atomicat-delay")});if(t&&t.setDisplayed)localStorage.setItem(t.setDisplayed,"true")}catch(e){}}
+function atomiGetUrlParam(t){try{return new URLSearchParams(window.location.search).get(t)}catch(e){return null}}
+(function(){try{document.querySelectorAll("[data-atomicat-param]").forEach(function(t){var e=atomiGetUrlParam(t.getAttribute("data-atomicat-param"));if(e)t.textContent=e})}catch(e){}})();
+(function(){function rand(a,b){return Math.floor(Math.random()*(b-a+1)+a)}try{function tick(el){var min=parseInt(el.dataset.min)||100,max=parseInt(el.dataset.max)||495;setTimeout(function(){try{var cur=parseInt(el.innerText);if(isNaN(cur))cur=rand(min,max);var next=Math.max(min,Math.min(max,cur+rand(-5,7)));el.innerText=String(next);tick(el)}catch(e){}},3000*Math.random())}document.querySelectorAll(".atomicat-random").forEach(tick)}catch(e){}})();

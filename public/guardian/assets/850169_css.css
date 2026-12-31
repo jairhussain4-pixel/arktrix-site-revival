@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Narnoor';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/guardian/assets/74c4b1_cIf9MaFWuVo-UTyP9C6hZA.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Narnoor';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/guardian/assets/bfa536_cIf4MaFWuVo-UTyP_N2CdGYmmA.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Narnoor';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/guardian/assets/175356_cIf4MaFWuVo-UTyP_PGFdGYmmA.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Narnoor';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/guardian/assets/943bbd_cIf4MaFWuVo-UTyP_JWEdGYmmA.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Narnoor';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/guardian/assets/1dc9e7_cIf4MaFWuVo-UTyP_ImHdGYmmA.ttf') format('truetype');
+}

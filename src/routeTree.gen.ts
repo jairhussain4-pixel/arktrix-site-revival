@@ -55,6 +55,22 @@ import { Route as EsTermsRouteImport } from './routes/es.terms'
 import { Route as EsUpsellRouteImport } from './routes/es.upsell'
 import { Route as EsUpsell2RouteImport } from './routes/es.upsell-2'
 import { Route as EsUpsell3RouteImport } from './routes/es.upsell-3'
+import { Route as GuardianIndexRouteImport } from './routes/guardian.index'
+import { Route as GuardianConnectionRouteImport } from './routes/guardian.connection'
+import { Route as GuardianRefundRouteImport } from './routes/guardian.refund'
+import { Route as GuardianShieldRouteImport } from './routes/guardian.shield'
+import { Route as GuardianThanksRouteImport } from './routes/guardian.thanks'
+import { Route as GuardianUp1RouteImport } from './routes/guardian.up1'
+import { Route as GuardianUp2RouteImport } from './routes/guardian.up2'
+import { Route as GuardianUp3RouteImport } from './routes/guardian.up3'
+import { Route as GuardianUp4RouteImport } from './routes/guardian.up4'
+import { Route as GuardianUp5RouteImport } from './routes/guardian.up5'
+import { Route as GuardianUp6RouteImport } from './routes/guardian.up6'
+import { Route as GuardianUp7RouteImport } from './routes/guardian.up7'
+import { Route as GuardianUps1AppsellRouteImport } from './routes/guardian.ups1-appsell'
+import { Route as GuardianUps2AppsellRouteImport } from './routes/guardian.ups2-appsell'
+import { Route as GuardianUps3AppsellRouteImport } from './routes/guardian.ups3-appsell'
+import { Route as GuardianVisionRouteImport } from './routes/guardian.vision'
 import { Route as Offer4MembersRouteImport } from './routes/offer-4.members'
 import { Route as Offer4UpsellRouteImport } from './routes/offer-4.upsell'
 import { Route as Offer4Upsell2RouteImport } from './routes/offer-4.upsell-2'
@@ -317,6 +333,86 @@ const EsUpsell3Route = EsUpsell3RouteImport.update({
   path: '/es/upsell-3',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuardianIndexRoute = GuardianIndexRouteImport.update({
+  id: '/guardian/',
+  path: '/guardian/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianConnectionRoute = GuardianConnectionRouteImport.update({
+  id: '/guardian/connection',
+  path: '/guardian/connection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianRefundRoute = GuardianRefundRouteImport.update({
+  id: '/guardian/refund',
+  path: '/guardian/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianShieldRoute = GuardianShieldRouteImport.update({
+  id: '/guardian/shield',
+  path: '/guardian/shield',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianThanksRoute = GuardianThanksRouteImport.update({
+  id: '/guardian/thanks',
+  path: '/guardian/thanks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUp1Route = GuardianUp1RouteImport.update({
+  id: '/guardian/up1',
+  path: '/guardian/up1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUp2Route = GuardianUp2RouteImport.update({
+  id: '/guardian/up2',
+  path: '/guardian/up2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUp3Route = GuardianUp3RouteImport.update({
+  id: '/guardian/up3',
+  path: '/guardian/up3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUp4Route = GuardianUp4RouteImport.update({
+  id: '/guardian/up4',
+  path: '/guardian/up4',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUp5Route = GuardianUp5RouteImport.update({
+  id: '/guardian/up5',
+  path: '/guardian/up5',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUp6Route = GuardianUp6RouteImport.update({
+  id: '/guardian/up6',
+  path: '/guardian/up6',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUp7Route = GuardianUp7RouteImport.update({
+  id: '/guardian/up7',
+  path: '/guardian/up7',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUps1AppsellRoute = GuardianUps1AppsellRouteImport.update({
+  id: '/guardian/ups1-appsell',
+  path: '/guardian/ups1-appsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUps2AppsellRoute = GuardianUps2AppsellRouteImport.update({
+  id: '/guardian/ups2-appsell',
+  path: '/guardian/ups2-appsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianUps3AppsellRoute = GuardianUps3AppsellRouteImport.update({
+  id: '/guardian/ups3-appsell',
+  path: '/guardian/ups3-appsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuardianVisionRoute = GuardianVisionRouteImport.update({
+  id: '/guardian/vision',
+  path: '/guardian/vision',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Offer4MembersRoute = Offer4MembersRouteImport.update({
   id: '/members',
   path: '/members',
@@ -517,6 +613,22 @@ export interface FileRoutesByFullPath {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/guardian/': typeof GuardianIndexRoute
+  '/guardian/connection': typeof GuardianConnectionRoute
+  '/guardian/refund': typeof GuardianRefundRoute
+  '/guardian/shield': typeof GuardianShieldRoute
+  '/guardian/thanks': typeof GuardianThanksRoute
+  '/guardian/up1': typeof GuardianUp1Route
+  '/guardian/up2': typeof GuardianUp2Route
+  '/guardian/up3': typeof GuardianUp3Route
+  '/guardian/up4': typeof GuardianUp4Route
+  '/guardian/up5': typeof GuardianUp5Route
+  '/guardian/up6': typeof GuardianUp6Route
+  '/guardian/up7': typeof GuardianUp7Route
+  '/guardian/ups1-appsell': typeof GuardianUps1AppsellRoute
+  '/guardian/ups2-appsell': typeof GuardianUps2AppsellRoute
+  '/guardian/ups3-appsell': typeof GuardianUps3AppsellRoute
+  '/guardian/vision': typeof GuardianVisionRoute
   '/offer-4/members': typeof Offer4MembersRoute
   '/offer-4/upsell': typeof Offer4UpsellRoute
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
@@ -596,6 +708,22 @@ export interface FileRoutesByTo {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/guardian': typeof GuardianIndexRoute
+  '/guardian/connection': typeof GuardianConnectionRoute
+  '/guardian/refund': typeof GuardianRefundRoute
+  '/guardian/shield': typeof GuardianShieldRoute
+  '/guardian/thanks': typeof GuardianThanksRoute
+  '/guardian/up1': typeof GuardianUp1Route
+  '/guardian/up2': typeof GuardianUp2Route
+  '/guardian/up3': typeof GuardianUp3Route
+  '/guardian/up4': typeof GuardianUp4Route
+  '/guardian/up5': typeof GuardianUp5Route
+  '/guardian/up6': typeof GuardianUp6Route
+  '/guardian/up7': typeof GuardianUp7Route
+  '/guardian/ups1-appsell': typeof GuardianUps1AppsellRoute
+  '/guardian/ups2-appsell': typeof GuardianUps2AppsellRoute
+  '/guardian/ups3-appsell': typeof GuardianUps3AppsellRoute
+  '/guardian/vision': typeof GuardianVisionRoute
   '/offer-4/members': typeof Offer4MembersRoute
   '/offer-4/upsell': typeof Offer4UpsellRoute
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
@@ -676,6 +804,22 @@ export interface FileRoutesById {
   '/es/upsell': typeof EsUpsellRoute
   '/es/upsell-2': typeof EsUpsell2Route
   '/es/upsell-3': typeof EsUpsell3Route
+  '/guardian/': typeof GuardianIndexRoute
+  '/guardian/connection': typeof GuardianConnectionRoute
+  '/guardian/refund': typeof GuardianRefundRoute
+  '/guardian/shield': typeof GuardianShieldRoute
+  '/guardian/thanks': typeof GuardianThanksRoute
+  '/guardian/up1': typeof GuardianUp1Route
+  '/guardian/up2': typeof GuardianUp2Route
+  '/guardian/up3': typeof GuardianUp3Route
+  '/guardian/up4': typeof GuardianUp4Route
+  '/guardian/up5': typeof GuardianUp5Route
+  '/guardian/up6': typeof GuardianUp6Route
+  '/guardian/up7': typeof GuardianUp7Route
+  '/guardian/ups1-appsell': typeof GuardianUps1AppsellRoute
+  '/guardian/ups2-appsell': typeof GuardianUps2AppsellRoute
+  '/guardian/ups3-appsell': typeof GuardianUps3AppsellRoute
+  '/guardian/vision': typeof GuardianVisionRoute
   '/offer-4/members': typeof Offer4MembersRoute
   '/offer-4/upsell': typeof Offer4UpsellRoute
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
@@ -757,6 +901,38 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/guardian/'
+    | '/guardian/connection'
+    | '/guardian/refund'
+    | '/guardian/shield'
+    | '/guardian/thanks'
+    | '/guardian/up1'
+    | '/guardian/up2'
+    | '/guardian/up3'
+    | '/guardian/up4'
+    | '/guardian/up5'
+    | '/guardian/up6'
+    | '/guardian/up7'
+    | '/guardian/ups1-appsell'
+    | '/guardian/ups2-appsell'
+    | '/guardian/ups3-appsell'
+    | '/guardian/vision'
+    | '/guardian/'
+    | '/guardian/connection'
+    | '/guardian/refund'
+    | '/guardian/shield'
+    | '/guardian/thanks'
+    | '/guardian/up1'
+    | '/guardian/up2'
+    | '/guardian/up3'
+    | '/guardian/up4'
+    | '/guardian/up5'
+    | '/guardian/up6'
+    | '/guardian/up7'
+    | '/guardian/ups1-appsell'
+    | '/guardian/ups2-appsell'
+    | '/guardian/ups3-appsell'
+    | '/guardian/vision'
     | '/offer-4/members'
     | '/offer-4/upsell'
     | '/offer-4/upsell-2'
@@ -836,6 +1012,22 @@ export interface FileRouteTypes {
     | '/es/upsell'
     | '/es/upsell-2'
     | '/es/upsell-3'
+    | '/guardian'
+    | '/guardian/connection'
+    | '/guardian/refund'
+    | '/guardian/shield'
+    | '/guardian/thanks'
+    | '/guardian/up1'
+    | '/guardian/up2'
+    | '/guardian/up3'
+    | '/guardian/up4'
+    | '/guardian/up5'
+    | '/guardian/up6'
+    | '/guardian/up7'
+    | '/guardian/ups1-appsell'
+    | '/guardian/ups2-appsell'
+    | '/guardian/ups3-appsell'
+    | '/guardian/vision'
     | '/offer-4/members'
     | '/offer-4/upsell'
     | '/offer-4/upsell-2'
@@ -995,6 +1187,22 @@ export interface RootRouteChildren {
   EsUpsellRoute: typeof EsUpsellRoute
   EsUpsell2Route: typeof EsUpsell2Route
   EsUpsell3Route: typeof EsUpsell3Route
+  GuardianIndexRoute: typeof GuardianIndexRoute
+  GuardianConnectionRoute: typeof GuardianConnectionRoute
+  GuardianRefundRoute: typeof GuardianRefundRoute
+  GuardianShieldRoute: typeof GuardianShieldRoute
+  GuardianThanksRoute: typeof GuardianThanksRoute
+  GuardianUp1Route: typeof GuardianUp1Route
+  GuardianUp2Route: typeof GuardianUp2Route
+  GuardianUp3Route: typeof GuardianUp3Route
+  GuardianUp4Route: typeof GuardianUp4Route
+  GuardianUp5Route: typeof GuardianUp5Route
+  GuardianUp6Route: typeof GuardianUp6Route
+  GuardianUp7Route: typeof GuardianUp7Route
+  GuardianUps1AppsellRoute: typeof GuardianUps1AppsellRoute
+  GuardianUps2AppsellRoute: typeof GuardianUps2AppsellRoute
+  GuardianUps3AppsellRoute: typeof GuardianUps3AppsellRoute
+  GuardianVisionRoute: typeof GuardianVisionRoute
   SacredTestMembersRoute: typeof SacredTestMembersRoute
   SacredTestPrivacyRoute: typeof SacredTestPrivacyRoute
   SacredTestSeedRoute: typeof SacredTestSeedRoute
@@ -1352,6 +1560,118 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsUpsell3RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guardian/': {
+      id: '/guardian/'
+      path: '/guardian'
+      fullPath: '/guardian/'
+      preLoaderRoute: typeof GuardianIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/connection': {
+      id: '/guardian/connection'
+      path: '/guardian/connection'
+      fullPath: '/guardian/connection'
+      preLoaderRoute: typeof GuardianConnectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/refund': {
+      id: '/guardian/refund'
+      path: '/guardian/refund'
+      fullPath: '/guardian/refund'
+      preLoaderRoute: typeof GuardianRefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/shield': {
+      id: '/guardian/shield'
+      path: '/guardian/shield'
+      fullPath: '/guardian/shield'
+      preLoaderRoute: typeof GuardianShieldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/thanks': {
+      id: '/guardian/thanks'
+      path: '/guardian/thanks'
+      fullPath: '/guardian/thanks'
+      preLoaderRoute: typeof GuardianThanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/up1': {
+      id: '/guardian/up1'
+      path: '/guardian/up1'
+      fullPath: '/guardian/up1'
+      preLoaderRoute: typeof GuardianUp1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/up2': {
+      id: '/guardian/up2'
+      path: '/guardian/up2'
+      fullPath: '/guardian/up2'
+      preLoaderRoute: typeof GuardianUp2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/up3': {
+      id: '/guardian/up3'
+      path: '/guardian/up3'
+      fullPath: '/guardian/up3'
+      preLoaderRoute: typeof GuardianUp3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/up4': {
+      id: '/guardian/up4'
+      path: '/guardian/up4'
+      fullPath: '/guardian/up4'
+      preLoaderRoute: typeof GuardianUp4RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/up5': {
+      id: '/guardian/up5'
+      path: '/guardian/up5'
+      fullPath: '/guardian/up5'
+      preLoaderRoute: typeof GuardianUp5RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/up6': {
+      id: '/guardian/up6'
+      path: '/guardian/up6'
+      fullPath: '/guardian/up6'
+      preLoaderRoute: typeof GuardianUp6RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/up7': {
+      id: '/guardian/up7'
+      path: '/guardian/up7'
+      fullPath: '/guardian/up7'
+      preLoaderRoute: typeof GuardianUp7RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/ups1-appsell': {
+      id: '/guardian/ups1-appsell'
+      path: '/guardian/ups1-appsell'
+      fullPath: '/guardian/ups1-appsell'
+      preLoaderRoute: typeof GuardianUps1AppsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/ups2-appsell': {
+      id: '/guardian/ups2-appsell'
+      path: '/guardian/ups2-appsell'
+      fullPath: '/guardian/ups2-appsell'
+      preLoaderRoute: typeof GuardianUps2AppsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/ups3-appsell': {
+      id: '/guardian/ups3-appsell'
+      path: '/guardian/ups3-appsell'
+      fullPath: '/guardian/ups3-appsell'
+      preLoaderRoute: typeof GuardianUps3AppsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guardian/vision': {
+      id: '/guardian/vision'
+      path: '/guardian/vision'
+      fullPath: '/guardian/vision'
+      preLoaderRoute: typeof GuardianVisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/offer-4/members': {
       id: '/offer-4/members'
       path: '/members'
@@ -1633,6 +1953,22 @@ const rootRouteChildren: RootRouteChildren = {
   EsUpsellRoute: EsUpsellRoute,
   EsUpsell2Route: EsUpsell2Route,
   EsUpsell3Route: EsUpsell3Route,
+  GuardianIndexRoute: GuardianIndexRoute,
+  GuardianConnectionRoute: GuardianConnectionRoute,
+  GuardianRefundRoute: GuardianRefundRoute,
+  GuardianShieldRoute: GuardianShieldRoute,
+  GuardianThanksRoute: GuardianThanksRoute,
+  GuardianUp1Route: GuardianUp1Route,
+  GuardianUp2Route: GuardianUp2Route,
+  GuardianUp3Route: GuardianUp3Route,
+  GuardianUp4Route: GuardianUp4Route,
+  GuardianUp5Route: GuardianUp5Route,
+  GuardianUp6Route: GuardianUp6Route,
+  GuardianUp7Route: GuardianUp7Route,
+  GuardianUps1AppsellRoute: GuardianUps1AppsellRoute,
+  GuardianUps2AppsellRoute: GuardianUps2AppsellRoute,
+  GuardianUps3AppsellRoute: GuardianUps3AppsellRoute,
+  GuardianVisionRoute: GuardianVisionRoute,
   SacredTestMembersRoute: SacredTestMembersRoute,
   SacredTestPrivacyRoute: SacredTestPrivacyRoute,
   SacredTestSeedRoute: SacredTestSeedRoute,
