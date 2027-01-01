@@ -78,6 +78,29 @@ export interface CapiPurchaseInput {
   billingCountry: string | null; billingCity: string | null;
   planIds?: string[];
   numItems?: number;
+  /** Optional abort for the Graph request. Other offers omit this and keep the previous fetch. */
+  signal?: AbortSignal;
+}
+
+/** Longer Graph wait used only by /prosperer and /prosper-en webhook deliveries. */
+export const FR_EN_CAPI_TIMEOUT_MS = 8000;
+export const FR_EN_CAPI_RETRY_PAUSE_MS = 400;
+
+function capiHttpStatus(error: unknown): number | null {
+  if (!(error instanceof Error)) return null;
+  const match = /^capi_(\d+)$/.exec(error.message);
+  return match ? Number(match[1]) : null;
+}
+
+/** Retry Meta CAPI on timeout, network failure, or 5xx. 4xx stays a single attempt. */
+export function isRetryableCapiError(error: unknown): boolean {
+  const status = capiHttpStatus(error);
+  if (status !== null) return status >= 500;
+  return true;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** CAPI Purchase on the TTP pixel; email optional. Throws on non-2xx. */
@@ -110,7 +133,36 @@ export async function sendCapiPurchase(c: CapiPurchaseInput): Promise<string> {
         content_ids: contentIds, content_type: "product", num_items: numItems,
       },
     }], partner_agent: "lovable" }),
+    ...(c.signal ? { signal: c.signal } : {}),
   });
   if (!r.ok) { console.error("Meta Purchase failed", r.status, await r.text()); throw new Error(`capi_${r.status}`); }
   return event_id;
+}
+
+/**
+ * FR/EN CAPI send: ~8s abort per attempt, one retry, same event_id (`purchase_<payment id>`).
+ * Meta deduplicates matching event ids, so a sale is counted once.
+ */
+export async function sendCapiPurchaseReliable(
+  c: Omit<CapiPurchaseInput, "signal">,
+  opts?: { timeoutMs?: number; retryPauseMs?: number },
+): Promise<string> {
+  const timeoutMs = opts?.timeoutMs ?? FR_EN_CAPI_TIMEOUT_MS;
+  const retryPauseMs = opts?.retryPauseMs ?? FR_EN_CAPI_RETRY_PAUSE_MS;
+  const attempt = () => sendCapiPurchase({ ...c, signal: AbortSignal.timeout(timeoutMs) });
+  try {
+    return await attempt();
+  } catch (firstError) {
+    if (!isRetryableCapiError(firstError)) {
+      console.error("Meta CAPI Purchase failed", { paymentId: c.paymentId, error: firstError });
+      return "";
+    }
+    await sleep(retryPauseMs);
+    try {
+      return await attempt();
+    } catch (secondError) {
+      console.error("Meta CAPI Purchase failed after retry", { paymentId: c.paymentId, firstError, error: secondError });
+      return "";
+    }
+  }
 }
