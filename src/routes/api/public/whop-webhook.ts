@@ -9,16 +9,16 @@ import { ES_EMAIL_TAG, esDelivery, esProductPlan, esPaymentBumps } from "@/lib/e
 import { OFFER3_EMAIL_TAG, offer3Delivery } from "@/lib/offer-3-delivery";
 import { SACRED_TEST_EMAIL_TAG, SACRED_TEST_SENDER, sacredProductPlan, sacredTestDelivery } from "@/lib/sacred-test-delivery";
 import { PROSPERER_BUMP_FILES, PROSPERER_EMAIL_TAG, prospererDelivery, prospererPaymentBumps, prospererProductPlan } from "@/lib/prosperer/delivery";
-import { PROSPERER_UPSELL_PLANS } from "@/lib/prosperer/config";
+import { PROSPERER_BUMP_PLANS, PROSPERER_FRONT_PLANS, PROSPERER_UPSELL_PLANS } from "@/lib/prosperer/config";
 import { prosperEnDelivery, prosperEnPaymentBumps, prosperEnProductPlan } from "@/lib/prosper-en/delivery";
-import { prosperEnPlanIdFromMetadata } from "@/lib/prosper-en/config";
+import { PROSPER_EN_BUMP_PLANS, PROSPER_EN_FRONT_PLANS, PROSPER_EN_UPSELL_PLANS, prosperEnPlanIdFromMetadata } from "@/lib/prosper-en/config";
 import { findSacredTestLeadName } from "@/lib/sacred-test-lead-store";
 import { cleanSacredName } from "@/lib/sacred-test-script-pdf";
 import { FRONT_TIERS, ORDER_BUMPS, normalizeTier } from "@/lib/checkout-test-config";
 import { decodeTier, decodeTracking } from "@/routes/api/public/stripe-webhook";
 import { capiMetaIdentifiers, whopTracking } from "@/lib/checkout-tracking";
 import { paymentSite } from "@/lib/payment-origin";
-import { eventTimeFrom, hasTracking, sendCapiPurchase, sendUtmifyOrder, type UtmifyProduct } from "@/lib/purchase-tracking";
+import { eventTimeFrom, hasTracking, sendCapiPurchase, sendCapiPurchaseReliable, sendUtmifyOrder, type UtmifyProduct } from "@/lib/purchase-tracking";
 
 /**
  * Whop webhook → same pipeline as Stripe: Brevo e-book, UTMify order, Meta CAPI Purchase.
@@ -202,6 +202,25 @@ function amountOf(p: Payment): { cents: number; currency: string } {
 }
 
 const fmt = (d: Date) => d.toISOString().replace("T", " ").slice(0, 19);
+
+/** Whop product id for /prosperer and /prosper-en UTMify orders. Other offers keep seed_<cents>. */
+function localizedUtmifyProductId(frPlan: string | undefined, enPlan: string | undefined, planIds: readonly string[]): string | null {
+  if (frPlan) {
+    if (frPlan !== "bump-only") {
+      const product = [...Object.values(PROSPERER_FRONT_PLANS), ...Object.values(PROSPERER_UPSELL_PLANS)].find((item) => item.planId === frPlan);
+      if (product) return product.productId;
+    }
+    return prospererPaymentBumps(planIds)[0]?.productId ?? PROSPERER_BUMP_PLANS.chains_broken.productId;
+  }
+  if (enPlan) {
+    if (enPlan !== "bump-only") {
+      const product = [...Object.values(PROSPER_EN_FRONT_PLANS), ...Object.values(PROSPER_EN_UPSELL_PLANS)].find((item) => item.planId === enPlan);
+      if (product) return product.productId;
+    }
+    return prosperEnPaymentBumps(planIds)[0]?.productId ?? PROSPER_EN_BUMP_PLANS.bump9.productId;
+  }
+  return null;
+}
 
 /** Histórico do mesmo comprador neste produto: anti-duplicação e compra já concluída. */
 async function priorFailures(email: string, planId: string | null): Promise<{ id: string; createdAt: number; failed: boolean; successful: boolean }[]> {
@@ -402,6 +421,40 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
               if (error) console.error("checkout_leads purchase mark failed", error);
             }, undefined)
           : undefined;
+
+        // /prosperer and /prosper-en only: wait for Meta CAPI (8s + one retry). Other offers keep the 1.5s aux timeout below.
+        if (frPlan || enPlan) {
+          const enBumps = en ? prosperEnPaymentBumps(planIds) : [];
+          const localizedBumps = fr ? frBumps : enBumps;
+          const localizedPlanIds = [...new Set([...collectPaymentPlanIds(p), ...localizedBumps.map((b) => b.planId)])];
+          const localizedNumItems = Math.max(1, localizedPlanIds.length);
+          const localizedProductId = localizedUtmifyProductId(frPlan, enPlan, planIds) ?? `seed_${tierCents}`;
+          const localizedBumpProducts: UtmifyProduct[] = fr
+            ? bumpProducts
+            : enBumps.map((b) => ({ id: `bump_${b.slug}`, name: b.name, planId: b.planId, cents: b.usd * 100 }));
+          const localizedBumpCents = localizedBumpProducts.reduce((sum, b) => sum + b.cents, 0);
+          const localizedUtmifyProducts: UtmifyProduct[] | undefined = localizedBumpProducts.length
+            ? [{ id: localizedProductId, name: productTitle, planId: planId, cents: Math.max(0, cents - localizedBumpCents) }, ...localizedBumpProducts]
+            : undefined;
+          const [emailResult] = await Promise.allSettled([
+            sendEmail(),
+            markCheckoutLeadPurchased,
+            utmToken && email && withAuxTimeout("UTMify", () => sendUtmifyOrder({
+              token: utmToken, orderId: p.id, createdAt: fmt(created), email, name,
+              productId: localizedProductId, productName: productTitle, cents, currency, trackingParameters: tracking,
+              ...(localizedUtmifyProducts ? { products: localizedUtmifyProducts } : {}),
+            }), undefined),
+            capiToken && sendCapiPurchaseReliable({
+              token: capiToken, paymentId: p.id, eventName: isTrialStart ? "StartTrial" : "Purchase",
+              eventTime: eventTimeFrom(p.created_at), email, name, metadata: p.metadata, cents, currency, planId,
+              memberId: p.member_id ?? p.user?.id ?? null,
+              billingCountry: p.billing_address?.country ?? null, billingCity: p.billing_address?.city ?? null,
+              planIds: localizedPlanIds, numItems: localizedNumItems,
+            }),
+          ]);
+          if (emailResult.status === "rejected") return new Response("Email failed", { status: 502 });
+          return new Response("sent", { status: 200 });
+        }
 
         const [emailResult] = await Promise.allSettled([
           sendEmail(),
