@@ -21,8 +21,8 @@ const checkout = (id: string) => `https://whop.com/checkout/${id}/`;
 export const PROSPER_EN_FRONT_PLANS = {
   seed: {
     slug: "seed",
-    usd: 17,
-    label: "I choose to begin – $17",
+    usd: 27,
+    label: "I choose to begin – $27",
     productId: "prod_3R012pUv3zBFT",
     planId: "plan_fpZr4PK0Spyos",
     checkoutId: "ch_Y2pTQRoRZgYg9yH",
@@ -30,8 +30,8 @@ export const PROSPER_EN_FRONT_PLANS = {
   },
   roots: {
     slug: "roots",
-    usd: 37,
-    label: "I choose to grow – $37",
+    usd: 47,
+    label: "I choose to grow – $47",
     productId: "prod_qfRDHc2jyFUBt",
     planId: "plan_3lcxeTe7SA4vs",
     checkoutId: "ch_Td7NVW01J7i6ErR",
@@ -39,8 +39,8 @@ export const PROSPER_EN_FRONT_PLANS = {
   },
   harvest: {
     slug: "harvest",
-    usd: 57,
-    label: "I choose to prosper – $57",
+    usd: 77,
+    label: "I choose to prosper – $77",
     productId: "prod_bSW3eXvpM3a6A",
     planId: "plan_rCNUrjgXUKx0L",
     checkoutId: "ch_x9jARwdUI5gPZxz",
@@ -48,8 +48,8 @@ export const PROSPER_EN_FRONT_PLANS = {
   },
   legacy: {
     slug: "legacy",
-    usd: 97,
-    label: "I choose the complete blessing – $97",
+    usd: 100,
+    label: "I choose the complete blessing – $100",
     productId: "prod_O0hSfX18Cn3Y1",
     planId: "plan_YdfrCBNNJDAyr",
     checkoutId: "ch_Pk1B389iG32whzB",

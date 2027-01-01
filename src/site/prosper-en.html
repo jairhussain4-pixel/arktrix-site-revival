@@ -276,10 +276,10 @@ var UNLOCK = {0:"mult",4:"future",7:"faith",9:"home",10:"car",11:"family",12:"he
 var BGMAP = [[4,1,4,0,4],[5,2,5,1,5],[6,3,6,1,6],[7,0,7,2,7]];
 var LOADMSG = [[0,"The transformation begins..."],[22,"Reading the desires of your heart..."],[45,"Aligning your energy with the divine..."],[68,"Releasing your spiritual blocks..."],[85,"Writing your sacred script, word by word..."],[97,"Finishing your manifestation..."]];
 var SEEDS = [
- {img:"/prosper-en/img/seed-79.webp", label:"I choose the complete blessing – $97", slug:"legacy", checkout:"/checkout/pe-legacy", badge:"★ The most blessed", v:97},
- {img:"/prosper-en/img/seed-49.webp", label:"I choose to prosper – $57", slug:"harvest", checkout:"/checkout/pe-harvest", v:57},
- {img:"/prosper-en/img/seed-29.webp", label:"I choose to grow – $37", slug:"roots", checkout:"/checkout/pe-roots", v:37},
- {img:"/prosper-en/img/seed-19.webp", label:"I choose to begin – $17", slug:"seed", checkout:"/checkout/pe-seed", v:17}
+ {img:"/prosper-en/img/seed-79.webp", label:"I choose the complete blessing – $100", slug:"legacy", checkout:"/checkout/pe-legacy", badge:"★ The most blessed", v:100},
+ {img:"/prosper-en/img/seed-49.webp", label:"I choose to prosper – $77", slug:"harvest", checkout:"/checkout/pe-harvest", v:77},
+ {img:"/prosper-en/img/seed-29.webp", label:"I choose to grow – $47", slug:"roots", checkout:"/checkout/pe-roots", v:47},
+ {img:"/prosper-en/img/seed-19.webp", label:"I choose to begin – $27", slug:"seed", checkout:"/checkout/pe-seed", v:27}
 ];
 
 /* ---------- estado ---------- */
@@ -457,7 +457,7 @@ function finale(){
     d.innerHTML = (s.badge ? '<div class="badge">' + s.badge + '</div>' : "") + '<img src="' + s.img + '" alt=""><a class="seed-btn" href="' + linkCheckout(s.slug) + '">' + lab + '</a>';
     d.querySelector("a").addEventListener("click", function(){ if (window.__metaTrack) window.__metaTrack("InitiateCheckout", {value:s.v, currency:"USD", content_name:s.slug}); });
     g.appendChild(d);
-    /* Competitor Impultienda live price fetch removed — static USD prices ($97/$57/$37/$17) shown directly. */
+    /* Competitor Impultienda live price fetch removed — static USD prices ($100/$77/$47/$27) shown directly. */
   });
   lvslStart(); // self-hosted VSL player (competitor VTurb removed)
   // VTurb v4: el tiempo y el estado están en smartplayer.instances[0].instance (el <video> vive en shadow DOM)
