@@ -19,6 +19,7 @@ import { Route as Offer2RouteImport } from './routes/offer-2'
 import { Route as Offer3RouteImport } from './routes/offer-3'
 import { Route as Offer4RouteImport } from './routes/offer-4'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProspererRouteImport } from './routes/prosperer'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as Quiz2RouteImport } from './routes/quiz-2'
 import { Route as Quiz3RouteImport } from './routes/quiz-3'
@@ -60,6 +61,11 @@ import { Route as Offer4UpsellRouteImport } from './routes/offer-4.upsell'
 import { Route as Offer4Upsell2RouteImport } from './routes/offer-4.upsell-2'
 import { Route as Offer4Upsell3RouteImport } from './routes/offer-4.upsell-3'
 import { Route as Offer4VipBlessingRouteImport } from './routes/offer-4.vip-blessing'
+import { Route as ProspererMembersRouteImport } from './routes/prosperer.members'
+import { Route as ProspererUpsellRouteImport } from './routes/prosperer.upsell'
+import { Route as ProspererUpsell2RouteImport } from './routes/prosperer.upsell-2'
+import { Route as ProspererUpsell3RouteImport } from './routes/prosperer.upsell-3'
+import { Route as ProspererVipBlessingRouteImport } from './routes/prosperer.vip-blessing'
 import { Route as SacredTestIndexRouteImport } from './routes/sacred-test.index'
 import { Route as SacredTestMembersRouteImport } from './routes/sacred-test.members'
 import { Route as SacredTestPrivacyRouteImport } from './routes/sacred-test.privacy'
@@ -84,6 +90,7 @@ import { Route as ApiPublicSupportThreadRouteImport } from './routes/api/public/
 import { Route as ApiPublicWhopWebhookRouteImport } from './routes/api/public/whop-webhook'
 import { Route as EsCheckoutIndexRouteImport } from './routes/es.checkout.index'
 import { Route as EsCheckoutTierRouteImport } from './routes/es.checkout.$tier'
+import { Route as ProspererCheckoutTierRouteImport } from './routes/prosperer.checkout.$tier'
 import { Route as SacredTestCheckoutSeedRouteImport } from './routes/sacred-test.checkout.$seed'
 import { Route as ApiPublicJobsAbandonRecoveryRouteImport } from './routes/api/public/jobs/abandon-recovery'
 
@@ -135,6 +142,11 @@ const Offer4Route = Offer4RouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProspererRoute = ProspererRouteImport.update({
+  id: '/prosperer',
+  path: '/prosperer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuizRoute = QuizRouteImport.update({
@@ -342,6 +354,31 @@ const Offer4VipBlessingRoute = Offer4VipBlessingRouteImport.update({
   path: '/vip-blessing',
   getParentRoute: () => Offer4Route,
 } as any)
+const ProspererMembersRoute = ProspererMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => ProspererRoute,
+} as any)
+const ProspererUpsellRoute = ProspererUpsellRouteImport.update({
+  id: '/upsell',
+  path: '/upsell',
+  getParentRoute: () => ProspererRoute,
+} as any)
+const ProspererUpsell2Route = ProspererUpsell2RouteImport.update({
+  id: '/upsell-2',
+  path: '/upsell-2',
+  getParentRoute: () => ProspererRoute,
+} as any)
+const ProspererUpsell3Route = ProspererUpsell3RouteImport.update({
+  id: '/upsell-3',
+  path: '/upsell-3',
+  getParentRoute: () => ProspererRoute,
+} as any)
+const ProspererVipBlessingRoute = ProspererVipBlessingRouteImport.update({
+  id: '/vip-blessing',
+  path: '/vip-blessing',
+  getParentRoute: () => ProspererRoute,
+} as any)
 const SacredTestIndexRoute = SacredTestIndexRouteImport.update({
   id: '/sacred-test/',
   path: '/sacred-test/',
@@ -463,6 +500,11 @@ const EsCheckoutTierRoute = EsCheckoutTierRouteImport.update({
   path: '/es/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProspererCheckoutTierRoute = ProspererCheckoutTierRouteImport.update({
+  id: '/checkout/$tier',
+  path: '/checkout/$tier',
+  getParentRoute: () => ProspererRoute,
+} as any)
 const SacredTestCheckoutSeedRoute = SacredTestCheckoutSeedRouteImport.update({
   id: '/sacred-test/checkout/$seed',
   path: '/sacred-test/checkout/$seed',
@@ -486,6 +528,7 @@ export interface FileRoutesByFullPath {
   '/offer-3': typeof Offer3Route
   '/offer-4': typeof Offer4RouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/prosperer': typeof ProspererRouteWithChildren
   '/quiz': typeof QuizRoute
   '/quiz-2': typeof Quiz2Route
   '/quiz-3': typeof Quiz3Route
@@ -522,6 +565,11 @@ export interface FileRoutesByFullPath {
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
   '/offer-4/upsell-3': typeof Offer4Upsell3Route
   '/offer-4/vip-blessing': typeof Offer4VipBlessingRoute
+  '/prosperer/members': typeof ProspererMembersRoute
+  '/prosperer/upsell': typeof ProspererUpsellRoute
+  '/prosperer/upsell-2': typeof ProspererUpsell2Route
+  '/prosperer/upsell-3': typeof ProspererUpsell3Route
+  '/prosperer/vip-blessing': typeof ProspererVipBlessingRoute
   '/sacred-test/members': typeof SacredTestMembersRoute
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
@@ -550,6 +598,7 @@ export interface FileRoutesByFullPath {
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
   '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/prosperer/checkout/$tier': typeof ProspererCheckoutTierRoute
   '/sacred-test/checkout/$seed': typeof SacredTestCheckoutSeedRoute
   '/es/checkout/': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
@@ -565,6 +614,7 @@ export interface FileRoutesByTo {
   '/offer-3': typeof Offer3Route
   '/offer-4': typeof Offer4RouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/prosperer': typeof ProspererRouteWithChildren
   '/quiz': typeof QuizRoute
   '/quiz-2': typeof Quiz2Route
   '/quiz-3': typeof Quiz3Route
@@ -601,6 +651,11 @@ export interface FileRoutesByTo {
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
   '/offer-4/upsell-3': typeof Offer4Upsell3Route
   '/offer-4/vip-blessing': typeof Offer4VipBlessingRoute
+  '/prosperer/members': typeof ProspererMembersRoute
+  '/prosperer/upsell': typeof ProspererUpsellRoute
+  '/prosperer/upsell-2': typeof ProspererUpsell2Route
+  '/prosperer/upsell-3': typeof ProspererUpsell3Route
+  '/prosperer/vip-blessing': typeof ProspererVipBlessingRoute
   '/sacred-test/members': typeof SacredTestMembersRoute
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
@@ -629,6 +684,7 @@ export interface FileRoutesByTo {
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
   '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/prosperer/checkout/$tier': typeof ProspererCheckoutTierRoute
   '/sacred-test/checkout/$seed': typeof SacredTestCheckoutSeedRoute
   '/es/checkout': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
@@ -645,6 +701,7 @@ export interface FileRoutesById {
   '/offer-3': typeof Offer3Route
   '/offer-4': typeof Offer4RouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/prosperer': typeof ProspererRouteWithChildren
   '/quiz': typeof QuizRoute
   '/quiz-2': typeof Quiz2Route
   '/quiz-3': typeof Quiz3Route
@@ -681,6 +738,11 @@ export interface FileRoutesById {
   '/offer-4/upsell-2': typeof Offer4Upsell2Route
   '/offer-4/upsell-3': typeof Offer4Upsell3Route
   '/offer-4/vip-blessing': typeof Offer4VipBlessingRoute
+  '/prosperer/members': typeof ProspererMembersRoute
+  '/prosperer/upsell': typeof ProspererUpsellRoute
+  '/prosperer/upsell-2': typeof ProspererUpsell2Route
+  '/prosperer/upsell-3': typeof ProspererUpsell3Route
+  '/prosperer/vip-blessing': typeof ProspererVipBlessingRoute
   '/sacred-test/members': typeof SacredTestMembersRoute
   '/sacred-test/privacy': typeof SacredTestPrivacyRoute
   '/sacred-test/seed': typeof SacredTestSeedRoute
@@ -709,6 +771,7 @@ export interface FileRoutesById {
   '/api/public/support-thread': typeof ApiPublicSupportThreadRoute
   '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
   '/es/checkout/$tier': typeof EsCheckoutTierRoute
+  '/prosperer/checkout/$tier': typeof ProspererCheckoutTierRoute
   '/sacred-test/checkout/$seed': typeof SacredTestCheckoutSeedRoute
   '/es/checkout/': typeof EsCheckoutIndexRoute
   '/api/public/jobs/abandon-recovery': typeof ApiPublicJobsAbandonRecoveryRoute
@@ -726,6 +789,7 @@ export interface FileRouteTypes {
     | '/offer-3'
     | '/offer-4'
     | '/privacy'
+    | '/prosperer'
     | '/quiz'
     | '/quiz-2'
     | '/quiz-3'
@@ -762,6 +826,11 @@ export interface FileRouteTypes {
     | '/offer-4/upsell-2'
     | '/offer-4/upsell-3'
     | '/offer-4/vip-blessing'
+    | '/prosperer/members'
+    | '/prosperer/upsell'
+    | '/prosperer/upsell-2'
+    | '/prosperer/upsell-3'
+    | '/prosperer/vip-blessing'
     | '/sacred-test/members'
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
@@ -790,6 +859,7 @@ export interface FileRouteTypes {
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
     | '/es/checkout/$tier'
+    | '/prosperer/checkout/$tier'
     | '/sacred-test/checkout/$seed'
     | '/es/checkout/'
     | '/api/public/jobs/abandon-recovery'
@@ -805,6 +875,7 @@ export interface FileRouteTypes {
     | '/offer-3'
     | '/offer-4'
     | '/privacy'
+    | '/prosperer'
     | '/quiz'
     | '/quiz-2'
     | '/quiz-3'
@@ -841,6 +912,11 @@ export interface FileRouteTypes {
     | '/offer-4/upsell-2'
     | '/offer-4/upsell-3'
     | '/offer-4/vip-blessing'
+    | '/prosperer/members'
+    | '/prosperer/upsell'
+    | '/prosperer/upsell-2'
+    | '/prosperer/upsell-3'
+    | '/prosperer/vip-blessing'
     | '/sacred-test/members'
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
@@ -869,6 +945,7 @@ export interface FileRouteTypes {
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
     | '/es/checkout/$tier'
+    | '/prosperer/checkout/$tier'
     | '/sacred-test/checkout/$seed'
     | '/es/checkout'
     | '/api/public/jobs/abandon-recovery'
@@ -884,6 +961,7 @@ export interface FileRouteTypes {
     | '/offer-3'
     | '/offer-4'
     | '/privacy'
+    | '/prosperer'
     | '/quiz'
     | '/quiz-2'
     | '/quiz-3'
@@ -920,6 +998,11 @@ export interface FileRouteTypes {
     | '/offer-4/upsell-2'
     | '/offer-4/upsell-3'
     | '/offer-4/vip-blessing'
+    | '/prosperer/members'
+    | '/prosperer/upsell'
+    | '/prosperer/upsell-2'
+    | '/prosperer/upsell-3'
+    | '/prosperer/vip-blessing'
     | '/sacred-test/members'
     | '/sacred-test/privacy'
     | '/sacred-test/seed'
@@ -948,6 +1031,7 @@ export interface FileRouteTypes {
     | '/api/public/support-thread'
     | '/api/public/whop-webhook'
     | '/es/checkout/$tier'
+    | '/prosperer/checkout/$tier'
     | '/sacred-test/checkout/$seed'
     | '/es/checkout/'
     | '/api/public/jobs/abandon-recovery'
@@ -964,6 +1048,7 @@ export interface RootRouteChildren {
   Offer3Route: typeof Offer3Route
   Offer4Route: typeof Offer4RouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
+  ProspererRoute: typeof ProspererRouteWithChildren
   QuizRoute: typeof QuizRoute
   Quiz2Route: typeof Quiz2Route
   Quiz3Route: typeof Quiz3Route
@@ -1098,6 +1183,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prosperer': {
+      id: '/prosperer'
+      path: '/prosperer'
+      fullPath: '/prosperer'
+      preLoaderRoute: typeof ProspererRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quiz': {
@@ -1387,6 +1479,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Offer4VipBlessingRouteImport
       parentRoute: typeof Offer4Route
     }
+    '/prosperer/members': {
+      id: '/prosperer/members'
+      path: '/members'
+      fullPath: '/prosperer/members'
+      preLoaderRoute: typeof ProspererMembersRouteImport
+      parentRoute: typeof ProspererRoute
+    }
+    '/prosperer/upsell': {
+      id: '/prosperer/upsell'
+      path: '/upsell'
+      fullPath: '/prosperer/upsell'
+      preLoaderRoute: typeof ProspererUpsellRouteImport
+      parentRoute: typeof ProspererRoute
+    }
+    '/prosperer/upsell-2': {
+      id: '/prosperer/upsell-2'
+      path: '/upsell-2'
+      fullPath: '/prosperer/upsell-2'
+      preLoaderRoute: typeof ProspererUpsell2RouteImport
+      parentRoute: typeof ProspererRoute
+    }
+    '/prosperer/upsell-3': {
+      id: '/prosperer/upsell-3'
+      path: '/upsell-3'
+      fullPath: '/prosperer/upsell-3'
+      preLoaderRoute: typeof ProspererUpsell3RouteImport
+      parentRoute: typeof ProspererRoute
+    }
+    '/prosperer/vip-blessing': {
+      id: '/prosperer/vip-blessing'
+      path: '/vip-blessing'
+      fullPath: '/prosperer/vip-blessing'
+      preLoaderRoute: typeof ProspererVipBlessingRouteImport
+      parentRoute: typeof ProspererRoute
+    }
     '/sacred-test/': {
       id: '/sacred-test/'
       path: '/sacred-test'
@@ -1555,6 +1682,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsCheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prosperer/checkout/$tier': {
+      id: '/prosperer/checkout/$tier'
+      path: '/checkout/$tier'
+      fullPath: '/prosperer/checkout/$tier'
+      preLoaderRoute: typeof ProspererCheckoutTierRouteImport
+      parentRoute: typeof ProspererRoute
+    }
     '/sacred-test/checkout/$seed': {
       id: '/sacred-test/checkout/$seed'
       path: '/sacred-test/checkout/$seed'
@@ -1591,6 +1725,28 @@ const Offer4RouteChildren: Offer4RouteChildren = {
 const Offer4RouteWithChildren =
   Offer4Route._addFileChildren(Offer4RouteChildren)
 
+interface ProspererRouteChildren {
+  ProspererMembersRoute: typeof ProspererMembersRoute
+  ProspererUpsellRoute: typeof ProspererUpsellRoute
+  ProspererUpsell2Route: typeof ProspererUpsell2Route
+  ProspererUpsell3Route: typeof ProspererUpsell3Route
+  ProspererVipBlessingRoute: typeof ProspererVipBlessingRoute
+  ProspererCheckoutTierRoute: typeof ProspererCheckoutTierRoute
+}
+
+const ProspererRouteChildren: ProspererRouteChildren = {
+  ProspererMembersRoute: ProspererMembersRoute,
+  ProspererUpsellRoute: ProspererUpsellRoute,
+  ProspererUpsell2Route: ProspererUpsell2Route,
+  ProspererUpsell3Route: ProspererUpsell3Route,
+  ProspererVipBlessingRoute: ProspererVipBlessingRoute,
+  ProspererCheckoutTierRoute: ProspererCheckoutTierRoute,
+}
+
+const ProspererRouteWithChildren = ProspererRoute._addFileChildren(
+  ProspererRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -1602,6 +1758,7 @@ const rootRouteChildren: RootRouteChildren = {
   Offer3Route: Offer3Route,
   Offer4Route: Offer4RouteWithChildren,
   PrivacyRoute: PrivacyRoute,
+  ProspererRoute: ProspererRouteWithChildren,
   QuizRoute: QuizRoute,
   Quiz2Route: Quiz2Route,
   Quiz3Route: Quiz3Route,
