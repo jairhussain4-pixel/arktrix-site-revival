@@ -118,12 +118,12 @@ describe("prosper-en English offer isolation", () => {
         metadata?: Record<string, string>;
       };
       expect(body.variant_id).toBe("plan_fpZr4PK0Spyos");
-      expect(body.metadata?.funnel).toBe("prosper-en");
-      expect(body.metadata?.lang).toBe("en");
-      expect(body.metadata?.stage).toBe("front");
-      expect(body.metadata?.tier).toBe("seed");
-      expect(body.metadata?.utm_source).toBe("FB");
-      expect(body.metadata?.fbp).toBe("fb.1.test");
+      expect(body.metadata?.["funnel"]).toBe("prosper-en");
+      expect(body.metadata?.["lang"]).toBe("en");
+      expect(body.metadata?.["stage"]).toBe("front");
+      expect(body.metadata?.["tier"]).toBe("seed");
+      expect(body.metadata?.["utm_source"]).toBe("FB");
+      expect(body.metadata?.["fbp"]).toBe("fb.1.test");
       expect(body.redirect_url).toContain("https://timetoprosperity.com/prosper-en/upsell");
       return new Response(JSON.stringify({ purchase_url: "https://whop.com/checkout/ch_fresh_seed/" }), { status: 200 });
     };
@@ -148,8 +148,8 @@ describe("prosper-en English offer isolation", () => {
   it("keeps Oferta 1 checkout metadata free of prosper-en fields", async () => {
     const fetchMock = async (_url: string, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body ?? "{}")) as { metadata?: Record<string, string>; redirect_url?: string };
-      expect(body.metadata?.funnel).toBeUndefined();
-      expect(body.metadata?.tier).toBe("27");
+      expect(body.metadata?.["funnel"]).toBeUndefined();
+      expect(body.metadata?.["tier"]).toBe("27");
       expect(body.redirect_url).toContain("/upsell");
       expect(body.redirect_url).not.toContain("prosper-en");
       return new Response(JSON.stringify({ purchase_url: "https://whop.com/checkout/ch_offer1/" }), { status: 200 });

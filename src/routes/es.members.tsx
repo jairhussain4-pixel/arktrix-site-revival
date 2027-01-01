@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BookOpen, Headphones, Home, MessageCircleHeart, ScrollText } from "lucide-react";
+import { installMetaAutomationGuard } from "@/lib/meta-automation";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { HomeTab } from "@/components/members-es/HomeTab";
@@ -63,6 +64,7 @@ function useEsMembersTracking() {
       document.head.appendChild(s);
     }
 
+    installMetaAutomationGuard();
     const host = window.location.hostname;
     const isProd = host === "timetoprosperity.com" || host === "www.timetoprosperity.com";
     if (!isProd || (window as unknown as { __metaAutomation?: boolean }).__metaAutomation) return;
@@ -77,6 +79,7 @@ function useEsMembersTracking() {
       fbq?: FbqFn;
       _fbq?: unknown;
       __esMembersPixelInit?: boolean;
+      __metaWhenVisible?: (fn: () => void) => void;
     };
     if (w.__esMembersPixelInit) return;
     w.__esMembersPixelInit = true;
@@ -97,7 +100,8 @@ function useEsMembersTracking() {
       document.head.appendChild(t);
     }
     w.fbq("init", "1212348984451105", {}, { agent: "lovable" });
-    w.fbq("track", "PageView");
+    const pageView = () => w.fbq?.("track", "PageView");
+    (w.__metaWhenVisible ?? ((fn: () => void) => fn()))(pageView);
   }, []);
 }
 

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { installMetaAutomationGuard } from "@/lib/meta-automation";
 import { TTP_PIXEL_ID } from "@/lib/purchase-tracking";
 
 const UTMIFY_BOOTSTRAP =
@@ -13,15 +14,16 @@ export function Offer4MembersTracking() {
     utmify.text = UTMIFY_BOOTSTRAP;
     document.head.appendChild(utmify);
 
+    installMetaAutomationGuard();
     const pixel = document.createElement("script");
     pixel.setAttribute("data-offer4-members-tracking", "pixel");
     pixel.text = `(function(){
 var productionHost=location.hostname==='timetoprosperity.com'||location.hostname==='www.timetoprosperity.com';
-if(!productionHost){window.fbq=function(){};window.__metaTrack=function(){};return;}
+if(!productionHost||window.__metaAutomation){window.fbq=function(){};window.__metaTrack=function(){};return;}
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 window.fbq('init', '${TTP_PIXEL_ID}', {}, {agent: 'lovable'});
-window.__metaTrack=function(n,p){var id=n+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);window.fbq('track',n,p||{},{eventID:id});try{var b=JSON.stringify({event_name:n,event_id:id,event_source_url:location.href,custom_data:p||undefined});if(navigator.sendBeacon){navigator.sendBeacon('/api/public/meta-capi',new Blob([b],{type:'application/json'}));}else{fetch('/api/public/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true});}}catch(e){}};
-window.__metaTrack('PageView');
+window.__metaTrack=function(n,p){if(window.__metaAllow&&!window.__metaAllow(n))return;var id=n+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);window.fbq('track',n,p||{},{eventID:id});try{var b=JSON.stringify({event_name:n,event_id:id,event_source_url:location.href,custom_data:p||undefined});if(navigator.sendBeacon){navigator.sendBeacon('/api/public/meta-capi',new Blob([b],{type:'application/json'}));}else{fetch('/api/public/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true});}}catch(e){}};
+(window.__metaWhenVisible||function(f){f()})(function(){window.__metaTrack('PageView')});
 })();`;
     document.head.appendChild(pixel);
   }, []);

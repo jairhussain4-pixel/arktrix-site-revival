@@ -24,3 +24,15 @@ if(d&&d.addEventListener){['pointerdown','touchstart','mousedown','keydown','cli
 w.__metaAllow=function(name){if(w.__metaAutomation)return false;if(name==='InitiateCheckout')return Date.now()-w.__metaLastTrusted<${META_TRUSTED_INTERACTION_MS};return true;};
 w.__metaWhenVisible=function(fn){if(!d||!d.visibilityState||d.visibilityState==='visible'){fn();return;}var done=false;function go(){if(done||d.visibilityState!=='visible')return;done=true;d.removeEventListener('visibilitychange',go);fn();}d.addEventListener('visibilitychange',go);};
 })();`;
+
+/**
+ * React pages are not served through htmlResponse, so they install the same
+ * guard themselves before touching the Pixel.
+ */
+export function installMetaAutomationGuard(doc: Document = document): void {
+  if (doc.querySelector("script[data-meta-automation]")) return;
+  const script = doc.createElement("script");
+  script.setAttribute("data-meta-automation", "");
+  script.text = metaAutomationScript;
+  doc.head.appendChild(script);
+}

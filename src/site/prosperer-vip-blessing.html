@@ -340,7 +340,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
           var amt = Number(cta.getAttribute('data-amt'));
           if (!tier) return;
           markSeen();
-          if (window.__metaTrack && amt) window.__metaTrack('InitiateCheckout', { value: amt, currency: 'USD' });
+          if (window.__metaTrack && amt) window.__metaTrack('InitiateCheckout', { value: amt, currency: 'EUR' });
           window.location.href = window.pfWithTracking('/prosperer/checkout/' + tier);
         });
       });
