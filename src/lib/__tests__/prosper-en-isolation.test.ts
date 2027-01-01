@@ -45,6 +45,14 @@ describe("prosper-en English offer isolation", () => {
     expect(PROSPER_EN_FRONT_PLANS.roots.checkoutUrl).toBe("https://whop.com/checkout/ch_Td7NVW01J7i6ErR/");
     expect(PROSPER_EN_FRONT_PLANS.harvest.checkoutUrl).toBe("https://whop.com/checkout/ch_x9jARwdUI5gPZxz/");
     expect(PROSPER_EN_FRONT_PLANS.legacy.checkoutUrl).toBe("https://whop.com/checkout/ch_Pk1B389iG32whzB/");
+    expect(PROSPER_EN_FRONT_PLANS.seed.usd).toBe(27);
+    expect(PROSPER_EN_FRONT_PLANS.roots.usd).toBe(47);
+    expect(PROSPER_EN_FRONT_PLANS.harvest.usd).toBe(77);
+    expect(PROSPER_EN_FRONT_PLANS.legacy.usd).toBe(100);
+    expect(PROSPER_EN_FRONT_PLANS.seed.planId).toBe("plan_fpZr4PK0Spyos");
+    expect(PROSPER_EN_FRONT_PLANS.roots.planId).toBe("plan_3lcxeTe7SA4vs");
+    expect(PROSPER_EN_FRONT_PLANS.harvest.planId).toBe("plan_rCNUrjgXUKx0L");
+    expect(PROSPER_EN_FRONT_PLANS.legacy.planId).toBe("plan_YdfrCBNNJDAyr");
     expect(PROSPER_EN_BUMP_PLANS.bump9.checkoutUrl).toBe("https://whop.com/checkout/ch_y28bXBBJopjQnB4/");
     expect(PROSPER_EN_BUMP_PLANS.bump12.checkoutUrl).toBe("https://whop.com/checkout/ch_FI6LyNzojHBh3FS/");
     expect(PROSPER_EN_BUMP_PLANS.bump15.checkoutUrl).toBe("https://whop.com/checkout/ch_if7dlIxyjpxVfkP/");
@@ -82,6 +90,16 @@ describe("prosper-en English offer isolation", () => {
     expect(front).toContain('html lang="en"');
     expect(front).toContain("/checkout/pe-seed");
     expect(front).toContain("/checkout/pe-legacy");
+    expect(front).toContain("I choose to begin – $27");
+    expect(front).toContain("I choose to grow – $47");
+    expect(front).toContain("I choose to prosper – $77");
+    expect(front).toContain("I choose the complete blessing – $100");
+    expect(front).toContain("v:27");
+    expect(front).toContain("v:47");
+    expect(front).toContain("v:77");
+    expect(front).toContain("v:100");
+    expect(front).not.toContain("I choose to begin – $17");
+    expect(front).not.toContain("I choose the complete blessing – $97");
     expect(front).not.toContain("https://whop.com/checkout/ch_");
     expect(front).toContain("https://durable-seashell-newt-78.hostingersite.com/media/prosper-en/vsl.mp4");
     expect(front).toContain(`fbq('init', '${TTP_PIXEL_ID}'`);
@@ -132,7 +150,7 @@ describe("prosper-en English offer isolation", () => {
     try {
       const result = await whopCheckoutUrl(
         "pe-seed",
-        "t17__FB",
+        "t27__FB",
         { utm_source: "FB", sck: "pf_testsession" },
         { fbp: "fb.1.test", fbc: "fb.1.click" },
         fetchMock as typeof fetch,
