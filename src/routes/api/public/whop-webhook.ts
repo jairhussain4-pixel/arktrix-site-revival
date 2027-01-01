@@ -10,6 +10,8 @@ import { OFFER3_EMAIL_TAG, offer3Delivery } from "@/lib/offer-3-delivery";
 import { SACRED_TEST_EMAIL_TAG, SACRED_TEST_SENDER, sacredProductPlan, sacredTestDelivery } from "@/lib/sacred-test-delivery";
 import { PROSPERER_BUMP_FILES, PROSPERER_EMAIL_TAG, prospererDelivery, prospererPaymentBumps, prospererProductPlan } from "@/lib/prosperer/delivery";
 import { PROSPERER_UPSELL_PLANS } from "@/lib/prosperer/config";
+import { prosperEnDelivery, prosperEnPaymentBumps, prosperEnProductPlan } from "@/lib/prosper-en/delivery";
+import { prosperEnPlanIdFromMetadata } from "@/lib/prosper-en/config";
 import { findSacredTestLeadName } from "@/lib/sacred-test-lead-store";
 import { cleanSacredName } from "@/lib/sacred-test-script-pdf";
 import { FRONT_TIERS, ORDER_BUMPS, normalizeTier } from "@/lib/checkout-test-config";
@@ -278,19 +280,22 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const planId = p.variant_id ?? p.plan?.id ?? p.line_items?.[0]?.variant_id ?? null;
         const ref = typeof p.metadata?.["ref"] === "string" ? p.metadata["ref"] : null;
         if (paymentSite(p.metadata, planId, ref) === "showcase") return Response.json({ status: "ignored_other_site" });
-        const planIds = collectPaymentPlanIds(p);
+        const collectedPlanIds = collectPaymentPlanIds(p);
+        const metaPlan = prosperEnPlanIdFromMetadata(p.metadata);
+        const planIds = metaPlan && !collectedPlanIds.includes(metaPlan) ? [...collectedPlanIds, metaPlan] : collectedPlanIds;
         const frPlan = prospererProductPlan(planIds) ?? (prospererPaymentBumps(planIds)[0] ? "bump-only" : undefined);
+        const enPlan = prosperEnProductPlan(planIds) ?? (prosperEnPaymentBumps(planIds)[0] ? "bump-only" : undefined);
         const tierCents = whopTier(p);
         // Isolamento: só planos deste funil.
-        if (tierCents === null && !frPlan) return Response.json({ status: "ignored_other_funnel" }, { status: 200 });
+        if (tierCents === null && !frPlan && !enPlan) return Response.json({ status: "ignored_other_funnel" }, { status: 200 });
 
         const email = p.customer_email ?? p.user?.email ?? null;
         const name = p.user?.name ?? p.billing_address?.name ?? null;
-        const ebook = frPlan ? { title: "prosperer", file: "/prosperer/members", sanctuary: planIds.includes(PROSPERER_UPSELL_PLANS.sanctuary.planId) } : ebookForAmount(tierCents);
+        const ebook = frPlan ? { title: "prosperer", file: "/prosperer/members", sanctuary: planIds.includes(PROSPERER_UPSELL_PLANS.sanctuary.planId) } : enPlan ? { title: "prosper-en", file: "/members" } : ebookForAmount(tierCents);
         if (!ebook) { console.error("Cannot deliver", { payment: p.id }); return new Response("ignored", { status: 200 }); }
 
         // Offer 3 (Portugal) is recognised only by its own plans: Portuguese files and email, never for other offers.
-        const pt = !frPlan && tierCents !== null && planIds.some(isOffer3Plan) ? offer3Delivery(tierCents, name) : null;
+        const pt = !frPlan && !enPlan && tierCents !== null && planIds.some(isOffer3Plan) ? offer3Delivery(tierCents, name) : null;
         const esPlan = esProductPlan(planIds);
         const sacredPlanId = !pt && !esPlan ? sacredProductPlan(planIds) : undefined;
         if (sacredPlanId && !isTrialStart && deliveredSacredPayments.has(p.id)) {
@@ -314,18 +319,19 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
         const fr = frPlan === "bump-only"
           ? { title: "Compléments", subject: "Vos compléments sont prêts", html: `<!doctype html><html lang="fr"><body><p>Merci pour votre achat. Vos compléments sont ci-dessous.</p><p><a href="${SITE_URL}/prosperer/members">Ouvrir mon espace membres</a></p></body></html>` }
           : frPlan ? prospererDelivery(frPlan, name) : null;
+        const en = !fr && enPlan ? prosperEnDelivery(planIds, name) : null;
 
         const url = SITE_URL + ebook.file;
         const membersPath = fr ? "/prosperer/members" : isOffer4Payment(p) ? "/offer-4/members" : "/members";
-        const vipEmail = !sacred && !fr && tierCents !== null && "vip" in ebook && ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL, membersPath) : null;
+        const vipEmail = !sacred && !fr && !en && tierCents !== null && "vip" in ebook && ebook.vip ? vipEmailForTier(tierCents, name, SITE_URL, membersPath) : null;
         const frBumps = fr ? prospererPaymentBumps(planIds) : [];
-        const bumps = pt || sacred || fr ? [] : esPlan ? esPaymentBumps(planIds, p.metadata) : paymentOrderBumps(p);
+        const bumps = pt || sacred || fr || en ? [] : esPlan ? esPaymentBumps(planIds, p.metadata) : paymentOrderBumps(p);
         const es = esPlan ? esDelivery(esPlan, name, esPaymentBumps(planIds, p.metadata)) : null;
-        const productTitle = fr?.title ?? sacred?.title ?? es?.title ?? pt?.title ?? ebook.title;
+        const productTitle = en?.title ?? fr?.title ?? sacred?.title ?? es?.title ?? pt?.title ?? ebook.title;
         const bumpDeliveries: OrderBumpDelivery[] = bumps.map((b) => ({ title: b.title.replace(/^Yes! Add /, "").replace(/ — Only \$\d+$/, ""), description: b.copy, files: orderBumpFiles(b.id) }));
-        const subject = fr ? fr.subject : sacred ? sacred.subject : es ? es.subject : pt ? pt.subject : vipEmail ? vipEmail.subject : "seals" in ebook && ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : "plan" in ebook && ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
-        const baseHtml = fr ? fr.html : sacred ? sacred.html : es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : "seals" in ebook && ebook.seals ? sealsEmailHtml(name, url, membersPath) : ebook.sanctuary ? sanctuaryEmailHtml(name, membersPath) : deliveryEmailHtml(name, ebook.title, url, "plan" in ebook ? ebook.plan : undefined, membersPath);
-        const isSacredUpsell = !pt && !esPlan && !sacredPlanId && !fr && planIds.some(isSacredTestUpsellPlan);
+        const subject = en ? en.subject : fr ? fr.subject : sacred ? sacred.subject : es ? es.subject : pt ? pt.subject : vipEmail ? vipEmail.subject : "seals" in ebook && ebook.seals ? "Your Heavenly Shield is activated — The 7 Holy Seals 🛡️" : ebook.sanctuary ? "Welcome to your Daily Sanctuary ☀️" : "plan" in ebook && ebook.plan ? "Your 90-Day Activation Plan is ready 🙏" : `Your e-book is ready: ${ebook.title}`;
+        const baseHtml = en ? en.html : fr ? fr.html : sacred ? sacred.html : es ? es.html : pt ? pt.html : vipEmail ? vipEmail.html : "seals" in ebook && ebook.seals ? sealsEmailHtml(name, url, membersPath) : ebook.sanctuary ? sanctuaryEmailHtml(name, membersPath) : deliveryEmailHtml(name, ebook.title, url, "plan" in ebook ? ebook.plan : undefined, membersPath);
+        const isSacredUpsell = !pt && !esPlan && !sacredPlanId && !fr && !en && planIds.some(isSacredTestUpsellPlan);
         const frBumpHtml = frBumps.length
           ? `<h2 style="margin:32px 0 8px;padding-top:24px;border-top:2px solid #c9a24a;font-size:22px;color:#8a6a1f">Vos compléments</h2>${frBumps.map((b) => {
               const files = PROSPERER_BUMP_FILES[b.id] ?? [];
@@ -333,7 +339,9 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
               return `<p><strong>${b.name}</strong></p>${links}`;
             }).join("")}`
           : "";
-        const rawHtmlContent = fr
+        const rawHtmlContent = en
+          ? baseHtml
+          : fr
           ? `${baseHtml}${frBumpHtml}`
           : sacred || vipEmail || pt || es
             ? baseHtml
@@ -354,7 +362,7 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
             to: [{ email, ...(recipientName ? { name: recipientName } : {}) }],
             subject,
             htmlContent,
-            tags: [fr ? PROSPERER_EMAIL_TAG : sacred ? SACRED_TEST_EMAIL_TAG : es ? ES_EMAIL_TAG : pt ? OFFER3_EMAIL_TAG : vipEmail ? "vip-blessing-delivery" : ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
+            tags: [en ? "ebook-delivery" : fr ? PROSPERER_EMAIL_TAG : sacred ? SACRED_TEST_EMAIL_TAG : es ? ES_EMAIL_TAG : pt ? OFFER3_EMAIL_TAG : vipEmail ? "vip-blessing-delivery" : ebook.sanctuary ? "sanctuary-welcome" : "ebook-delivery"],
           };
           const res = await fetch("https://api.brevo.com/v3/smtp/email", {
             method: "POST",

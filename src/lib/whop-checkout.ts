@@ -1,5 +1,6 @@
 import { VIP_WHOP_PLANS, whopPlanForTier } from "./whop";
 import { withCheckoutTracking } from "./checkout-tracking";
+import { prosperEnCheckoutPlan } from "./prosper-en/config";
 
 const SITE = "https://timetoprosperity.com";
 
@@ -15,17 +16,28 @@ export async function whopCheckoutUrl(tier: string, ref: string, tracking: Recor
   // and the existing first-party persistence; only the bounded session token
   // crosses upsell/VIP returns to keep redirect_url safely under Whop's cap.
   const session = tracking["sck"];
-  const returnTracking = UPSELL_TIERS.has(tier) || Object.hasOwn(VIP_WHOP_PLANS, tier)
+  const prosperEn = prosperEnCheckoutPlan(tier);
+  const returnTracking = UPSELL_TIERS.has(tier) || Object.hasOwn(VIP_WHOP_PLANS, tier) || Boolean(prosperEn?.upsell)
     ? (session && /^pf_[A-Za-z0-9_-]{6,120}$/.test(session) ? { sck: session } : {})
     : tracking;
   const redirectUrl = withCheckoutTracking(SITE + w.redirect, returnTracking);
+  const metadata = {
+    ref,
+    tier,
+    ...tracking,
+    ...identifiers,
+    site: "ttp",
+    ...(prosperEn
+      ? { funnel: "prosper-en", lang: "en", stage: prosperEn.stage, tier: prosperEn.tier }
+      : {}),
+  };
   for (let attempt = 1; attempt <= 3; attempt++) {
     let retryable = false;
     try {
       const r = await fetchImpl("https://api.whop.com/api/v1/checkout_configurations", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ variant_id: w.plan, metadata: { ref, tier, ...tracking, ...identifiers, site: "ttp" }, redirect_url: redirectUrl }),
+        body: JSON.stringify({ variant_id: w.plan, metadata, redirect_url: redirectUrl }),
       });
       if (r.ok) {
         const j = (await r.json()) as { purchase_url?: string };
