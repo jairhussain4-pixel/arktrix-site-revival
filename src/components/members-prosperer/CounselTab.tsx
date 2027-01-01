@@ -61,7 +61,7 @@ export function CounselTab() {
     try {
       const res = await fetch("/api/public/members-counsel", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: readMemberToken(), messages: next.slice(-30).map(({ role, content: c }) => ({ role, content: c.slice(0, 2000) })) }),
+        body: JSON.stringify({ token: readMemberToken(), locale: "fr", messages: next.slice(-30).map(({ role, content: c }) => ({ role, content: c.slice(0, 2000) })) }),
       });
       const data = (await res.json()) as { reply?: string; audio?: CounselAudioId | null };
       setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: data.reply ?? "Veuillez réessayer.", audio: data.audio ?? null }]);

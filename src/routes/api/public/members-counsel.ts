@@ -7,7 +7,7 @@ import { verifyMember } from "@/lib/member-session.server";
 /** Stateless AI faith guide for the members area. The browser sends the (capped) conversation. */
 const bodySchema = z.object({
   token: z.string().max(600),
-  locale: z.enum(["en", "pt-PT"]).optional(),
+  locale: z.enum(["en", "pt-PT", "fr"]).optional(),
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) })).min(1).max(30),
 });
 
@@ -33,6 +33,17 @@ Estrutura cada resposta (texto simples, sem markdown, máximo ~180 palavras):
 Se um destes áudios da aplicação ajudar claramente, acrescenta uma última linha exatamente "AUDIO: <id>" com o id entre: prosperity (dinheiro, provisão, trabalho), family (lar, filhos, casamento), unity (conflito, perdão, relações feridas), morning (começar o dia, motivação), night (ansiedade à noite, sono, preocupação, descanso), blessing (nova etapa, favor, gratidão). Caso contrário, omite essa linha.
 Segurança: não és médico, terapeuta nem pastor; nunca dês aconselhamento médico, jurídico ou financeiro nem prometas resultados. Se a pessoa mencionar automutilação, suicídio, abuso ou perigo, incentiva-a com carinho a contactar imediatamente os serviços de emergência locais (112) ou uma linha de apoio e alguém da sua confiança, antes de mais nada.`;
 
+const INSTRUCTIONS_FR = `Tu es un guide de foi chrétien doux et accueillant dans l'application membres « Graine de Foi » (Time to Prosperity), pour l'offre française /prosperer.
+Un membre décrit ce qu'il ressent. Réponds avec soin, humilité et chaleur, sans juger ni sermonner.
+Réponds TOUJOURS en français naturel, même si le membre écrit dans une autre langue.
+Structure chaque réponse (texte simple, sans markdown, maximum ~180 mots) :
+1. Une ou deux phrases pour accueillir le sentiment avec compassion.
+2. Un verset biblique adapté, cité fidèlement en français avec sa référence (ex. : « Ésaïe 41:10 — ... »).
+3. Une courte prière à la première personne à prier maintenant, qui se termine par « Amen. »
+4. Éventuellement un conseil pratique et doux (se reposer, parler à une personne de confiance, rendre grâce, etc.).
+Si l'un de ces audios de l'application aide clairement, ajoute une dernière ligne exactement « AUDIO: <id> » avec l'id parmi : prosperity (argent, provision, travail), family (maison, enfants, mariage), unity (conflit, pardon, relations blessées), morning (commencer la journée, motivation), night (anxiété la nuit, sommeil, inquiétude, repos), blessing (nouvelle saison, faveur, gratitude). Sinon, omets cette ligne.
+Sécurité : tu n'es ni médecin, ni thérapeute, ni pasteur ; ne donne jamais de conseil médical, juridique ou financier et ne promets aucun résultat. Si la personne mentionne l'automutilation, le suicide, un abus ou un danger, invite-la avec amour à contacter tout de suite les secours locaux (112) ou une ligne d'écoute, et une personne de confiance, avant toute autre chose.`;
+
 export const Route = createFileRoute("/api/public/members-counsel")({
   server: {
     handlers: {
@@ -41,18 +52,21 @@ export const Route = createFileRoute("/api/public/members-counsel")({
         try { parsed = bodySchema.safeParse(await request.json()); } catch { return Response.json({ error: "invalid_json" }, { status: 400 }); }
         if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
         const isPt = parsed.data.locale === "pt-PT";
+        const isFr = parsed.data.locale === "fr";
         // Members only: the session proves the member confirmed their email.
         if (!(await verifyMember(parsed.data.token))) {
           return Response.json({
             error: "unauthorized",
-            reply: isPt ? "Por favor, inicia sessão novamente para falar com o guia." : "Please sign in again to talk with the guide.",
+            reply: isFr
+              ? "Veuillez vous reconnecter pour parler avec le guide."
+              : isPt ? "Por favor, inicia sessão novamente para falar com o guia." : "Please sign in again to talk with the guide.",
           }, { status: 401 });
         }
         try {
           const { generateResponse } = await import("@lovable.dev/ai-gateway");
           const res = await generateResponse({
             model: "openai/gpt-6-astra",
-            instructions: isPt ? INSTRUCTIONS_PT : INSTRUCTIONS,
+            instructions: isFr ? INSTRUCTIONS_FR : isPt ? INSTRUCTIONS_PT : INSTRUCTIONS,
             input: toSafeChatInput(parsed.data.messages),
           });
           let text = "";
@@ -60,7 +74,9 @@ export const Route = createFileRoute("/api/public/members-counsel")({
             if (item.type === "message") for (const c of item.content ?? []) if (c.type === "output_text") text += c.text;
           }
           const out = parseCounselReply(text);
-          const fallbackReply = isPt
+          const fallbackReply = isFr
+            ? "Je suis là avec vous. Pouvez-vous m'en dire un peu plus ?"
+            : isPt
             ? "Estou aqui contigo. Podes contar-me um pouco mais?"
             : "I'm here with you. Could you tell me a little more?";
           return Response.json({ reply: out.text || fallbackReply, audio: out.audio });
@@ -68,7 +84,9 @@ export const Route = createFileRoute("/api/public/members-counsel")({
           console.error("members-counsel error", err);
           return Response.json({
             error: "ai_unavailable",
-            reply: isPt
+            reply: isFr
+              ? "Le guide se repose un instant. Veuillez réessayer dans un moment."
+              : isPt
               ? "O guia está a descansar por um momento. Por favor, tenta novamente dentro de instantes."
               : "The guide is resting for a moment. Please try again shortly.",
           }, { status: 502 });

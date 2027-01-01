@@ -55,7 +55,12 @@ export function useMemberSession() {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }),
     }).catch(() => null);
     const json = (await res?.json().catch(() => null)) as { email?: string; token?: string; data?: Record<string, unknown>; error?: string } | null;
-    if (!res?.ok || !json?.token || !json.email) return json?.error ?? "Connexion impossible. Veuillez réessayer.";
+    if (!res?.ok || !json?.token || !json.email) {
+      const raw = json?.error ?? "";
+      if (raw === "Please enter a valid email.") return "Veuillez saisir une adresse e-mail valide.";
+      if (raw === "Try again.") return "Veuillez réessayer.";
+      return raw && /[àâäéèêëïîôùûüç]/i.test(raw) ? raw : "Connexion impossible. Veuillez réessayer.";
+    }
     const saved = json.data ?? {};
     const hasOffer4Data = MEMBER_FR_SYNC_KEYS.some((k) => k in saved);
     if (hasOffer4Data) {

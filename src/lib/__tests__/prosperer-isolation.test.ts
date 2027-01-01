@@ -95,6 +95,18 @@ describe("prosperer French offer isolation", () => {
     expect(read("src/site/prosperer-vip-blessing.html")).toContain("/prosperer/checkout/' + tier");
     expect(read("src/site/offer.html")).not.toContain("prosperer");
     expect(read("src/site/upsell.html")).not.toContain("prosperer");
+    expect(read("src/site/prosperer-upsell-2.html")).toContain("Un dernier cadeau : votre Sanctuaire quotidien");
+    expect(read("src/site/prosperer-upsell-2.html")).not.toContain("One Last Gift");
+    expect(read("src/site/prosperer-upsell-3.html")).toContain("Un dernier message : les 7 Sceaux Sacrés");
+    expect(read("src/site/prosperer-upsell-3.html")).not.toContain("One Final Message");
+    expect(read("src/site/prosperer-vip-blessing.html")).toContain("Bénédiction VIP — Time to Prosperity");
+    expect(read("src/site/prosperer-vip-blessing.html")).not.toContain("VIP Blessing — Time to Prosperity");
+    expect(read("src/site/upsell-2.html")).toContain("One Last Gift: Your Daily Sanctuary");
+    expect(read("src/routes/__root.tsx")).toContain('pathname === "/prosperer/members"');
+    expect(read("src/components/members-prosperer/CounselTab.tsx")).toContain('locale: "fr"');
+    const vip = prospererDelivery(PROSPERER_UPSELL_PLANS["vip-147"].planId, "Camille");
+    expect(vip?.html).toContain("/prosperer/downloads/vip/00-Commencer-ici-Guide-ecoute-FR.pdf");
+    expect(vip?.html).not.toContain("/downloads/sanctuary-40/");
     const html = await htmlResponse(front).text();
     expect(html).toContain("data-funnel-tracking");
     expect(html).toContain("DJad/hWfwLzPQUXAUO2");
