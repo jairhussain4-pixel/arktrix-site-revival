@@ -205,8 +205,7 @@ function params(){
   var p = new URLSearchParams(q); p.delete("nom"); return p;
 }
 function linkCheckout(slug){
-  var seed = SEEDS.filter(function(s){ return s.slug === slug; })[0];
-  var url = seed && seed.checkout ? seed.checkout : "/prosperer/checkout/" + slug;
+  var url = "/prosperer/checkout/" + slug;
   var p = params(); var s = p.toString();
   if (s) url += (url.indexOf("?") === -1 ? "?" : "&") + s;
   return window.pfWithTracking ? window.pfWithTracking(url) : url;
@@ -269,10 +268,10 @@ var UNLOCK = {0:"mult",4:"future",7:"faith",9:"home",10:"car",11:"family",12:"he
 var BGMAP = [[4,1,4,0,4],[5,2,5,1,5],[6,3,6,1,6],[7,0,7,2,7]];
 var LOADMSG = [[0,"Début de la transformation..."],[22,"Lecture des désirs de ton cœur..."],[45,"Alignement de ton énergie avec le divin..."],[68,"Libération des blocages spirituels..."],[85,"Écriture de ton script sacré, mot par mot..."],[97,"Finalisation de ta manifestation..."]];
 var SEEDS = [
- {img:"/prosperer/img/seed-79.webp", label:"Je choisis la bénédiction complète – 79 €", slug:"heritage", checkout:"https://whop.com/checkout/ch_81h6GrGtTG7Pfxp/", badge:"★ La plus bénie", v:79},
- {img:"/prosperer/img/seed-49.webp", label:"Je choisis de prospérer – 49 €", slug:"moisson", checkout:"https://whop.com/checkout/ch_aQCmvJHlp6VX8LD/", v:49},
- {img:"/prosperer/img/seed-29.webp", label:"Je choisis de grandir – 29 €", slug:"racines", checkout:"https://whop.com/checkout/ch_IfpTeWJOOqg9qN0/", v:29},
- {img:"/prosperer/img/seed-19.webp", label:"Je choisis de commencer – 19 €", slug:"graine", checkout:"https://whop.com/checkout/ch_qkhagcLPtbVmZo5/", v:19}
+ {img:"/prosperer/img/seed-79.webp", label:"Je choisis la bénédiction complète – 79 €", slug:"heritage", badge:"★ La plus bénie", v:79},
+ {img:"/prosperer/img/seed-49.webp", label:"Je choisis de prospérer – 49 €", slug:"moisson", v:49},
+ {img:"/prosperer/img/seed-29.webp", label:"Je choisis de grandir – 29 €", slug:"racines", v:29},
+ {img:"/prosperer/img/seed-19.webp", label:"Je choisis de commencer – 19 €", slug:"graine", v:19}
 ];
 
 /* ---------- état ---------- */

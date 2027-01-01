@@ -13,7 +13,11 @@ import {
   PROSPERER_UPSELL_PLANS,
   isProspererPlan,
 } from "../prosperer/config";
-import { prospererDelivery, prospererPaymentBumps, prospererProductPlan } from "../prosperer/delivery";
+import {
+  prospererDelivery,
+  prospererPaymentBumps,
+  prospererProductPlan,
+} from "../prosperer/delivery";
 import { htmlResponse } from "../static-page";
 import { TTP_PIXEL_ID } from "../purchase-tracking";
 
@@ -35,9 +39,13 @@ describe("prosperer French offer isolation", () => {
 
   it("maps only the French plan ids and checkout links", () => {
     expect(PROSPERER_FRONT_PLANS.graine.planId).toBe("plan_wMsq2axJIp3Ph");
-    expect(PROSPERER_FRONT_PLANS.racines.checkoutUrl).toBe("https://whop.com/checkout/ch_IfpTeWJOOqg9qN0/");
+    expect(PROSPERER_FRONT_PLANS.racines.checkoutUrl).toBe(
+      "https://whop.com/checkout/ch_IfpTeWJOOqg9qN0/",
+    );
     expect(PROSPERER_FRONT_PLANS.moisson.planId).toBe("plan_hkD3RS6TdO2so");
-    expect(PROSPERER_FRONT_PLANS.heritage.checkoutUrl).toBe("https://whop.com/checkout/ch_81h6GrGtTG7Pfxp/");
+    expect(PROSPERER_FRONT_PLANS.heritage.checkoutUrl).toBe(
+      "https://whop.com/checkout/ch_81h6GrGtTG7Pfxp/",
+    );
     expect(PROSPERER_BUMP_PLANS.chains_broken.planId).toBe("plan_iwTPSiIrV40f3");
     expect(PROSPERER_BUMP_PLANS.restored_hearts.planId).toBe("plan_gtmx032lfTw0T");
     expect(PROSPERER_UPSELL_PLANS["97"].planId).toBe("plan_34MjEjCtRCSJ0");
@@ -55,26 +63,36 @@ describe("prosperer French offer isolation", () => {
     const front = prospererDelivery(PROSPERER_FRONT_PLANS.graine.planId, "Camille Martin");
     expect(front?.html).toContain("/prosperer/members");
     expect(front?.html).toContain("Graine-50-Prieres-Sacrees-FR.pdf");
-    expect(front?.html).not.toContain("https://timetoprosperity.com/members\"");
-    expect(prospererProductPlan([PROSPERER_FRONT_PLANS.heritage.planId, PROSPERER_BUMP_PLANS.chains_broken.planId])).toBe(
-      PROSPERER_FRONT_PLANS.heritage.planId,
-    );
-    expect(prospererPaymentBumps([PROSPERER_BUMP_PLANS.restored_hearts.planId]).map((b) => b.id)).toEqual([
-      "restored_hearts",
-    ]);
+    expect(front?.html).not.toContain('https://timetoprosperity.com/members"');
+    expect(
+      prospererProductPlan([
+        PROSPERER_FRONT_PLANS.heritage.planId,
+        PROSPERER_BUMP_PLANS.chains_broken.planId,
+      ]),
+    ).toBe(PROSPERER_FRONT_PLANS.heritage.planId);
+    expect(
+      prospererPaymentBumps([PROSPERER_BUMP_PLANS.restored_hearts.planId]).map((b) => b.id),
+    ).toEqual(["restored_hearts"]);
     expect(prospererDelivery("plan_x83Q8LN4Y75xc", "Ada")).toBeNull();
   });
 
   it("serves isolated French pages with Oferta 1 tracking and no competitor links", async () => {
     const front = read("src/site/prosperer.html");
-    expect(front).toContain("https://whop.com/checkout/ch_qkhagcLPtbVmZo5/");
-    expect(front).toContain("https://whop.com/checkout/ch_81h6GrGtTG7Pfxp/");
+    expect(front).toContain('"/prosperer/checkout/" + slug');
+    expect(front).not.toContain("https://whop.com/checkout/ch_qkhagcLPtbVmZo5/");
     expect(front).toContain(`fbq('init', '${TTP_PIXEL_ID}'`);
     expect(front).not.toContain("impultienda");
     expect(front).not.toContain("970963825842321");
     expect(front).not.toContain("heure-de-prosperer");
-    expect(read("src/site/prosperer-upsell.html")).toContain("https://whop.com/checkout/ch_QPKVn1LyJaWi4n4/");
+    expect(read("src/site/prosperer-upsell.html")).toContain("/prosperer/checkout/97");
+    expect(read("src/site/prosperer-upsell.html")).toContain("/prosperer/checkout/147");
+    expect(read("src/site/prosperer-upsell.html")).not.toContain(
+      "https://whop.com/checkout/ch_QPKVn1LyJaWi4n4/",
+    );
     expect(read("src/site/prosperer-upsell.html")).toContain("/prosperer/upsell-2");
+    expect(read("src/site/prosperer-upsell-2.html")).toContain("/prosperer/checkout/sanctuary");
+    expect(read("src/site/prosperer-upsell-3.html")).toContain("/prosperer/checkout/seals");
+    expect(read("src/site/prosperer-vip-blessing.html")).toContain("/prosperer/checkout/' + tier");
     expect(read("src/site/offer.html")).not.toContain("prosperer");
     expect(read("src/site/upsell.html")).not.toContain("prosperer");
     const html = await htmlResponse(front).text();

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import html from "@/site/prosperer-upsell.html?raw";
 import { htmlResponse } from "@/lib/static-page";
 
+// Hosted Whop checkout returns here with query params such as status=success.
+// Always render the French upsell; do not reuse Oferta 1's Elements status=succeeded guard.
 export const Route = createFileRoute("/prosperer/upsell")({
   head: () => ({
     meta: [
@@ -9,20 +11,5 @@ export const Route = createFileRoute("/prosperer/upsell")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  server: {
-    handlers: {
-      GET: ({ request }) => {
-        const url = new URL(request.url);
-        const status = url.searchParams.get("status");
-        if (status && status !== "succeeded") {
-          const retry = new URL("/prosperer", url.origin);
-          for (const [k, v] of url.searchParams.entries()) {
-            if (k !== "payment" && k !== "setup") retry.searchParams.set(k, v);
-          }
-          return Response.redirect(retry.toString(), 302);
-        }
-        return htmlResponse(html);
-      },
-    },
-  },
+  server: { handlers: { GET: () => htmlResponse(html) } },
 });

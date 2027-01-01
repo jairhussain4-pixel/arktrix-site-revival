@@ -341,7 +341,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
           if (!tier) return;
           markSeen();
           if (window.__metaTrack && amt) window.__metaTrack('InitiateCheckout', { value: amt, currency: 'USD' });
-          window.location.href = window.pfWithTracking(({ 'vip-147':'https://whop.com/checkout/ch_43eknbtXQAC6M8Y/', 'vip-197':'https://whop.com/checkout/ch_WxQXC5RzvsP4qY5/', 'vip-297':'https://whop.com/checkout/ch_uTqPiceTOupX6qs/' })[tier] || ('/prosperer/checkout/' + tier));
+          window.location.href = window.pfWithTracking('/prosperer/checkout/' + tier);
         });
       });
     })();
