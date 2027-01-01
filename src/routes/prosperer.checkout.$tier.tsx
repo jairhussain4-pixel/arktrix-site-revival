@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { checkoutMetaIdentifiers, requestTrackingParams, trackingValues } from "@/lib/checkout-tracking";
+import {
+  checkoutMetaIdentifiers,
+  requestTrackingParams,
+  trackingValues,
+} from "@/lib/checkout-tracking";
 import { prospererCheckoutComingSoon, prospererCheckoutUrl } from "@/lib/prosperer/checkout";
-import { prospererFrontPlan, prospererUpsellPlan } from "@/lib/prosperer/config";
-import { buyerEmailForSession, checkoutRetryResponse, withPrefilledEmail } from "@/lib/whop-checkout";
+import { prospererCheckoutTarget } from "@/lib/prosperer/config";
+import { buyerEmailForSession, withPrefilledEmail } from "@/lib/whop-checkout";
 
-/** Isolated French checkout: /prosperer/checkout/{graine,racines,moisson,heritage,97,147,sanctuary,seals,vip-*}. */
+/** Isolated French checkout: /prosperer/checkout/{graine,racines,moisson,heritage,bumps,97,147,sanctuary,seals,vip-*}. */
 export const Route = createFileRoute("/prosperer/checkout/$tier")({
   head: () => ({
     meta: [
@@ -15,9 +19,8 @@ export const Route = createFileRoute("/prosperer/checkout/$tier")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
-        const front = prospererFrontPlan(params.tier);
-        const upsell = prospererUpsellPlan(params.tier);
-        if (!front && !upsell) return prospererCheckoutComingSoon();
+        const target = prospererCheckoutTarget(params.tier);
+        if (!target) return prospererCheckoutComingSoon();
         const q = requestTrackingParams(request);
         const tracking = trackingValues(q);
         const clean = (v: string | null) => {
@@ -27,9 +30,9 @@ export const Route = createFileRoute("/prosperer/checkout/$tier")({
             .replace(/[^A-Za-z0-9_-]/g, "")
             .replace(/_{2,}/g, "_");
         };
-        const tag = front ? String(front.euros) : (upsell?.tier ?? params.tier);
-        const vals = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map((k) =>
-          clean(q.get(k)),
+        const tag = target.tier;
+        const vals = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map(
+          (k) => clean(q.get(k)),
         );
         const build = () => [`t${tag}`, ...vals].join("__");
         while (build().length > 200) {
@@ -44,9 +47,10 @@ export const Route = createFileRoute("/prosperer/checkout/$tier")({
           checkoutMetaIdentifiers(request),
         );
         if (!result) return prospererCheckoutComingSoon();
-        if ("failed" in result) return checkoutRetryResponse(request.url);
+        if ("failed" in result) return prospererCheckoutComingSoon();
         let url = result.url;
-        if (upsell) url = withPrefilledEmail(url, await buyerEmailForSession(tracking["sck"]));
+        if (target.upsell)
+          url = withPrefilledEmail(url, await buyerEmailForSession(tracking["sck"]));
         const dest = JSON.stringify(url).replace(/</g, "\\u003c");
         const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Redirection…</title></head><body><script>location.replace(${dest});</script></body></html>`;
         return new Response(html, {

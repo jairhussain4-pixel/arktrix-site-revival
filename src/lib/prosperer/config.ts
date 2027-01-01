@@ -29,6 +29,9 @@ export const PROSPERER_FRONT_PLANS = {
     planId: "plan_wMsq2axJIp3Ph",
     checkoutId: "ch_qkhagcLPtbVmZo5",
     checkoutUrl: checkout("ch_qkhagcLPtbVmZo5"),
+    redirect: PROSPERER_PATHS.upsell1,
+    stage: "front",
+    tier: "graine",
   },
   racines: {
     slug: "racines",
@@ -39,6 +42,9 @@ export const PROSPERER_FRONT_PLANS = {
     planId: "plan_4qxyZgy42AS5A",
     checkoutId: "ch_IfpTeWJOOqg9qN0",
     checkoutUrl: checkout("ch_IfpTeWJOOqg9qN0"),
+    redirect: PROSPERER_PATHS.upsell1,
+    stage: "front",
+    tier: "racines",
   },
   moisson: {
     slug: "moisson",
@@ -49,6 +55,9 @@ export const PROSPERER_FRONT_PLANS = {
     planId: "plan_hkD3RS6TdO2so",
     checkoutId: "ch_aQCmvJHlp6VX8LD",
     checkoutUrl: checkout("ch_aQCmvJHlp6VX8LD"),
+    redirect: PROSPERER_PATHS.upsell1,
+    stage: "front",
+    tier: "moisson",
   },
   heritage: {
     slug: "heritage",
@@ -59,6 +68,9 @@ export const PROSPERER_FRONT_PLANS = {
     planId: "plan_X6yK91icUQpRH",
     checkoutId: "ch_81h6GrGtTG7Pfxp",
     checkoutUrl: checkout("ch_81h6GrGtTG7Pfxp"),
+    redirect: PROSPERER_PATHS.upsell1,
+    stage: "front",
+    tier: "heritage",
   },
 } as const;
 
@@ -72,6 +84,9 @@ export const PROSPERER_BUMP_PLANS = {
     planId: "plan_iwTPSiIrV40f3",
     checkoutId: "ch_BgR4U2Ahlk1YQux",
     checkoutUrl: checkout("ch_BgR4U2Ahlk1YQux"),
+    redirect: PROSPERER_PATHS.upsell1,
+    stage: "bump",
+    tier: "chains_broken",
   },
   restored_hearts: {
     id: "restored_hearts" as const,
@@ -81,6 +96,9 @@ export const PROSPERER_BUMP_PLANS = {
     planId: "plan_gtmx032lfTw0T",
     checkoutId: "ch_t6PY5QCrCq7knLd",
     checkoutUrl: checkout("ch_t6PY5QCrCq7knLd"),
+    redirect: PROSPERER_PATHS.upsell1,
+    stage: "bump",
+    tier: "restored_hearts",
   },
 } as const;
 
@@ -94,6 +112,7 @@ export const PROSPERER_UPSELL_PLANS = {
     checkoutId: "ch_QPKVn1LyJaWi4n4",
     checkoutUrl: checkout("ch_QPKVn1LyJaWi4n4"),
     redirect: PROSPERER_PATHS.upsell2,
+    stage: "upsell_1",
   },
   "147": {
     slug: "147",
@@ -104,6 +123,7 @@ export const PROSPERER_UPSELL_PLANS = {
     checkoutId: "ch_QgzxmoPmbhC32x2",
     checkoutUrl: checkout("ch_QgzxmoPmbhC32x2"),
     redirect: PROSPERER_PATHS.upsell2,
+    stage: "downsell",
   },
   sanctuary: {
     slug: "sanctuary",
@@ -114,6 +134,7 @@ export const PROSPERER_UPSELL_PLANS = {
     checkoutId: "ch_B3hBLRd3WV9Ofcb",
     checkoutUrl: checkout("ch_B3hBLRd3WV9Ofcb"),
     redirect: PROSPERER_PATHS.upsell3,
+    stage: "upsell_2",
   },
   seals: {
     slug: "seals",
@@ -124,6 +145,7 @@ export const PROSPERER_UPSELL_PLANS = {
     checkoutId: "ch_9Q0wzl9RDm9oWqH",
     checkoutUrl: checkout("ch_9Q0wzl9RDm9oWqH"),
     redirect: PROSPERER_PATHS.members,
+    stage: "upsell_3",
   },
   "vip-147": {
     slug: "vip-147",
@@ -134,6 +156,7 @@ export const PROSPERER_UPSELL_PLANS = {
     checkoutId: "ch_43eknbtXQAC6M8Y",
     checkoutUrl: checkout("ch_43eknbtXQAC6M8Y"),
     redirect: PROSPERER_PATHS.members,
+    stage: "vip",
   },
   "vip-197": {
     slug: "vip-197",
@@ -144,6 +167,7 @@ export const PROSPERER_UPSELL_PLANS = {
     checkoutId: "ch_WxQXC5RzvsP4qY5",
     checkoutUrl: checkout("ch_WxQXC5RzvsP4qY5"),
     redirect: PROSPERER_PATHS.members,
+    stage: "vip",
   },
   "vip-297": {
     slug: "vip-297",
@@ -154,6 +178,7 @@ export const PROSPERER_UPSELL_PLANS = {
     checkoutId: "ch_uTqPiceTOupX6qs",
     checkoutUrl: checkout("ch_uTqPiceTOupX6qs"),
     redirect: PROSPERER_PATHS.members,
+    stage: "vip",
   },
 } as const;
 
@@ -172,8 +197,65 @@ export function prospererUpsellPlan(slug: string) {
     : undefined;
 }
 
+export function prospererBumpPlan(slug: string) {
+  return Object.hasOwn(PROSPERER_BUMP_PLANS, slug)
+    ? PROSPERER_BUMP_PLANS[slug as keyof typeof PROSPERER_BUMP_PLANS]
+    : undefined;
+}
+
+export type ProspererCheckoutTarget = {
+  slug: string;
+  planId: string;
+  checkoutUrl: string;
+  redirect: string;
+  stage: string;
+  tier: string;
+  upsell: boolean;
+};
+
+/** Plan, hosted fallback, and next French page for /prosperer/checkout/{slug}. */
+export function prospererCheckoutTarget(slug: string): ProspererCheckoutTarget | undefined {
+  const front = prospererFrontPlan(slug);
+  if (front) {
+    return {
+      slug,
+      planId: front.planId,
+      checkoutUrl: front.checkoutUrl,
+      redirect: front.redirect,
+      stage: front.stage,
+      tier: front.tier,
+      upsell: false,
+    };
+  }
+  const bump = prospererBumpPlan(slug);
+  if (bump) {
+    return {
+      slug,
+      planId: bump.planId,
+      checkoutUrl: bump.checkoutUrl,
+      redirect: bump.redirect,
+      stage: bump.stage,
+      tier: bump.tier,
+      upsell: false,
+    };
+  }
+  const upsell = prospererUpsellPlan(slug);
+  if (upsell) {
+    return {
+      slug,
+      planId: upsell.planId,
+      checkoutUrl: upsell.checkoutUrl,
+      redirect: upsell.redirect,
+      stage: upsell.stage,
+      tier: upsell.tier,
+      upsell: true,
+    };
+  }
+  return undefined;
+}
+
 export function prospererCheckoutUrlForSlug(slug: string): string | undefined {
-  return prospererFrontPlan(slug)?.checkoutUrl ?? prospererUpsellPlan(slug)?.checkoutUrl;
+  return prospererCheckoutTarget(slug)?.checkoutUrl;
 }
 
 export const PROSPERER_BUMP_PLAN_IDS: readonly string[] = Object.values(PROSPERER_BUMP_PLANS).map(
