@@ -1,4 +1,6 @@
 import { PROSPERER_BUMP_PLANS, PROSPERER_FRONT_PLANS, PROSPERER_UPSELL_PLANS } from "./prosperer/config";
+import { PROSPER_EN_DECODE_CENTS } from "./prosper-en/delivery";
+import { prosperEnCheckoutPlan } from "./prosper-en/config";
 
 /**
  * Whop helpers (browser-safe: no secrets here).
@@ -111,7 +113,10 @@ export function isOffer3Plan(planId: string | null | undefined): boolean {
 }
 
 export function whopPlanForTier(tier: string): { plan: string; redirect: string } | undefined {
-  return WHOP_PLANS[tier] ?? VIP_WHOP_PLANS[tier];
+  const existing = WHOP_PLANS[tier] ?? VIP_WHOP_PLANS[tier];
+  if (existing) return existing;
+  const prosperEn = prosperEnCheckoutPlan(tier);
+  return prosperEn ? { plan: prosperEn.plan, redirect: prosperEn.redirect } : undefined;
 }
 
 /** Slug pública do botão → tier interno. */
@@ -199,6 +204,7 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   if (Object.hasOwn(SACRED_TEST_PLANS, planId)) return SACRED_TEST_PLANS[planId]?.cents ?? null;
   if (Object.hasOwn(SACRED_TEST_UPSELL_PLANS, planId)) return SACRED_TEST_UPSELL_PLANS[planId] ?? null;
   if (Object.hasOwn(PROSPERER_DECODE_CENTS, planId)) return PROSPERER_DECODE_CENTS[planId] ?? null;
+  if (Object.hasOwn(PROSPER_EN_DECODE_CENTS, planId)) return PROSPER_EN_DECODE_CENTS[planId] ?? null;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 
