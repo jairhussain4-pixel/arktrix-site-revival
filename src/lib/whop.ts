@@ -1,3 +1,5 @@
+import { PROSPERER_BUMP_PLANS, PROSPERER_FRONT_PLANS, PROSPERER_UPSELL_PLANS } from "./prosperer/config";
+
 /**
  * Whop helpers (browser-safe: no secrets here).
  * Tier → Whop plan id. Delivery picks the e-book by the plan bought, never by the amount
@@ -163,6 +165,23 @@ export function isSacredTestUpsellPlan(planId: string | null | undefined): boole
 /** Decoding only: never use these sister-site plans to create this site's checkouts. */
 export const WHOP_PLAN_ALIASES: Readonly<Record<string, number>> = {};
 
+/** Decoding-only cents for /prosperer. Front keys avoid colliding with offer 1 amounts. */
+const PROSPERER_DECODE_CENTS: Readonly<Record<string, number>> = {
+  [PROSPERER_FRONT_PLANS.graine.planId]: 1919,
+  [PROSPERER_FRONT_PLANS.racines.planId]: 2929,
+  [PROSPERER_FRONT_PLANS.moisson.planId]: 4949,
+  [PROSPERER_FRONT_PLANS.heritage.planId]: 7979,
+  [PROSPERER_UPSELL_PLANS["97"].planId]: 9700,
+  [PROSPERER_UPSELL_PLANS["147"].planId]: 14700,
+  [PROSPERER_UPSELL_PLANS.sanctuary.planId]: 1900,
+  [PROSPERER_UPSELL_PLANS.seals.planId]: 34700,
+  [PROSPERER_UPSELL_PLANS["vip-147"].planId]: 114700,
+  [PROSPERER_UPSELL_PLANS["vip-197"].planId]: 119700,
+  [PROSPERER_UPSELL_PLANS["vip-297"].planId]: 129700,
+  [PROSPERER_BUMP_PLANS.chains_broken.planId]: 1700,
+  [PROSPERER_BUMP_PLANS.restored_hearts.planId]: 1400,
+};
+
 /** plan id → tier in cents (same unit used by ebookForAmount). */
 export function tierFromPlan(planId: string | null | undefined): number | null {
   if (!planId) return null;
@@ -179,6 +198,7 @@ export function tierFromPlan(planId: string | null | undefined): number | null {
   if (Object.hasOwn(ES_PLAN_TIERS, planId)) return ES_PLAN_TIERS[planId] ?? null;
   if (Object.hasOwn(SACRED_TEST_PLANS, planId)) return SACRED_TEST_PLANS[planId]?.cents ?? null;
   if (Object.hasOwn(SACRED_TEST_UPSELL_PLANS, planId)) return SACRED_TEST_UPSELL_PLANS[planId] ?? null;
+  if (Object.hasOwn(PROSPERER_DECODE_CENTS, planId)) return PROSPERER_DECODE_CENTS[planId] ?? null;
   return Object.hasOwn(WHOP_PLAN_ALIASES, planId) ? WHOP_PLAN_ALIASES[planId] ?? null : null;
 }
 

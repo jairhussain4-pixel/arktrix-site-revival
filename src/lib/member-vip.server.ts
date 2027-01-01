@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { verifyMember, normalizeEmail } from "./member-session.server";
 import { OFFER4_VIP_PLANS, VIP_WHOP_PLANS } from "./whop";
+import { PROSPERER_UPSELL_PLANS } from "./prosperer/config";
 
 const paymentSchema = z.object({
   customer_email: z.string().nullish(),
@@ -20,7 +21,7 @@ export async function confirmedMemberVip(token: string): Promise<{ purchased: bo
   if (!email) throw new Error("Unauthorized");
   const key = process.env["WHOP_API_KEY"];
   if (!key) throw new Error("Purchase verification unavailable");
-  const plans = [...Object.values(VIP_WHOP_PLANS).map(({ plan }) => plan), ...Object.values(OFFER4_VIP_PLANS)];
+  const plans = [...Object.values(VIP_WHOP_PLANS).map(({ plan }) => plan), ...Object.values(OFFER4_VIP_PLANS), PROSPERER_UPSELL_PLANS["vip-147"].planId, PROSPERER_UPSELL_PLANS["vip-197"].planId, PROSPERER_UPSELL_PLANS["vip-297"].planId];
   const query = new URLSearchParams({ query: email, first: "100" });
   for (const plan of plans) query.append("plan_ids[]", plan);
   // Bound work per request; incomplete history is unknown, never a false negative.
