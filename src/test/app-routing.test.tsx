@@ -47,4 +47,18 @@ describe("App routing", () => {
     expect(router.matchRoutes("/").at(-1)?.routeId).not.toBe("/prosperer");
     expect(router.matchRoutes("/upsell").at(-1)?.routeId).toBe("/upsell");
   });
+
+  it("matches isolated pages for /prosper-en", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/prosper-en").at(-1)?.routeId).toBe("/prosper-en");
+    expect(router.matchRoutes("/prosper-en/upsell").at(-1)?.routeId).toBe("/prosper-en/upsell");
+    expect(router.matchRoutes("/prosper-en/upsell-2").at(-1)?.routeId).toBe("/prosper-en/upsell-2");
+    expect(router.matchRoutes("/prosper-en/upsell-3").at(-1)?.routeId).toBe("/prosper-en/upsell-3");
+    expect(router.matchRoutes("/prosper-en/bundle").at(-1)?.routeId).toBe("/prosper-en/bundle");
+    expect(router.matchRoutes("/prosper-en/members").at(-1)?.routeId).toBe("/prosper-en/members");
+    expect(router.matchRoutes("/prosper-en/checkout/seed").at(-1)?.routeId).toBe("/prosper-en/checkout/$tier");
+    expect(router.matchRoutes("/").at(-1)?.routeId).not.toBe("/prosper-en");
+    expect(router.matchRoutes("/upsell").at(-1)?.routeId).toBe("/upsell");
+    expect(router.matchRoutes("/members").at(-1)?.routeId).toBe("/members");
+  });
 });
