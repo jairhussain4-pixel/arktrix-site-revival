@@ -4,7 +4,7 @@ export interface Verse { ref: string; text: string; tag: VerseTag }
 export type VerseTag = "provision" | "anxiety" | "family" | "guidance" | "gratitude" | "strength";
 
 export const VERSE_TAGS: { id: VerseTag; label: string }[] = [
-  { id: "provision", label: "Provision" },
+  { id: "provision", label: "Abondance" },
   { id: "anxiety", label: "Anxiété et paix" },
   { id: "family", label: "Famille" },
   { id: "guidance", label: "Direction" },
