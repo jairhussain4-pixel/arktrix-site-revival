@@ -87,7 +87,10 @@ window.__metaTrack('PageView');
 
   /* ---------- CONTEÚDO SOBRE O VÍDEO (base) ---------- */
   .panel{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 16px calc(18px + env(safe-area-inset-bottom));
-    max-height:74%;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center}
+    max-height:74%;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center;overscroll-behavior-y:contain}
+  .resume-restart{background:transparent;border:0;color:inherit;text-decoration:underline;font:inherit;padding:12px;cursor:pointer}
+  .resume-restart[hidden]{display:none}
+  button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
   .screen{display:none}.screen.active{display:block}
   .revealable{transition:opacity .45s ease,transform .45s ease}
   body.waiting .revealable{opacity:0;transform:translateY(12px);pointer-events:none}
@@ -327,6 +330,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     <img src="./logo.png" alt="Time To Thrive" onerror="this.style.display='none'">
     <div class="gate-t">A message from Archangel Michael<br>is waiting for you</div>
     <button class="gate-btn" id="gateBtn">▶ TAP TO BEGIN</button>
+    <button type="button" class="resume-restart" id="quizRestart" hidden>Start again from the beginning</button>
     <div class="gate-s">Turn your sound on 🔊</div>
   </div>
 
@@ -421,7 +425,8 @@ function saveQuizProgress(screen){
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify({
       v:1, ts:Date.now(), screen:screen, name:userName, current:current,
-      answers:answers.slice(), unlocked:unlocked.slice(), balance:balanceValue
+      answers:answers.slice(), unlocked:unlocked.slice(), balance:balanceValue,
+      scroll:Number($('panel').scrollTop)||0, draft:$('nameInput').value.slice(0,80)
     }));
   } catch(e){}
 }
@@ -439,7 +444,8 @@ function readQuizProgress(){
     const safeUnlocked = [];
     p.unlocked.forEach(k => { if(typeof k === 'string' && ACH[k] && safeUnlocked.indexOf(k) < 0) safeUnlocked.push(k); });
     const balance = Number(p.balance);
-    return { screen:p.screen, name:name, current:step, answers:safeAnswers, unlocked:safeUnlocked, balance: isFinite(balance) ? balance : 0 };
+    return { screen:p.screen, name:name, current:step, answers:safeAnswers, unlocked:safeUnlocked, balance: isFinite(balance) ? balance : 0,
+      scroll:Math.max(0,Number(p.scroll)||0), draft:typeof p.draft==='string'?p.draft.slice(0,80):'' };
   } catch(e){ return null; }
 }
 function clearQuizProgress(){ try { localStorage.removeItem(PROGRESS_KEY); } catch(e){} }
@@ -719,14 +725,15 @@ function gotoOffer(){
 }
 
 /* ---------- início ---------- */
-$('gateBtn').onclick = ()=>{
+function beginQuiz(){
   $('gate').style.display = 'none';
   $('soundBtn').hidden = false;
   loopVid.play().catch(()=>{});
   musStart();
   saveQuizProgress('entrance');
   playClip(CLIPS.entrance, null);
-};
+}
+$('gateBtn').onclick = beginQuiz;
 /* o primeiro clipe já vai carregando enquanto a pessoa lê a tela inicial */
 prime(vids[0], CLIPS.entrance);
 $('soundBtn').onclick = ()=>{
@@ -749,9 +756,7 @@ $('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDe
 $('startBtn').addEventListener('mousedown', e=> e.preventDefault());
 $('affBtn').onclick = ()=>{ current = 0; saveQuizProgress('question'); show('questionScreen'); renderQuestion(); };
 
-(function restoreQuizProgress(){
-  const saved = readQuizProgress();
-  if(!saved) return;
+function restoreQuizProgress(saved){
   userName = saved.name;
   current = saved.current;
   answers.length = 0; saved.answers.forEach(a => answers.push(a));
@@ -759,12 +764,16 @@ $('affBtn').onclick = ()=>{ current = 0; saveQuizProgress('question'); show('que
   balanceValue = saved.balance;
   resumeQuizMedia();
   if(saved.screen === 'entrance'){
-    if(userName) $('nameInput').value = userName;
+    $('nameInput').value = userName || saved.draft;
     show('entrance');
+    playClip(CLIPS.entrance, null);
+    $('panel').scrollTop = saved.scroll;
     return;
   }
   if(saved.screen === 'affirmation'){
     show('affirmation');
+    playClip(CLIPS.affirm, null);
+    $('panel').scrollTop = saved.scroll;
     return;
   }
   if(saved.screen === 'loading' || current >= questions.length){
@@ -775,7 +784,43 @@ $('affBtn').onclick = ()=>{ current = 0; saveQuizProgress('question'); show('que
   if(current >= questions.length) current = questions.length - 1;
   show('questionScreen');
   renderQuestion();
-})();
+  $('panel').scrollTop = saved.scroll;
+}
+function offerQuizResume(saved){
+  if(!saved) return;
+  $('gate').style.display = 'flex';
+  document.querySelector('.gate-t').textContent = 'Welcome back' + (saved.name ? ', ' + saved.name : '') + '.';
+  document.querySelector('.gate-s').textContent = saved.screen==='question'
+    ? 'Your journey is saved. You stopped at question ' + (saved.current+1) + ' of ' + questions.length + '.'
+    : 'Your journey is saved. Continue where you left off.';
+  $('gateBtn').textContent = 'CONTINUE MY JOURNEY';
+  $('quizRestart').hidden = false;
+  $('gateBtn').onclick = ()=>restoreQuizProgress(saved);
+  $('quizRestart').onclick = ()=>{
+    clearQuizProgress(); userName=''; current=0; answers.length=0; unlocked.length=0; balanceValue=0;
+    $('nameInput').value=''; $('hud').classList.remove('on'); show('entrance');
+    $('quizRestart').hidden=true;
+    document.querySelector('.gate-t').textContent='A message from Archangel Michael is waiting for you';
+    document.querySelector('.gate-s').textContent='Turn your sound on 🔊';
+    $('gateBtn').textContent='▶ TAP TO BEGIN'; $('gateBtn').onclick=beginQuiz;
+  };
+}
+function saveCurrentQuiz(){
+  if($('gate').style.display!=='none') return;
+  const active=document.querySelector('.screen.active');
+  if(active) saveQuizProgress(active.id==='questionScreen'?'question':active.id);
+}
+let quizWasHidden=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    saveCurrentQuiz(); quizWasHidden=true; vids.forEach(v=>v.pause()); loopVid.pause(); mus.pause();
+  }else if(quizWasHidden){ quizWasHidden=false; offerQuizResume(readQuizProgress()); }
+});
+window.addEventListener('pagehide',saveCurrentQuiz);
+window.addEventListener('pageshow',e=>{if(e.persisted) offerQuizResume(readQuizProgress());});
+$('nameInput').addEventListener('input',saveCurrentQuiz);
+$('panel').addEventListener('scroll',saveCurrentQuiz,{passive:true});
+offerQuizResume(readQuizProgress());
 
 </script>
 

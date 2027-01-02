@@ -1,3 +1,8 @@
+## Offer 1 resume
+- [x] Add welcome-back controls and retain quiz step, offer scroll and video after quick exits.
+- [x] Verify browser behavior on desktop/mobile, 571 regression tests and isolation from other offers.
+- [ ] Publish the resume change (requires owner publication).
+
 ## Current English attribution fix
 - [x] Identify the two untracked English sales and reproduce Whop's return URL limit.
 - [x] Keep English return URLs short and preserve complete attribution in checkout metadata; prevent fixed-link fallback on both English entry points.

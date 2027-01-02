@@ -71,6 +71,9 @@ describe("funnel reload persistence", () => {
         balance: 151500,
       }),
     });
+    expect(valid.window.document.getElementById("gateBtn")?.textContent).toBe("CONTINUE MY JOURNEY");
+    expect(valid.window.document.getElementById("questionScreen")?.classList.contains("active")).toBe(false);
+    valid.window.document.getElementById("gateBtn")?.click();
     expect(valid.window.document.getElementById("questionScreen")?.classList.contains("active")).toBe(true);
     expect(valid.window.document.getElementById("hello")?.textContent).toContain("Maria");
     expect(valid.window.document.getElementById("qtext")?.textContent).toContain("direct result of your own choices");
@@ -110,6 +113,28 @@ describe("funnel reload persistence", () => {
     });
     expect(dom.window.document.getElementById("questionScreen")?.classList.contains("active")).toBe(false);
     expect(dom.window.localStorage.getItem("ttt_quiz_progress")).toContain("Other");
+    dom.window.close();
+  });
+
+  it("offers resume even after a quick exit before entering a name", () => {
+    const dom = openQuiz("src/site/index.html", {
+      planfaith_quiz_progress: JSON.stringify({v:1, ts:Date.now(), screen:"entrance", name:"", current:0, answers:[], unlocked:[], balance:0, draft:"Maria"}),
+    });
+    expect(dom.window.document.getElementById("gateBtn")?.textContent).toBe("CONTINUE MY JOURNEY");
+    dom.window.document.getElementById("gateBtn")?.click();
+    expect((dom.window.document.getElementById("nameInput") as HTMLInputElement).value).toBe("Maria");
+    dom.window.close();
+  });
+
+  it("restarts only offer 1 when the visitor chooses to start over", () => {
+    const dom = openQuiz("src/site/index.html", {
+      planfaith_quiz_progress: JSON.stringify({v:1, ts:Date.now(), screen:"entrance", name:"", current:0, answers:[], unlocked:[], balance:0}),
+      other_progress: "keep",
+    });
+    dom.window.document.getElementById("quizRestart")?.click();
+    expect(dom.window.localStorage.getItem("planfaith_quiz_progress")).toBeNull();
+    expect(dom.window.localStorage.getItem("other_progress")).toBe("keep");
+    expect(dom.window.document.getElementById("gateBtn")?.textContent).toBe("▶ TAP TO BEGIN");
     dom.window.close();
   });
 

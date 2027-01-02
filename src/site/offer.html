@@ -20,7 +20,14 @@ window.__metaTrack('PageView');
 <title>Your Divine Manifestation Script — Plan Faith</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  html { background-color:#1a150d; min-height:100%; }
+  html { background-color:#1a150d; min-height:100%; overscroll-behavior-y:contain; }
+  .offer-resume{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--resume-backdrop,rgba(0,0,0,.92));}
+  .offer-resume[hidden]{display:none}
+  .offer-resume-card{width:100%;max-width:520px;text-align:center}
+  .offer-resume-card h2{margin:0 0 16px}
+  .offer-resume-card .cta{font-size:20px;padding:18px}
+  .offer-resume-restart{display:block;margin:18px auto 0;padding:12px;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+  .offer-resume button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
   body, #root { background-color: transparent; min-height:100%; }
   body { font-family: Georgia, 'Times New Roman', serif; color:#fff7e6; min-height:100vh; padding-bottom:20px; }
   body::before { content:""; position:fixed; inset:0; z-index:-2;
@@ -275,6 +282,14 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
       .vsl-bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(255,255,255,.2)}
       #vsl-fill{height:100%;width:0;background:#e0a91d;transition:width .3s linear}
     </style>
+    <div id="offer-resume" class="offer-resume" role="dialog" aria-modal="true" aria-labelledby="offer-resume-title" hidden>
+      <div class="offer-resume-card">
+        <h2 id="offer-resume-title">Welcome back.</h2>
+        <p>Your place is saved. Continue where you left off.</p>
+        <button type="button" class="cta" id="offer-continue">CONTINUE WHERE I LEFT OFF</button>
+        <button type="button" class="offer-resume-restart" id="offer-restart">Start again from the beginning</button>
+      </div>
+    </div>
     <script>
     (function(){
       var v=document.getElementById('vsl-video'),btn=document.getElementById('vsl-unmute'),
@@ -287,9 +302,65 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         } catch(e){}
         return null;
       }
+      var resume=document.getElementById('offer-resume'),pending=false;
+      var SCROLL_KEY='planfaith_offer_position',position=null,wasHidden=false,restoreObserver=null;
+      try{
+        var rawPosition=JSON.parse(localStorage.getItem(SCROLL_KEY)||'null');
+        if(rawPosition && rawPosition.v===1 && Number.isFinite(rawPosition.y) && rawPosition.y>=0 && Date.now()-rawPosition.ts<7*24*3600*1000) position=rawPosition;
+      }catch(e){}
       function saveVsl(){
+        if(pending || document.hidden) return;
         try { localStorage.setItem(VSL_KEY, JSON.stringify({v:1, started:!!started, t:Number(v.currentTime)||0})); } catch(e){}
       }
+      function savePosition(){
+        if(pending) return;
+        position={v:1,ts:Date.now(),y:Math.max(0,window.scrollY)};
+        try{localStorage.setItem(SCROLL_KEY,JSON.stringify(position));}catch(e){}
+        saveVsl();
+      }
+      function restorePosition(y){
+        if(restoreObserver) restoreObserver.disconnect();
+        window.scrollTo(0,y);
+        // Later images can change document height; stop correcting once the visitor interacts.
+        if(window.ResizeObserver){restoreObserver=new ResizeObserver(function(){window.scrollTo(0,y);});restoreObserver.observe(document.body);}
+      }
+      function stopRestoring(){if(restoreObserver){restoreObserver.disconnect();restoreObserver=null;}}
+      ['wheel','touchstart','pointerdown','keydown'].forEach(function(n){window.addEventListener(n,stopRestoring,{passive:true});});
+      function showResume(){
+        if(pending) return;
+        if(!position && !readVsl()) return;
+        pending=true; v.pause(); resume.hidden=false;
+        document.getElementById('offer-continue').focus({preventScroll:true});
+      }
+      function applyTime(t){
+        last=t;
+        try{v.currentTime=t;}catch(e){}
+      }
+      function continueOffer(restart){
+        var saved=restart?null:readVsl(),y=restart?0:(position?position.y:window.scrollY);
+        pending=false; resume.hidden=true;
+        if(restart){started=false;last=0;btn.style.display='flex';try{localStorage.removeItem(VSL_KEY);}catch(e){}}
+        else if(saved){started=true;btn.style.display='none';}
+        var play=function(){applyTime(saved?saved.t:0);v.muted=!started;v.play().catch(function(){});};
+        if(v.readyState>=1) play();else v.addEventListener('loadedmetadata',play,{once:true});
+        restorePosition(y); savePosition();
+        v.setAttribute('tabindex','-1');v.focus({preventScroll:true});
+      }
+      document.getElementById('offer-continue').onclick=function(){continueOffer(false);};
+      document.getElementById('offer-restart').onclick=function(){continueOffer(true);};
+      resume.addEventListener('keydown',function(e){
+        if(e.key!=='Tab') return;
+        var first=document.getElementById('offer-continue'),end=document.getElementById('offer-restart');
+        if(e.shiftKey && document.activeElement===first){e.preventDefault();end.focus();}
+        else if(!e.shiftKey && document.activeElement===end){e.preventDefault();first.focus();}
+      });
+      window.addEventListener('scroll',savePosition,{passive:true});
+      window.addEventListener('pagehide',savePosition);
+      window.addEventListener('pageshow',function(e){if(e.persisted) showResume();});
+      document.addEventListener('visibilitychange',function(){
+        if(document.hidden){savePosition();wasHidden=true;v.pause();}
+        else if(wasHidden){wasHidden=false;showResume();}
+      });
       v.play().catch(function(){});
       btn.onclick=function(){
         started=true; btn.style.display='none';
@@ -298,20 +369,13 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         if(window.__metaTrack) window.__metaTrack('ViewContent',{content_name:'front VSL'});
       };
       var last=0;
-      var savedVsl=readVsl();
-      if(savedVsl){
-        started=true; btn.style.display='none';
-        var applyVsl=function(){
-          try { if(savedVsl.t>0){ v.currentTime=savedVsl.t; last=savedVsl.t; } } catch(e){}
-          v.play().catch(function(){});
-        };
-        if(v.readyState>=1) applyVsl(); else v.addEventListener('loadedmetadata', applyVsl, {once:true});
-      }
+      if(position || readVsl()) showResume();
+      v.addEventListener('loadedmetadata',function(){if(pending)v.pause();});
       v.onclick=function(){
         if(!started){ btn.click(); return; }
         if(v.paused){ v.play(); } else { v.pause(); }
       };
-      v.onplay=function(){ pz.style.display='none'; };
+      v.onplay=function(){ if(pending){v.pause();return;} pz.style.display='none'; };
       v.onpause=function(){ if(started && !v.ended) pz.style.display='flex'; };
       // fake bar: p^0.5 so it moves fast at the start and slower near the end
       v.ontimeupdate=function(){
@@ -319,7 +383,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         fill.style.width=(Math.pow(v.currentTime/v.duration,0.5)*100)+'%';
       };
       // no seeking
-      setInterval(function(){ if(!v.seeking) last=v.currentTime; if(started) saveVsl(); },500);
+      setInterval(function(){ if(!pending && !v.seeking) last=v.currentTime; if(started) saveVsl(); },500);
       v.addEventListener('seeking',function(){ if(started && Math.abs(v.currentTime-last)>1.5 && v.currentTime!==0) v.currentTime=last; });
       v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
     })();
