@@ -4,6 +4,7 @@ import {
   checkoutMetaIdentifiers,
   requestTrackingParams,
   trackingValues,
+  whopMetadata,
   withCheckoutTracking,
 } from "@/lib/checkout-tracking";
 import { isSacredSeed, sacredCheckoutUrl } from "@/lib/sacred-test-checkout";
@@ -49,14 +50,14 @@ export async function sacredUpsellCheckoutUrl(
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         variant_id: variantId,
-        metadata: {
+        metadata: whopMetadata({
           ...tracking,
           ...identifiers,
           ...(firstName ? { first_name: firstName } : {}),
           slug,
           funnel: "sacred-test",
           site: "ttp",
-        },
+        }),
         redirect_url: `${SITE_URL}${returnPath}`,
       }),
       signal: AbortSignal.timeout(4000),

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { whopCheckoutUrl } from "../whop-checkout";
-import { withCheckoutTracking } from "../checkout-tracking";
+import { whopMetadata, withCheckoutTracking } from "../checkout-tracking";
 import { prosperEnCheckoutUrl } from "../prosper-en/checkout";
 
 const tracking = {
@@ -26,7 +26,7 @@ describe("upsell return URL limits", () => {
     const payload = await checkoutPayload(tier);
     expect(payload.redirect_url.length).toBeLessThanOrEqual(512);
     expect(new URL(payload.redirect_url).search).toBe("?sck=pf_regression123");
-    expect(payload.metadata).toMatchObject({ ...tracking, funnel: "prosper-en", site: "ttp" });
+    expect(payload.metadata).toMatchObject({ ...whopMetadata(tracking), funnel: "prosper-en", site: "ttp" });
   });
   it("does not silently open an untracked English checkout when Whop rejects creation", async () => {
     vi.stubEnv("WHOP_API_KEY", "test-key");
@@ -40,16 +40,24 @@ describe("upsell return URL limits", () => {
     const payload = await checkoutPayload(tier);
     expect(payload.redirect_url.length).toBeLessThanOrEqual(512);
     expect(payload.redirect_url).toBe(`https://timetoprosperity.com${path}?sck=pf_regression123`);
-    expect(payload.metadata).toMatchObject({ ...tracking, tier, site: "ttp", fbp: "fb.1.test", fbc: "fb.1.click" });
+    expect(payload.metadata).toMatchObject({ ...whopMetadata(tracking), tier, site: "ttp", fbp: "fb.1.test", fbc: "fb.1.click" });
   });
-  it.each(["27", "47", "77", "100"])("does not change front checkout %s", async (tier) => {
+  it.each(["27", "47", "77", "100"])("keeps the whole attribution on front checkout %s when it fits", async (tier) => {
+    const values = { ...tracking, utm_content: "Creative|52606022634757", fbclid: "abc" };
+    const payload = await checkoutPayload(tier, values);
+    expect(payload.redirect_url).toBe(withCheckoutTracking("https://timetoprosperity.com/upsell", values));
+  });
+  it.each(["27", "47", "77", "100"])("stays within Whop's limits on front checkout %s with long ad values", async (tier) => {
     const payload = await checkoutPayload(tier);
-    expect(payload.redirect_url).toBe(withCheckoutTracking("https://timetoprosperity.com/upsell", tracking));
+    expect(payload.redirect_url.length).toBeLessThanOrEqual(512);
+    expect(new URL(payload.redirect_url).searchParams.get("sck")).toBe(tracking.sck);
+    expect(new URL(payload.redirect_url).searchParams.get("utm_source")).toBe("FB");
+    expect(Math.max(...Object.values(payload.metadata).map((value) => value.length))).toBeLessThanOrEqual(500);
   });
   it("omits an invalid oversized session token from the upsell return without losing metadata", async () => {
     const values = { ...tracking, sck: "x".repeat(1000) };
     const payload = await checkoutPayload("97", values);
     expect(payload.redirect_url).toBe("https://timetoprosperity.com/upsell-2");
-    expect(payload.metadata["sck"]).toBe(values.sck);
+    expect(payload.metadata["sck"]).toBe(values.sck.slice(0, 500));
   });
 });

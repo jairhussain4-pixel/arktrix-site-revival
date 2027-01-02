@@ -49,6 +49,32 @@ export function withCheckoutTracking(url: string, tracking: Record<string, strin
   return target.toString();
 }
 
+/** Whop rejects a checkout with a longer redirect_url or metadata value. */
+const WHOP_RETURN_URL_LIMIT = 512;
+const WHOP_METADATA_VALUE_LIMIT = 500;
+
+/** Most important first: what is kept when the whole attribution does not fit in the return URL. */
+const RETURN_PRIORITY = ["sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term", "utm_id", "fbclid", "gclid", "ttclid", "xcod", "src"] as const;
+
+/** Return URL with as much attribution as Whop accepts; a value that does not fit is left out. */
+export function whopReturnUrl(url: string, tracking: Record<string, string>): string {
+  const full = withCheckoutTracking(url, tracking);
+  if (full.length <= WHOP_RETURN_URL_LIMIT) return full;
+  const target = new URL(url);
+  for (const key of RETURN_PRIORITY) {
+    const value = tracking[key];
+    if (!value) continue;
+    target.searchParams.set(key, value);
+    if (target.toString().length > WHOP_RETURN_URL_LIMIT) target.searchParams.delete(key);
+  }
+  return target.toString();
+}
+
+/** Shortens oversized values so one long ad name can never make Whop refuse the checkout. */
+export function whopMetadata(metadata: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(metadata).map(([key, value]) => [key, value.slice(0, WHOP_METADATA_VALUE_LIMIT)]));
+}
+
 /** Prefer exact metadata on new checkouts; retain compact-ref compatibility for older events. */
 export function whopTracking(metadata: Record<string, unknown> | null | undefined, legacy: Record<string, string | null>): Record<string, string | null> {
   const result = { ...legacy };

@@ -1,4 +1,4 @@
-import { withCheckoutTracking } from "./checkout-tracking";
+import { whopMetadata, withCheckoutTracking } from "./checkout-tracking";
 import { SACRED_TEST_PLANS } from "./whop";
 
 const SITE = "https://timetoprosperity.com";
@@ -59,14 +59,14 @@ export async function sacredCheckoutUrl(
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           variant_id: plan,
-          metadata: {
+          metadata: whopMetadata({
             ...tracking,
             ...identifiers,
             ...(firstName ? { first_name: firstName } : {}),
             seed,
             funnel: "sacred-test",
             site: "ttp",
-          },
+          }),
           redirect_url: `${SITE}/sacred-test/upsell?seed=${seed}`,
         }),
         signal: AbortSignal.timeout(4000),

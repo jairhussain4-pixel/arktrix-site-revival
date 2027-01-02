@@ -1,4 +1,4 @@
-import { withCheckoutTracking } from "./checkout-tracking";
+import { whopMetadata, withCheckoutTracking } from "./checkout-tracking";
 import { OFFER2_UPSELLS } from "./offer-2";
 import { OFFER2_UPSELL_PLANS } from "./whop";
 import type { CheckoutResult } from "./whop-checkout";
@@ -25,7 +25,7 @@ export async function offer2UpsellCheckoutUrl(slug: string, ref: string, trackin
       const r = await fetchImpl("https://api.whop.com/api/v1/checkout_configurations", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ variant_id: plan, metadata: { ref, tier: upsell.tier, ...tracking, ...identifiers, site: "ttp", offer: "2" }, redirect_url: redirectUrl }),
+        body: JSON.stringify({ variant_id: plan, metadata: whopMetadata({ ref, tier: upsell.tier, ...tracking, ...identifiers, site: "ttp", offer: "2" }), redirect_url: redirectUrl }),
       });
       if (r.ok) {
         const j = (await r.json()) as { purchase_url?: string };

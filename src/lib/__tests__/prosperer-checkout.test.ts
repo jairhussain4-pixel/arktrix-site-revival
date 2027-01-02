@@ -112,15 +112,35 @@ describe("/prosperer checkout configurations", () => {
     },
   );
 
-  it("falls back to the hosted ch_ link when the configuration API fails", async () => {
+  it.each(["graine", "racines", "moisson", "heritage", "chains_broken", "restored_hearts"])(
+    "stays within Whop's limits for %s with long ad values",
+    async (slug) => {
+      vi.stubEnv("WHOP_API_KEY", "test-key");
+      const fetchImpl = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ purchase_url: "https://whop.com/checkout/ch_ok/" })),
+        );
+      const long = { ...tracking, utm_content: "c".repeat(900), fbclid: "f".repeat(600) };
+      await prospererCheckoutUrl(slug, "t", long, {}, fetchImpl, 0);
+      const body = JSON.parse(String((fetchImpl.mock.calls[0]?.[1] as RequestInit).body)) as {
+        redirect_url: string;
+        metadata: Record<string, string>;
+      };
+      expect(body.redirect_url.length).toBeLessThanOrEqual(512);
+      expect(new URL(body.redirect_url).searchParams.get("utm_source")).toBe("meta");
+      expect(new URL(body.redirect_url).searchParams.get("utm_campaign")).toBe("fr_launch");
+      expect(body.metadata["utm_content"]).toBe("c".repeat(500));
+      expect(body.metadata["fbclid"]).toBe("f".repeat(500));
+    },
+  );
+
+  it("never opens an untracked fixed link when the configuration API fails", async () => {
     vi.stubEnv("WHOP_API_KEY", "test-key");
     const fetchImpl = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response("nope", { status: 400 }));
     const result = await prospererCheckoutUrl("graine", "tgraine", tracking, {}, fetchImpl, 0);
-    expect(result).toEqual({
-      url: expect.stringContaining(PROSPERER_FRONT_PLANS.graine.checkoutUrl),
-    });
-    expect((result as { url: string }).url).toContain("utm_source=meta");
+    expect(result).toEqual({ failed: true });
   });
 });

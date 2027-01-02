@@ -4,7 +4,11 @@ import {
   requestTrackingParams,
   trackingValues,
 } from "@/lib/checkout-tracking";
-import { prospererCheckoutComingSoon, prospererCheckoutUrl } from "@/lib/prosperer/checkout";
+import {
+  prospererCheckoutComingSoon,
+  prospererCheckoutRetryResponse,
+  prospererCheckoutUrl,
+} from "@/lib/prosperer/checkout";
 import { prospererCheckoutTarget } from "@/lib/prosperer/config";
 import { buyerEmailForSession, withPrefilledEmail } from "@/lib/whop-checkout";
 
@@ -47,7 +51,7 @@ export const Route = createFileRoute("/prosperer/checkout/$tier")({
           checkoutMetaIdentifiers(request),
         );
         if (!result) return prospererCheckoutComingSoon();
-        if ("failed" in result) return prospererCheckoutComingSoon();
+        if ("failed" in result) return prospererCheckoutRetryResponse(request.url);
         let url = result.url;
         if (target.upsell)
           url = withPrefilledEmail(url, await buyerEmailForSession(tracking["sck"]));

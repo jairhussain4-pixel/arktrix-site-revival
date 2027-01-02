@@ -1,5 +1,5 @@
 import { VIP_WHOP_PLANS, whopPlanForTier } from "./whop";
-import { withCheckoutTracking } from "./checkout-tracking";
+import { whopMetadata, whopReturnUrl, withCheckoutTracking } from "./checkout-tracking";
 import { prosperEnCheckoutPlan } from "./prosper-en/config";
 
 const SITE = "https://timetoprosperity.com";
@@ -21,7 +21,7 @@ export async function whopCheckoutUrl(tier: string, ref: string, tracking: Recor
   const returnTracking = UPSELL_TIERS.has(tier) || Object.hasOwn(VIP_WHOP_PLANS, tier) || Boolean(prosperEn)
     ? (session && /^pf_[A-Za-z0-9_-]{6,120}$/.test(session) ? { sck: session } : {})
     : tracking;
-  const redirectUrl = withCheckoutTracking(SITE + w.redirect, returnTracking);
+  const redirectUrl = whopReturnUrl(SITE + w.redirect, returnTracking);
   const metadata = {
     ref,
     tier,
@@ -38,7 +38,7 @@ export async function whopCheckoutUrl(tier: string, ref: string, tracking: Recor
       const r = await fetchImpl("https://api.whop.com/api/v1/checkout_configurations", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ variant_id: w.plan, metadata, redirect_url: redirectUrl }),
+        body: JSON.stringify({ variant_id: w.plan, metadata: whopMetadata(metadata), redirect_url: redirectUrl }),
       });
       if (r.ok) {
         const j = (await r.json()) as { purchase_url?: string };

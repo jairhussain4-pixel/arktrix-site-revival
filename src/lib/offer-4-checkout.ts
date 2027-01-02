@@ -1,4 +1,4 @@
-import { withCheckoutTracking } from "./checkout-tracking";
+import { whopMetadata, withCheckoutTracking } from "./checkout-tracking";
 import { OFFER4_UPSELLS } from "./offer-4";
 import { OFFER4_UPSELL_PLANS, OFFER4_VIP_PLANS } from "./whop";
 import type { CheckoutResult } from "./whop-checkout";
@@ -44,14 +44,14 @@ export async function offer4UpsellCheckoutUrl(
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           variant_id: plan,
-          metadata: {
+          metadata: whopMetadata({
             ref,
             tier: upsell.tier,
             ...tracking,
             ...identifiers,
             site: "ttp",
             offer: "4",
-          },
+          }),
           redirect_url: redirectUrl,
         }),
       });
