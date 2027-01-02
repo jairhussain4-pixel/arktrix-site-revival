@@ -1,3 +1,11 @@
+## Current English attribution fix
+- [x] Identify the two untracked English sales and reproduce Whop's return URL limit.
+- [x] Keep English return URLs short and preserve complete attribution in checkout metadata; prevent fixed-link fallback on both English entry points.
+- [x] Verify regression tests, real browser checkouts with long UTMs and code review; no purchases submitted.
+- [ ] Publish the correction (requires the owner's publication).
+- [ ] Restore historical attribution only with verifiable original UTMs (current request logs redact them).
+
+## Earlier work
 - [x] Replace the old browser and server Pixel ID with the supplied ID.
 - [x] Replace the CAPI token through the secure secret form.
 - [x] Verify Pixel initialization locally without sending test customer data.

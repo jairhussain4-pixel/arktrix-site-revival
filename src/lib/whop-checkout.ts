@@ -17,7 +17,8 @@ export async function whopCheckoutUrl(tier: string, ref: string, tracking: Recor
   // crosses upsell/VIP returns to keep redirect_url safely under Whop's cap.
   const session = tracking["sck"];
   const prosperEn = prosperEnCheckoutPlan(tier);
-  const returnTracking = UPSELL_TIERS.has(tier) || Object.hasOwn(VIP_WHOP_PLANS, tier) || Boolean(prosperEn?.upsell)
+  // Every English checkout keeps full UTMs in metadata, not in the bounded return URL.
+  const returnTracking = UPSELL_TIERS.has(tier) || Object.hasOwn(VIP_WHOP_PLANS, tier) || Boolean(prosperEn)
     ? (session && /^pf_[A-Za-z0-9_-]{6,120}$/.test(session) ? { sck: session } : {})
     : tracking;
   const redirectUrl = withCheckoutTracking(SITE + w.redirect, returnTracking);

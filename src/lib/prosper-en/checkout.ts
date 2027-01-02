@@ -1,15 +1,14 @@
-import { checkoutMetaIdentifiers, requestTrackingParams, trackingValues, withCheckoutTracking } from "../checkout-tracking";
+import { checkoutMetaIdentifiers, requestTrackingParams, trackingValues } from "../checkout-tracking";
 import { buyerEmailForSession, whopCheckoutUrl, withPrefilledEmail } from "../whop-checkout";
 import {
   PROSPER_EN_SLUG_TO_CHECKOUT_KEY,
   prosperEnCheckoutPlan,
-  prosperEnCheckoutUrlForSlug,
 } from "./config";
 import type { CheckoutResult } from "../whop-checkout";
 
 /**
  * Creates a fresh Whop checkout configuration through the same helper Oferta 1 uses.
- * Fixed ch_ links are returned only when that endpoint fails.
+ * Creation failures remain retryable; fixed links lose metadata and must never be used.
  */
 export async function prosperEnCheckoutUrl(
   slug: string,
@@ -26,8 +25,7 @@ export async function prosperEnCheckoutUrl(
     if (mapped.upsell) url = withPrefilledEmail(url, await buyerEmailForSession(tracking["sck"]));
     return { url };
   }
-  const fallback = prosperEnCheckoutUrlForSlug(slug) ?? mapped.fallback;
-  return { url: withCheckoutTracking(fallback, tracking) };
+  return { failed: true };
 }
 
 export function prosperEnCheckoutComingSoon(): Response {

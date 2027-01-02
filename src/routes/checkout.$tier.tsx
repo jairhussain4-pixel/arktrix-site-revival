@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SLUG_TIERS, whopPlanForTier } from "@/lib/whop";
-import { checkoutMetaIdentifiers, requestTrackingParams, trackingValues, withCheckoutTracking } from "@/lib/checkout-tracking";
+import { checkoutMetaIdentifiers, requestTrackingParams, trackingValues } from "@/lib/checkout-tracking";
 import { buyerEmailForSession, checkoutRetryResponse, UPSELL_TIERS, whopCheckoutUrl, withPrefilledEmail } from "@/lib/whop-checkout";
 import { prosperEnCheckoutPlan } from "@/lib/prosper-en/config";
 
@@ -47,10 +47,10 @@ export const Route = createFileRoute("/checkout/$tier")({
         const ref = build();
         const result = await whopCheckoutUrl(whopTierKey, ref, tracking, checkoutMetaIdentifiers(request));
         const prosperEn = prosperEnCheckoutPlan(whopTierKey);
-        if (result && "failed" in result && !prosperEn) return checkoutRetryResponse(request.url);
+        if (result && "failed" in result) return checkoutRetryResponse(request.url);
         let url = result && "url" in result ? result.url : null;
-        // Fixed hosted links are only a fallback when creating a checkout configuration fails.
-        if (!url && prosperEn) url = withCheckoutTracking(prosperEn.fallback, tracking);
+        // English checkouts must retry rather than silently lose attribution on a fixed link.
+        if (!url && prosperEn) return checkoutRetryResponse(request.url);
         // Upsells: prefill the email the buyer just used, so they only confirm payment.
         if (url && (UPSELL_TIERS.has(whopTierKey) || prosperEn?.upsell)) url = withPrefilledEmail(url, await buyerEmailForSession(tracking["sck"]));
         if (!url && base) {

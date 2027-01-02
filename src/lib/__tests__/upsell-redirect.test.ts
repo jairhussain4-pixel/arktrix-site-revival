@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { whopCheckoutUrl } from "../whop-checkout";
 import { withCheckoutTracking } from "../checkout-tracking";
+import { prosperEnCheckoutUrl } from "../prosper-en/checkout";
 
 const tracking = {
   utm_source: "FB",
@@ -20,7 +21,18 @@ async function checkoutPayload(tier: string, values = tracking) {
 }
 
 describe("upsell return URL limits", () => {
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+  it.each(["pe-seed", "pe-roots", "pe-harvest", "pe-legacy", "pe-97", "pe-sanctuary", "pe-seals", "pe-bundle", "pe-bump9", "pe-bump12", "pe-bump15"])("preserves all English attribution in metadata with a bounded return for %s", async (tier) => {
+    const payload = await checkoutPayload(tier);
+    expect(payload.redirect_url.length).toBeLessThanOrEqual(512);
+    expect(new URL(payload.redirect_url).search).toBe("?sck=pf_regression123");
+    expect(payload.metadata).toMatchObject({ ...tracking, funnel: "prosper-en", site: "ttp" });
+  });
+  it("does not silently open an untracked English checkout when Whop rejects creation", async () => {
+    vi.stubEnv("WHOP_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(new Response("Rejected", { status: 400 })));
+    expect(await prosperEnCheckoutUrl("seed", "t27__FB", tracking, {})).toEqual({ failed: true });
+  });
   it.each([
     ["97", "/upsell-2"], ["147", "/upsell-2"],
     ["19", "/upsell-3"], ["347", "/members"],
